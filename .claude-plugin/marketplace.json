@@ -1,0 +1,12 @@
+{
+  "name": "design-skills",
+  "description": "Скиллы для дизайна и продукта: brain, clean-code, verstak, knowledge-base",
+  "owner": { "name": "IVerhovniy" },
+  "plugins": [
+    {
+      "name": "design-skills",
+      "source": "./plugins/design-skills",
+      "description": "Дизайн-решения с доводами, чистый код, верстка по Figma и общая база знаний 2025–2026"
+    }
+  ]
+}
