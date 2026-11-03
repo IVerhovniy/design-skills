@@ -37,7 +37,7 @@ The base is the knowledge-base skill. Its index lists codes and tags; brain's ta
 1. One decision for this screen, built from the user's structure, not an overview of a pattern (P-015).
 2. Start from the simplest option that does not break the structure. Use means already present in the mockup's style; a new kind of element only after asking (P-035).
 3. "Leave as is" is an option that needs the same proof as any other (P-013).
-4. Keep the mockup and product behavior apart. Behavior goes to the answer as a note for developers, not as an argument about the mockup (P-007).
+4. Keep the mockup and product behavior apart. Behavior is never an argument about the mockup. It enters the answer only when the decision depends on it, as one note for developers (P-007, P-006).
 5. Assemble the advice mentally in the user's tool: what each property breaks for its neighbors. If the decision needs workarounds, it is wrong (P-002, P-005). If you are unsure how it assembles, say what to check. Facts are not passed to the user for checking (P-020).
 6. A visual value from a formula (a color, a pair of colors) is a hypothesis until seen. Before answering, render swatches: your variant next to its pair and the original, on the user's background, and look. Several candidates: show them side by side; the eye decides. A person's pick by eye is the reference; a calculation does not override it (P-034).
 7. No weighty argument for any option: say so, and decide by system consistency and the cost of the change. Name what exactly is consistent and what the change costs.
@@ -83,7 +83,7 @@ No number by eye. Compute it yourself, exactly (P-024).
 1. Goal: a visible effect on the user's screen, such as "the edge at the first line looks straight".
 2. Measurements: properties from the user's tool. In Figma: auto layout padding, Hug height, radius. Do not introduce an entity absent from the mockup.
 3. Calculation: from the goal to the number. Do not mix different quantities.
-4. Result: round to the product's grid.
+4. Result: round to the product's grid. Grid unknown: round to a multiple of 4 and name the step in the calculation.
 5. Check: substitute the result back. Is the goal met? A result equal to the current value changes nothing (P-023).
 
 A threshold inside the goal is a choice, not a fact: name it and give the strict variant next to it with its cost. Give a proportion only if it holds for every value in the product; otherwise give a number for each case (P-024).
