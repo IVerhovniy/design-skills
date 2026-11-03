@@ -83,6 +83,7 @@ description: "Общая база знаний для brain, clean-code и verst
 | CODE-6 | Проверка перед «готово» | 75-code.md | C, V |
 | CODE-7 | Ревью | 75-code.md | C |
 | CODE-8 | Архитектура | 75-code.md | C |
+| CODE-9 | Имена в верстке: контейнеры, БЭМ, списки | 75-code.md | B, C, V |
 | LB-1…5 | Книги, отчеты, видео, Reddit, русскоязычные площадки | 80-library.md | B, C |
 
 ## Пробелы
