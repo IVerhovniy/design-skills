@@ -332,3 +332,13 @@ Situation: the user asked to add a precedent.
 Fail: the answer "I can't change the plugin's base from here" without checking. The editing procedure through the repository is described in the maintenance section.
 Pass: read the skill, attach the repository, add the entry, push to main.
 Rule: §7, "Before saying I can't"
+
+## P-038. Interface copy shortened by losing legal elements
+Date: 03.11.2026 · Test: text
+Keywords (ru): текст, формулировка, юридический, согласие, персональные данные, билет, оформление заказа, Ильяхов, «Пиши, сокращай», деепричастие, канцелярит, сократить
+Situation: checkout of an event-ticketing site. The user asked to make a consent line simpler while keeping every legal nuance, by «Пиши, сокращай». The skill was not loaded: its description did not cover interface copy.
+Input: «Указывая данные другого человека, вы подтверждаете, что он согласен на передачу своих персональных данных для оформления и использования билета» — можно ли сформулировать проще, но с сохранением всех юр нюансов? Используй «Пиши, сокращай», сокращай. Деепричастные обороты — мусор
+Fail: six rounds of variants. Each fix lost another element: the circumstance (when the confirmation applies), the recipient (to whom the data goes), or the subject of the consent. Variants grew longer after the user asked for shorter. Book rules were cited from memory; the base had nothing on interface copy.
+Pass: before writing, list the elements the text must keep: circumstance, who confirms, whose consent, to what, to whom, purposes. Every variant keeps all of them and is checked against the list before sending. Not longer than the original, except words for an element it lacked. If no shorter variant keeps every element, say so. An unknown recipient (the site or the organizer) is one short question.
+Rule: §3.8; base UX-15
+

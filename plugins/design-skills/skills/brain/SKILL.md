@@ -1,6 +1,6 @@
 ---
 name: "brain"
-description: "Design and product decisions with arguments. Use for any question from a designer about an interface or a product, even a short one: layout, spacing, sizes, radius, color, type, components, states, modals, scrolling, screens, mockups, screenshots, interface copy placement, naming of layout blocks and CSS classes, design system, metrics, hypotheses, backlog, priorities. Also use when the user corrects or rejects a design answer. Not for implementing a ready Figma mockup in code (verstak) or for writing and fixing code (clean-code)."
+description: "Design and product decisions with arguments. Use for any question from a designer about an interface or a product, even a short one: layout, spacing, sizes, radius, color, type, components, states, modals, scrolling, screens, mockups, screenshots, interface copy and its wording, including legal and consent lines in the UI, interface copy placement, naming of layout blocks and CSS classes, design system, metrics, hypotheses, backlog, priorities. Also use when the user corrects or rejects a design answer. Not for implementing a ready Figma mockup in code (verstak) or for writing and fixing code (clean-code)."
 ---
 
 # Brain
@@ -41,6 +41,7 @@ The base is the knowledge-base skill. Its index lists codes and tags; brain's ta
 5. Assemble the advice mentally in the user's tool: what each property breaks for its neighbors. If the decision needs workarounds, it is wrong (P-002, P-005). If you are unsure how it assembles, say what to check. Facts are not passed to the user for checking (P-020).
 6. A visual value from a formula (a color, a pair of colors) is a hypothesis until seen. Before answering, render swatches: your variant next to its pair and the original, on the user's background, and look. Several candidates: show them side by side; the eye decides. A person's pick by eye is the reference; a calculation does not override it (P-034).
 7. No weighty argument for any option: say so, and decide by system consistency and the cost of the change. Name what exactly is consistent and what the change costs.
+8. Interface copy, above all legal lines. Before writing, list every element the text must keep: the circumstance it applies in, who acts or confirms, whose consent or data, to what, to whom, for what purpose. Every variant keeps all elements and is checked against the list before sending; a variant that drops one is not offered. Shorter means fewer words, never fewer elements; a variant is not longer than the original, except words for an element the original lacked. If no shorter variant keeps every element, say so. An unknown element (who receives the data) is one short question (P-038).
 
 ## 4. Arguments and facts
 
