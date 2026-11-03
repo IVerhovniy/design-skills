@@ -7,7 +7,7 @@
 - **verstak** — верстка по макету Figma пиксель в пиксель
 - **knowledge-base** — общая база знаний 2025–2026 для всех трех
 
-Ответы на русском все скиллы пишут по скиллу god-writer. Он установлен отдельно.
+Инструкции brain написаны на английском, ответы — на русском. Если подключен скилл god-writer, текст ответа идет по нему; если нет — по разделу «Answer» в brain.
 
 ## Установка — один раз
 
@@ -36,7 +36,7 @@
 plugins/design-skills/
   .claude-plugin/plugin.json
   skills/
-    brain/            SKILL.md, references/precedents.md
+    brain/            SKILL.md, references/cases.md — разобранные случаи и тесты
     clean-code/       SKILL.md, references/review.md, audit.md, debt.md
     verstak/          SKILL.md, references/
     knowledge-base/   SKILL.md — оглавление и правила, references/ — разделы
