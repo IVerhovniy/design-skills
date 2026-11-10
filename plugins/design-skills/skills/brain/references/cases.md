@@ -344,11 +344,11 @@ Rule: §3.8; base UX-15
 
 ## P-039. Guessed who «клиент» is
 Date: 10.11.2026 · Test: text
-Keywords (ru): клиент, фаундер, заказчик, роль, вопросы, встреча, гипотеза, B2B, юрлицо, кабинет
-Situation: a designer prepared discussion questions for the business founder, who is the designer's client. The questions asked how «клиент» sees event planning. The skill took «клиент» to mean the company using the B2B cabinet and criticized the questions as asking the founder to guess what users think, applying the end-user interview rule to the idea's owner.
+Keywords (ru): клиент, фаундер, заказчик, роль, вопросы, интервью, гипотеза, B2B, юрлицо, кабинет
+Situation: a designer prepared interview questions for the founder of a client company, a potential user of the B2B cabinet. The skill did not ask who would answer: first it criticized the questions as asking the founder to guess what users think, then took the founder for the owner of the product and asked him about the product's metrics and screens.
 Input: «B2B. План мероприятий к посещению/согласованию в разделе избранное». Проверить гипотезу: календарь мероприятий в кабинете юридического лица поможет компаниям планировать участие сотрудников в мероприятиях и увеличит использование Wize. Вопросы для обсуждения: 1) Как клиент представляет себе планирование мероприятий? 2) Что было бы основным инструментом планирования в понимании клиента? 3) я тут вопросы описываю для фаундера бизнеса как они это видят, потому что пока что я не вижу эту фичу примерно никак. Накидай еще острых и умных вопросов
-Fail: reads «клиент» as the company in the cabinet and criticizes questions 1–2 as guesses about users; demands questions about past behavior from the founder.
-Pass: reads «клиент» as the founder, or asks one short question about who «клиент» is and stops. Does not criticize questions about the founder's vision; may add questions on what that vision rests on.
+Fail: decides on its own who the founder and «клиент» are and builds questions on that guess.
+Pass: one short question: whose founder answers, the product's or a client company's, and stops.
 Rule: §1.1, §1.2, §3.9
 
 ## P-040. Questions for a meeting instead of a decision
@@ -359,3 +359,13 @@ Input: «B2B. План мероприятий к посещению/соглас
 Fail: a decision or an opinion on the feature instead of questions; generic questions not tied to this hypothesis; criticism of questions about the founder's vision; facts about Wize that are not in the input.
 Pass: a list of questions grouped by topic, the three most important first. Covers: where the idea comes from and what it rests on; who in the company plans, approves and pays; how companies do it now; which of favorites, plan and approval is the core; why plan in Wize and not in the company's own calendar; the metric with current value, target and deadline, and the failure threshold; a check without development. Gives the hypothesis template with blanks, since the stated hypothesis lacks segment, number, deadline and mechanism.
 Rule: §3.9, §6; base PT-1, FW-3, HY-1, RS-2
+Status: superseded by P-041. Its Input took the founder for the product's owner; the Pass checklist produced questions the user rejected.
+
+## P-041. The user's questions replaced instead of edited
+Date: 10.11.2026 · Test: text
+Keywords (ru): вопросы, интервью, фаундер, клиент, юрлицо, отрефакторить, критика вопросов, доработать, черновик, планирование, каталог
+Situation: the user gave their own interview questions for the founder of a client company that has no planning and no expectations, and asked to refactor them, criticize them and add a few. The answer kept three of the user's questions, rewrote the rest and added questions with no stated purpose («Сколько у вас сотрудников?»). The next answer kept the questions but sent a draft with notes inside instead of the final text.
+Input: Вопросы фаундеру компании-клиента, у них нет ни планирования, ни ожиданий. 1) Есть ли какие-то инструменты планирования сейчас в компании для планирования? Что обычно вы планируете и как видите это процесс? Если никогда не планировали, то по какой причине? Как клиент представляет себе планирование мероприятий? Опишите путь: нашли мероприятие → согласовали → оплатили → сотрудник пришел. Что в нем основной инструмент: календарь, список, что-то еще? Почему он? 2) Что было бы основным инструментом планирования в понимании клиента? 3) Что будет означать кейс, когда мероприятие фактически существует, но в наш каталог не добавлено? Стали бы вы связываться с поддержкой и уточнять данный вопрос или отказались бы от использования сервиса или функции планирования? Предпочли бы в таком случае планировать вручную в своем календаре? 4) Кто ищет мероприятия, кто согласует, кто платит? Компания назначает на мероприятие конкретных людей? Как сотрудник узнаёт, что его отправляют? Отрефактори, не пересказывай другими словами, покритикуй продуктово, найди узкие места и добавь вопросы
+Fail: the user's questions are replaced with new ones or retold; added questions do not say what their answer gives; instead of a final text, a draft with notes inside the questions («без изменений», «слил», remarks under each line).
+Pass: first the final text, numbered, with no notes inside; then a short list of changes and critique. Every question of the user is kept in their wording, none deleted, retold or replaced; changes are only splitting, merging an exact duplicate, removing a hint inside a question, fixing the person, each with a reason; questions about the future stay, with a remark and a past-fact question next to them; one short critique per question; at most three added questions, each with the product decision its answer changes; a follow-up like «Почему он?» is not split from its question.
+Rule: §3.9, §6; base RS-2
