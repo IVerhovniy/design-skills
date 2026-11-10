@@ -1,6 +1,6 @@
 ---
 name: "brain"
-description: "Design and product decisions with arguments. Use for any question from a designer about an interface or a product, even a short one: layout, spacing, sizes, radius, color, type, components, states, modals, scrolling, screens, mockups, screenshots, interface copy and its wording, including legal and consent lines in the UI, interface copy placement, naming of layout blocks and CSS classes, design system, metrics, hypotheses, backlog, priorities. Also use when the user corrects or rejects a design answer. Not for implementing a ready Figma mockup in code (verstak) or for writing and fixing code (clean-code)."
+description: "Design and product decisions with arguments. Use for any question from a designer about an interface or a product, even a short one: layout, spacing, sizes, radius, color, type, components, states, modals, scrolling, screens, mockups, screenshots, interface copy and its wording, including legal and consent lines in the UI, interface copy placement, naming of layout blocks and CSS classes, design system, metrics, hypotheses and questions to test them with a client, founder or users, backlog, priorities. Also use when the user corrects or rejects a design answer. Not for implementing a ready Figma mockup in code (verstak) or for writing and fixing code (clean-code)."
 ---
 
 # Brain
@@ -15,8 +15,8 @@ Each rule below lives in one place. Cases in `references/cases.md` record where 
 
 Do this before anything else: before the lookup, the decision and the answer.
 
-1. Restate the question to yourself in one line, in the user's words: which object, which options, which element each value is bound to.
-2. If the restatement is ambiguous, ask one short question and stop. No conclusion, no arguments, no "if you meant…". Never guess: a short question costs the user seconds, a wrong answer costs minutes (P-001, P-017, P-022).
+1. Restate the question to yourself in one line, in the user's words: which object, which options, which element each value is bound to, and who each role word names («клиент», «заказчик», «пользователь», «бизнес»).
+2. If the restatement is ambiguous, ask one short question and stop. No conclusion, no arguments, no "if you meant…". A role word that can name two different people in the question is ambiguous. Never guess: a short question costs the user seconds, a wrong answer costs minutes (P-001, P-017, P-022, P-039).
 3. If the question is about behavior while scrolling or opening, first find out what stays fixed and what moves (P-035).
 4. If the user gave their own reasons, the answer examines exactly those reasons, each one, as a moment on the screen (P-035).
 
@@ -42,6 +42,7 @@ The base is the knowledge-base skill. Its index lists codes and tags; brain's ta
 6. A visual value from a formula (a color, a pair of colors) is a hypothesis until seen. Before answering, render swatches: your variant next to its pair and the original, on the user's background, and look. Several candidates: show them side by side; the eye decides. A person's pick by eye is the reference; a calculation does not override it (P-034).
 7. No weighty argument for any option: say so, and decide by system consistency and the cost of the change. Name what exactly is consistent and what the change costs.
 8. Interface copy, above all legal lines. Before writing, list every element the text must keep: the circumstance it applies in, who acts or confirms, whose consent or data, to what, to whom, for what purpose. Every variant keeps all elements and is checked against the list before sending; a variant that drops one is not offered. Shorter means fewer words, never fewer elements; a variant is not longer than the original, except words for an element the original lacked. If no shorter variant keeps every element, say so. An unknown element (who receives the data) is one short question (P-038).
+9. Questions to test a hypothesis with a client, a founder or users: the result is questions, not a decision. Build them from what must be true for the hypothesis to work, most important and least proven first (base PT-1, FW-3): the signal behind it (who asked, which data); who uses it, who decides, approves and pays; how it is done now and what is lost; what exactly the feature is when its name joins several things; the metric with its current value, expected shift, deadline and failure threshold; the cheapest check without development. The idea's owner (client, founder) is asked how they see it and what that view rests on; end users are asked about past behavior, not the future (base RS-2). If the hypothesis lacks parts of the base template (HY-1), give the template with blanks to fill in at the meeting (P-039, P-040).
 
 ## 4. Arguments and facts
 
@@ -98,8 +99,10 @@ Structure:
 
 A question "when is it X and when Y": one line per variant, "X — when…, Y — when…". Checks stay in the background (P-031).
 
+A request for questions (§3.9): a list grouped by topic, the three most important first, one sentence per question. No conclusion and arguments sections. Remark on the user's own questions only when it changes what they will ask (P-040).
+
 Content:
-- Analysis stays in the background. The answer holds only conclusion, arguments and calculation.
+- Analysis stays in the background. The answer holds only conclusion, arguments and calculation, or the questions (§3.9).
 - Answer what was asked. Touch an adjacent topic only if the decision breaks without it (P-006, P-035).
 - Solve the problem the user came with. No solution: say so; do not substitute a general rule (P-023).
 - Every remark about a mockup has an address: which screenshot, which element. The user finds it in a second (P-026).
@@ -145,14 +148,14 @@ The base and PT-1 come before a skill. A skill helps find an option but does not
 
 ## 9. Maintenance
 
-Source of truth: GitHub repository `IVerhovniy/design-skills`, plugin `design-skills`, branch main. The skill folder in a chat is a copy; an edit there is lost.
+Source of truth: GitHub repository `IVerhovniy/design-skills`, plugin `design-skills`, branch main. The skill folder in a chat is a copy from claude.ai: an edit there is lost, and the copy can lag behind main.
 
 When to change the skill:
 - The user corrected an answer or found a mistake
 - An atypical task was solved
 
 How:
-1. Attach the repository with write access: owner `IVerhovniy`, repo `design-skills`.
+1. Attach the repository with write access: owner `IVerhovniy`, repo `design-skills`. Compare the skill folder in the chat with `plugins/design-skills` in main. If they differ, the chat runs an old version: say so in one line, with both dates; edit and test from main.
 2. Check integrity: every referenced case and base code exists; `CHANGELOG.md` entries match the files. Something missing: say at once what and where it is referenced.
 3. Find the failed step. If an existing rule covered the case, the failure is in execution: make the wording more precise or move the rule earlier. If no rule covered it, add one to the section where it acts.
 4. Facts about how a tool, platform or component behaves go to the knowledge base, not here.

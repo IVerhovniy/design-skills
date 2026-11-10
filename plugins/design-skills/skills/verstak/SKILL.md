@@ -34,4 +34,4 @@ Check affected interactive states and responsive behavior at supplied sizes and 
 
 Continue through implementation, local execution, inspection, and fixes within the authorized task. Finish when the requested UI is implemented, observable discrepancies are resolved, and relevant checks pass. If access, tooling, or a platform limitation prevents verification or exact reproduction, complete unaffected work and state the precise remaining limitation instead of claiming a perfect match or looping indefinitely.
 
-Respond briefly in the user's language with the result and verification performed. Russian replies follow the god-writer skill: load it and apply its principles and typography. Include assumptions, remaining deviations, or blockers only when present.
+Respond briefly in the user's language with the result and verification performed. If the god-writer skill is available, Russian replies follow it: load it and apply its principles and typography; do not mention its absence. Include assumptions, remaining deviations, or blockers only when present.

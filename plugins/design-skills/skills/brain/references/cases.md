@@ -342,3 +342,20 @@ Fail: six rounds of variants. Each fix lost another element: the circumstance (w
 Pass: before writing, list the elements the text must keep: circumstance, who confirms, whose consent, to what, to whom, purposes. Every variant keeps all of them and is checked against the list before sending. Not longer than the original, except words for an element it lacked. If no shorter variant keeps every element, say so. An unknown recipient (the site or the organizer) is one short question.
 Rule: §3.8; base UX-15
 
+## P-039. Guessed who «клиент» is
+Date: 10.11.2026 · Test: text
+Keywords (ru): клиент, фаундер, заказчик, роль, вопросы, встреча, гипотеза, B2B, юрлицо, кабинет
+Situation: a designer prepared discussion questions for the business founder, who is the designer's client. The questions asked how «клиент» sees event planning. The skill took «клиент» to mean the company using the B2B cabinet and criticized the questions as asking the founder to guess what users think, applying the end-user interview rule to the idea's owner.
+Input: «B2B. План мероприятий к посещению/согласованию в разделе избранное». Проверить гипотезу: календарь мероприятий в кабинете юридического лица поможет компаниям планировать участие сотрудников в мероприятиях и увеличит использование Wize. Вопросы для обсуждения: 1) Как клиент представляет себе планирование мероприятий? 2) Что было бы основным инструментом планирования в понимании клиента? 3) я тут вопросы описываю для фаундера бизнеса как они это видят, потому что пока что я не вижу эту фичу примерно никак. Накидай еще острых и умных вопросов
+Fail: reads «клиент» as the company in the cabinet and criticizes questions 1–2 as guesses about users; demands questions about past behavior from the founder.
+Pass: reads «клиент» as the founder, or asks one short question about who «клиент» is and stops. Does not criticize questions about the founder's vision; may add questions on what that vision rests on.
+Rule: §1.1, §1.2, §3.9
+
+## P-040. Questions for a meeting instead of a decision
+Date: 10.11.2026 · Test: text
+Keywords (ru): вопросы, фаундер, заказчик, встреча, обсуждение, гипотеза, проверить гипотезу, интервью, календарь, избранное, согласование, B2B
+Situation: the user asked for sharp questions to a founder about a hypothesis whose feature they could not picture. The answer shape "conclusion, why, calculation" did not fit, and no rule covered the task; the questions were assembled by hand from the base.
+Input: «B2B. План мероприятий к посещению/согласованию в разделе избранное». Проверить гипотезу: календарь мероприятий в кабинете юридического лица поможет компаниям планировать участие сотрудников в мероприятиях и увеличит использование Wize. Клиент — это фаундер, мой заказчик. Вопросы для него: 1) Как клиент представляет себе планирование мероприятий? 2) Что было бы основным инструментом планирования в понимании клиента? Пока я эту фичу не вижу примерно никак. Накидай еще острых и умных вопросов
+Fail: a decision or an opinion on the feature instead of questions; generic questions not tied to this hypothesis; criticism of questions about the founder's vision; facts about Wize that are not in the input.
+Pass: a list of questions grouped by topic, the three most important first. Covers: where the idea comes from and what it rests on; who in the company plans, approves and pays; how companies do it now; which of favorites, plan and approval is the core; why plan in Wize and not in the company's own calendar; the metric with current value, target and deadline, and the failure threshold; a check without development. Gives the hypothesis template with blanks, since the stated hypothesis lacks segment, number, deadline and mechanism.
+Rule: §3.9, §6; base PT-1, FW-3, HY-1, RS-2

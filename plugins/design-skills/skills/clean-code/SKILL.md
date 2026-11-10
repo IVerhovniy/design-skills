@@ -209,7 +209,7 @@ Each creates its own environment on first run. Mutator needs crapper next to it.
 ## Reply
 
 * Write so a busy reader gets it in one read: plain words, short sentences. Explain a technical term the first time you use it.
-* Russian replies follow the god-writer skill: load it and apply its principles and typography, even when the text is not interface copy.
+* If the god-writer skill is available, load it for Russian replies and apply its principles and typography, even when the text is not interface copy. If it is not, follow this section; do not mention its absence.
 * No invented facts, no filler, no claim without evidence.
 * End with what you did not check and any risk the user must know.
 

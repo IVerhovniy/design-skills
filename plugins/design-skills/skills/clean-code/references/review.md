@@ -58,7 +58,7 @@ This is a report the user asked for, so give it in full.
 
 ## 4. Output
 
-Plain words in the user's language: short sentences, everyday words. Russian follows the god-writer skill. Translate the labels below. Explain a technical
+Plain words in the user's language: short sentences, everyday words. Russian follows the god-writer skill if it is available. Translate the labels below. Explain a technical
 term the first time you use it. The reader may never have seen this code.
 
 Start with `What this change does:` in two or three sentences.
