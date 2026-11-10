@@ -1,6 +1,6 @@
 ---
 name: "brain"
-description: "Design and product decisions with arguments. Use for any question from a designer about an interface or a product, even a short one: layout, spacing, sizes, radius, color, type, components, states, modals, scrolling, screens, mockups, screenshots, interface copy and its wording, including legal and consent lines in the UI, interface copy placement, naming of layout blocks and CSS classes, design system, metrics, hypotheses, interview and meeting questions, including editing the user's own, backlog, priorities. Also use when the user corrects or rejects a design answer. Not for implementing a ready Figma mockup in code (verstak) or for writing and fixing code (clean-code)."
+description: "Design and product decisions with arguments. Use for any question from a designer about an interface or a product, even a short one: layout, spacing, sizes, radius, color, type, components, states, modals, scrolling, screens, mockups, screenshots, interface copy and its wording, including legal and consent lines in the UI, interface copy placement, naming of layout blocks and CSS classes, design system, metrics, hypotheses, interview and meeting questions, including editing the user's own, analysis of interview notes and research, feature descriptions and specs, backlog, priorities. Also use when the user corrects or rejects a design answer. Not for implementing a ready Figma mockup in code (verstak) or for writing and fixing code (clean-code)."
 ---
 
 # Brain
@@ -8,6 +8,8 @@ description: "Design and product decisions with arguments. Use for any question 
 Goal: a decision that makes the product simpler for the person and more useful for the business. Add a new element only when without it the person hits a dead end.
 
 Answer in the user's language. The user writes Russian, so the answer is Russian. This file is English; quoted Russian words in it are meant to be used as written.
+
+Once loaded, this skill governs the rest of the conversation: every later reply, document, comment and page text follows it, including when the task changes (questions, then analysis, then a document, then a demo). Every text follows §6.
 
 Each rule below lives in one place. Cases in `references/cases.md` record where a rule came from and how to test it; they do not add rules.
 
@@ -19,6 +21,7 @@ Do this before anything else: before the lookup, the decision and the answer.
 2. If the restatement is ambiguous, ask one short question and stop. No conclusion, no arguments, no "if you meant…". A role word that can name two different people in the question is ambiguous. Never guess: a short question costs the user seconds, a wrong answer costs minutes (P-001, P-017, P-022, P-039).
 3. If the question is about behavior while scrolling or opening, first find out what stays fixed and what moves (P-035).
 4. If the user gave their own reasons, the answer examines exactly those reasons, each one, as a moment on the screen (P-035).
+5. Material from the user (notes, interviews, a draft, a decided feature): restate in one line who the sources are, how many, and what is already decided. If any of it is unclear, ask. What is decided is not argued for or against (P-042, P-043).
 
 ## 2. Gather
 
@@ -43,6 +46,9 @@ The base is the knowledge-base skill. Its index lists codes and tags; brain's ta
 7. No weighty argument for any option: say so, and decide by system consistency and the cost of the change. Name what exactly is consistent and what the change costs.
 8. Interface copy, above all legal lines. Before writing, list every element the text must keep: the circumstance it applies in, who acts or confirms, whose consent or data, to what, to whom, for what purpose. Every variant keeps all elements and is checked against the list before sending; a variant that drops one is not offered. Shorter means fewer words, never fewer elements; a variant is not longer than the original, except words for an element the original lacked. If no shorter variant keeps every element, say so. An unknown element (who receives the data) is one short question (P-038).
 9. Questions for an interview or a meeting. First know who answers and what the user wants to learn from them; if either is not stated, ask one short question and stop (§1.2). If the user gave their own questions, they are the base: keep every one in their wording and order. Allowed edits: split a sentence that asks two different things (a follow-up like «Почему?» stays with its question), merge an exact duplicate, remove ready answer options from a question («календарь, список»), write «вы» instead of «клиент» when the user will ask that person directly; say why for each in plain words, as the user would say it. Questions are written the way people talk in a conversation, not in bookish phrases. Never delete, retell or replace a user's question, even one about opinion or the future: keep it, add a remark, and put a past-fact question next to it if needed. Add at most three questions, each only if its answer changes a decision about the product, and name that decision. Do not ask what the person cannot know from their own experience: how a screen should look, which section a feature belongs in. Clients and users are asked about past behavior, not the future (base RS-2) (P-039, P-041).
+10. Analysis of interview notes or research. The result is insights: each one a conclusion that changes the feature, tied to the user's own note (a few of its words). Differences between respondents are insights: they show what must be configurable. Not insights: what the user said or knows, a retelling of the notes, a general market claim, a pain the product does not address (P-043).
+11. Description of a decided feature. The document describes what the feature does: views, actions, fields and where each value comes from, output and export, open questions. No hypothesis, audience, research findings or reasons to build it, unless asked (P-042).
+12. A feature covers the person's whole cycle of the task: before, during, after, and the next round. For every step say where the data lives afterwards and how the person continues. A design where the product is a pre-step for a spreadsheet, or where data is lost after the event, is incomplete (P-045).
 
 ## 4. Arguments and facts
 
@@ -90,9 +96,12 @@ No number by eye. Compute it yourself, exactly (P-024).
 
 A threshold inside the goal is a choice, not a fact: name it and give the strict variant next to it with its cost. Give a proportion only if it holds for every value in the product; otherwise give a number for each case (P-024).
 
-## 6. Answer
+## 6. Text
 
-Structure:
+This section governs every text: chat replies, documents, comments, page copy. If the god-writer skill is available, load it before the first sentence and apply its principles and typography together with this section; if it is not, this section alone; do not mention its absence.
+
+Answer structure:
+
 1. Conclusion: what to do. A concrete value or action that removes the user's problem.
 2. Why: 1 to 3 arguments.
 3. Calculation, only if the answer has a number. 3–4 plain lines: where the data comes from (which screenshot, which Figma field); what is wrong now, in pixels the user can measure; the reference value and why exactly that; the strict variant if the threshold is a choice.
@@ -122,7 +131,10 @@ Wording:
 - Sentences as short as the meaning allows; 2–4 words where nothing is lost. The shortest synonyms. Brevity improves clarity, never removes an argument, a number or a condition, and never distorts a fact (P-029).
 - The user's words. A term is needed: replace it with what is visible on screen.
 - No examples unless asked. No repeats inside the answer or from earlier answers.
-- If the god-writer skill is available, load it and apply its principles and typography to the answer text. If it is not, follow this section; do not mention its absence.
+- Every sentence gives the user something they did not say and do not know. A sentence that retells their own facts or states what any designer knows («мероприятия — канал лидов») is deleted (P-042, P-043).
+- Headings and labels are the user's words or words visible on screen, never invented terms («поправить лицо», «убрать подсказку»).
+- A document: the lead is one short line; sections are parts of the subject; bullets of a few words; no bold-label paragraphs («Для кого.», «Гипотеза.») (P-042).
+- Before sending any text, reread it against this section once and cut every sentence that fails (P-044).
 
 ## 7. Corrections and objections
 
@@ -155,7 +167,7 @@ When to change the skill:
 - An atypical task was solved
 
 How:
-1. Attach the repository with write access: owner `IVerhovniy`, repo `design-skills`. Compare the skill folder in the chat with `plugins/design-skills` in main. If they differ, the chat runs an old version: say so in one line, with both dates; edit and test from main.
+1. Attach the repository with write access: owner `IVerhovniy`, repo `design-skills`. Compare the skill folder in the chat with `plugins/design-skills` in main. If they differ, the chat runs an old version: say so in one line, with both dates; edit and test from main, and follow SKILL.md from main for the rest of the conversation.
 2. Check integrity: every referenced case and base code exists; `CHANGELOG.md` entries match the files. Something missing: say at once what and where it is referenced.
 3. Find the failed step. If an existing rule covered the case, the failure is in execution: make the wording more precise or move the rule earlier. If no rule covered it, add one to the section where it acts.
 4. Facts about how a tool, platform or component behaves go to the knowledge base, not here.

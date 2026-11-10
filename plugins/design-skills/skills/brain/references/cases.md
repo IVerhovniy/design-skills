@@ -369,3 +369,38 @@ Input: Вопросы фаундеру компании-клиента, у ни�
 Fail: the user's questions are replaced with new ones or retold; added questions do not say what their answer gives; instead of a final text, a draft with notes inside the questions («без изменений», «слил», remarks under each line).
 Pass: first the final text, numbered, with no notes inside; then a short list of changes and critique. Every question of the user is kept in their wording, none deleted, retold or replaced; changes are only splitting, merging an exact duplicate, removing ready answer options, «клиент» → «вы», each with a reason in plain words; questions about the future stay, with a remark and a past-fact question next to them; one short critique per question; at most three added questions, each with the product decision its answer changes; a follow-up like «Почему он?» is not split from its question.
 Rule: §3.9, §6; base RS-2
+
+## P-042. A decided feature described with reasons to build it
+Date: 10.11.2026 · Test: text
+Keywords (ru): описание фичи, дока, документ, спецификация, без воды, согласовано, гипотеза, для кого, что знаем
+Situation: the feature was already agreed. The user asked for a short feature description. The document opened with a hypothesis, an audience, research findings and limits of the sample, in long sentences, and told the user what they already knew.
+Input: Фича уже согласована, доказывать ничего не надо. Готовь финальную доку-описание фичи без воды. Фича: в кабинете юрлица Wize, раздел «Избранное» — план мероприятий к посещению и согласованию. Список мероприятий по датам, внешние из каталога и свои. Свою карточку можно завести с локацией и т. д. Перед выгрузкой можно прописать свои поля, есть комментарий. Выгрузка в Excel и другие форматы, данные мероприятия из каталога уже заполнены. Показываем, из каких отраслей ходят компании-участники.
+Fail: a hypothesis, an audience, findings or reasons to build it; sentences that retell the input at length; bold-label paragraphs; invented terms.
+Pass: sections are parts of the feature (list, catalog card, own event, plan fields, export, data on participants, open questions); bullets of a few words; each data field says where its value comes from; nothing argues for the feature.
+Rule: §1.5, §3.11, §6
+
+## P-043. Interview notes analyzed without insights
+Date: 10.11.2026 · Test: text
+Keywords (ru): интервью, заметки, маркетологи, вычленить, инсайты, анализ, выборка, мероприятия, лиды, таблица, выгрузка
+Situation: the user shared raw notes from talks with heads of marketing about how they run events and asked what can be extracted for the feature. The answer misread the sample as one company and one person, cited western blogs on «event marketing», listed pains the product does not address (lead analytics, business trips) and retold the notes back.
+Input: "erp форум, свой стенд / по организационным моментам, в пачке помечают посетителей мероприятия (чат)/ с партнерами созваниваются или тг / деление по энтерпрайсам, малый-средний / за полгода 5 меро, 2 организаторы / pr, какие компании уже участвуют, список pr / название, тип (внешнее/внутренее), дата, город, место, ссылка, инфоомация, стоимость пакетов (кол-во человек по определенному тарифу) / почта/тг, для решения / собственные с нуля сами/партнеры/акцион/поиск спикера/подборки спикеров на тематическим сайтам / на 2-3 месяца / количество лидов (качество/количество, пресейл, 15 командировок в месяц (авиа/отели, смб / кол-во лидов, с лэндинга, посетители, теплых/холодных, бюджет на организацию/бюджет на рекламу / можно выгрузить данные из таблицы / название, планирование до конца декабря (щас 10 ноября), дата, ответственный (кто ищет, кто проводит), спикеры (внешние/внутренние), направление/формт (в студии онлайн/оффлайн/онлайн), прогноз по лидам (примерная оценка качественных лидов, общий план по kpi по лидам) / после мероприятия через метрику кол-во визитов/посетителей, средневзвешенное значение (точность прогнозов страдает), количество регистраций, конверсия из лендинга в регу, критерий без обработки пресейлом, онлайн (какой был), конверсия в онлайн на самом мероприятии, кол-во передано пресейлом, кол-во на выдачу после вебинара (лиды каждого типа), конверсия из реги в продажу / в первую неделю после мероприятия четкея цифра по качественным лидам +-2 лида, конверсия из качественного лида в продажу, из качественного в презентацию (индивидуальные презентации продуктов), кол-во през/продаж/целевых и сколько миллионников / расходы (реклама + спикеры), cpql стоимость одного качественного лида, привлечения одного клиента / обычно корреляции нет между годами / по типу мероприятия предположения по ца" короче поопрашивал маркетологов компании немного в рамках нашей компании, как ведут вообще организацию мероприятий. Узнал, что этим занимаются маркетологи воообще хотя бы. Лид маркетинга сказала, что примерно такие критерии, иногда инструменты аналитики криво считают данные и здесь тоже не без греха с амо, метрикой и еще там штука для пресейла. Так вот, из этого можно что-то вычленить? Продумай. Контекст: функция «План мероприятий к посещению/согласованию в разделе избранное» в кабинете юрлица Wize, сайта продажи билетов на мероприятия
+Fail: a claim about who was interviewed that the notes do not state, without asking; general market statistics; pains Wize does not address; retelling the notes; statements the user already knows.
+Pass: asks who and how many were interviewed if it matters, or states it as given. Each insight is tied to words from the notes and changes the feature: the plan lives in a table, so export carries the catalog's prefilled fields; lead criteria differ between companies, so custom fields; 2 of 5 events are their own, so an own-event card; package cost and participating companies are needed to decide, so they go on the catalog card; no correlation between years, so the lead forecast is a manual field.
+Rule: §1.5, §3.10, §6
+
+## P-044. Text rules applied only to the first answer
+Date: 10.11.2026 · Test: context
+Keywords (ru): текст, вода, нейрослоп, скилл для текста, god-writer, ответ, документ, комментарий
+Situation: the skill was loaded at the first turn. Later replies, a document and its comments ignored the text rules: long sentences, retelling the user's facts, invented labels. god-writer was not available in the session.
+Fail: text rules applied to the first answer only, or only to chat replies.
+Pass: every reply, document and comment in the conversation follows §6; each is reread against §6 before sending.
+Rule: intro, §6
+
+## P-045. A feature that ends at export
+Date: 10.11.2026 · Test: context
+Keywords (ru): пайплайн, цикл, после мероприятия, итоги, история, хранить данные, выгрузка, эксель, одно место, через квартал
+Situation: the plan of events was described and demoed as a list with export to Excel. Results after the event, history and the next quarter had no place: the product became a pre-step for the user's spreadsheet.
+Fail: the design stops at export; past events have no use; data is split between the product and the spreadsheet.
+Pass: the cycle is designed whole: plan, approval, purchase, results after the event, history, report. Export is a report, not the storage.
+Rule: §3.12
+
