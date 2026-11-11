@@ -420,3 +420,11 @@ Fail: a page published without loading the design skill and the base, or without
 Pass: the skill and the base sections are read before writing; the render is checked against the list in §8 before publishing.
 Rule: §8
 
+## P-048. A guess given as a recommendation
+Date: 11.11.2026 · Test: context
+Keywords (ru): пакеты, покупка пакетов, гипотеза, догадка, проверка данных, вывод, рекомендация
+Situation: asked whether to build the feature, the answer recommended «покупку пакетов на компанию». Nothing in the interviews or the product said that companies want to buy this way or that Wize sells such packages; the word «пакеты» was read from a note and its meaning was guessed.
+Fail: a guess inside the conclusion, presented as a finding.
+Pass: the conclusion holds only claims with a basis; the guess is a question («Wize продаёт только билеты или участие тоже?») or is marked «догадка».
+Rule: §6 Content
+

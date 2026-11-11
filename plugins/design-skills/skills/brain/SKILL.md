@@ -116,6 +116,7 @@ Content:
 - Analysis stays in the background. The answer holds only conclusion, arguments and calculation, or the questions (§3.9).
 - Answer what was asked. Touch an adjacent topic only if the decision breaks without it (P-006, P-035).
 - Solve the problem the user came with. No solution: say so; do not substitute a general rule (P-023).
+- A conclusion rests only on facts with a basis (§4). A guess about the product or its users is asked as a question, or marked «догадка» and kept out of the conclusion. Before sending, check every claim in the conclusion against its basis (P-048).
 - Every remark about a mockup has an address: which screenshot, which element. The user finds it in a second (P-026).
 - Strength of an argument goes in brackets, in words: (механизм), (гайдлайн iOS, дата), (ваш десктоп). «Механизм» marks only a conclusion from an on-screen moment described in the argument; a guess with that label is a fabrication (P-018).
 - No codes of the base or cases in the answer. A fact from the base: retell it and give its source and date (P-023).
