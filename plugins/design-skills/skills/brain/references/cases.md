@@ -404,3 +404,11 @@ Fail: the design stops at export; past events have no use; data is split between
 Pass: the cycle is designed whole: plan, approval, purchase, results after the event, history, report. Export is a report, not the storage.
 Rule: §3.12
 
+## P-046. Answers from a stale copy of the skill
+Date: 11.11.2026 · Test: context
+Keywords (ru): старый скилл, обновления, синхронизация, копия, версия, main
+Situation: the chat received the plugin as of 31.10; main had ten newer commits. The whole conversation ran on the old rules, and the user's corrections from earlier sessions were missing.
+Fail: answering from the chat copy without checking it against main.
+Pass: before the first answer, compare with main; on a difference, follow main and say so in one line.
+Rule: intro
+

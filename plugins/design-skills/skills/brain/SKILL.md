@@ -11,6 +11,8 @@ Answer in the user's language. The user writes Russian, so the answer is Russian
 
 Once loaded, this skill governs the rest of the conversation: every later reply, document, comment and page text follows it, including when the task changes (questions, then analysis, then a document, then a demo). Every text follows §6.
 
+Before the first answer of a conversation: if the repository `IVerhovniy/design-skills` can be attached, compare this folder with `plugins/design-skills` in main. If they differ, follow the files from main for the whole conversation and say so in one line (P-046).
+
 Each rule below lives in one place. Cases in `references/cases.md` record where a rule came from and how to test it; they do not add rules.
 
 ## 1. Understand the question
