@@ -412,3 +412,11 @@ Fail: answering from the chat copy without checking it against main.
 Pass: before the first answer, compare with main; on a difference, follow main and say so in one line.
 Rule: intro
 
+## P-047. A demo built without design skills
+Date: 11.11.2026 · Test: context
+Keywords (ru): демо, html, интерфейс, вёрстка, нейрослоп, кнопки, подложки, обводки, контраст, шрифт, табы, акценты
+Situation: the demo of the event plan was built and published three times without the design skill and without the base sections on visuals and accessibility. Several filled buttons competed on one screen, pills, fills and borders everywhere, three styles of switches, uppercase labels, the accent blue at 4.0:1 on white, eight font sizes.
+Fail: a page published without loading the design skill and the base, or without checking the render against them.
+Pass: the skill and the base sections are read before writing; the render is checked against the list in §8 before publishing.
+Rule: §8
+
