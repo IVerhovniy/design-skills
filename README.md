@@ -1,12 +1,13 @@
 # design-skills
 
-Плагин Claude с пятью скиллами:
+Плагин Claude с шестью скиллами:
 
 - **brain** — дизайн и продуктовые решения с доводами
 - **clean-code** — написание, отладка, ревью и аудит кода
 - **verstak** — верстка по макету Figma пиксель в пиксель
 - **knowledge-base** — общая база знаний 2025–2026 для brain, clean-code и verstak
 - **god-writer** — русский текст для интерфейсов, маркетинга и документации: принципы, компоненты, ошибки, типографика, линтер
+- **dodo-feature-motion** — моушен-ролик про фичу в языке шоурилов Додо: раскадровка, HTML + GSAP, рендер в 4K
 
 Инструкции brain написаны на английском, ответы — на русском. Текст ответа идет по скиллу god-writer; если его нет в сессии — по разделу «Answer» в brain.
 
@@ -43,4 +44,5 @@ plugins/design-skills/
     verstak/          SKILL.md, references/
     knowledge-base/   SKILL.md — оглавление и правила, references/ — разделы
     god-writer/       SKILL.md, references/ — правила и примеры, scripts/ — сбор строк и линтер, tests/
+    dodo-feature-motion/  SKILL.md — правила, процесс и код кита
 ```

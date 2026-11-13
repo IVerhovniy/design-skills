@@ -1,6 +1,11 @@
 # Журнал изменений
 
-Все скиллы плагина design-skills: brain, clean-code, verstak, knowledge-base, god-writer. Новые записи сверху.
+Все скиллы плагина design-skills: brain, clean-code, verstak, knowledge-base, god-writer, dodo-feature-motion. Новые записи сверху.
+
+## 13.11.2026 — dodo-feature-motion в плагине
+
+Добавлено
+- dodo-feature-motion: моушен-ролик про фичу в языке шоурилов Додо — SKILL.md из goroh3018/dodo-feature-motion без изменений
 
 ## 13.11.2026 — god-writer в плагине
 
