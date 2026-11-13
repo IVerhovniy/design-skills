@@ -1,13 +1,13 @@
 ---
-name: "dodo-feature-motion"
-description: "Моушен-ролик про фичу приложения в языке шоурилов Dodo: один дубль, микроанимации, переходы, синхрон с музыкой, финал в 4K. Для запросов на моушен, промо или видео про фичу."
+name: "feature-motion"
+description: "Моушен-ролик про фичу приложения для любого бренда: один дубль, микроанимации, переходы, синхрон с музыкой, финал в 4K. Цвета, шрифты и тон берутся из брифа бренда. Для запросов на моушен, промо или видео про фичу."
 ---
 
-# Моушен про фичу — язык шоурилов Dodo
+# Моушен про фичу
 
 Ролик собирается кодом: HTML + GSAP на одном таймлайне, покадровый рендер через Playwright, сборка в MP4 через ffmpeg с настоящим motion blur. Правки точечные: «кнопку на 3 кадра раньше» — это одна строка.
 
-Язык замерен покадрово на шоурилах **[Dodo 25–26](https://www.youtube.com/watch?v=SqheEG1VJ5A)** (90 с) и **[Dodo 26–27](https://www.youtube.com/watch?v=xVQIosadb0A)** (60 с), **Dodo_Full** (86 с, 1:1), **Genshin** (22 с), **«Новая главная»** и внешнем бенчмарке **Airbnb** (60 с, 9:16; у него берём только механику, цвет и бренд не берём). Правила качества и процесса проверены на ролике [«Редизайн профиля»](https://youtu.be/NEnV7mokLE4) (60 с, 4K, с музыкой).
+Язык замерен покадрово на шоурилах **[Dodo 25–26](https://www.youtube.com/watch?v=SqheEG1VJ5A)** (90 с) и **[Dodo 26–27](https://www.youtube.com/watch?v=xVQIosadb0A)** (60 с), **Dodo_Full** (86 с, 1:1), **Genshin** (22 с), **«Новая главная»** и внешнем бенчмарке **Airbnb** (60 с, 9:16). Из референсов берётся только механика: ритм, переходы, кривые. Цвет, шрифты и характер — всегда из брифа бренда (§1.1); примеры с цветами Додо ниже — иллюстрации, а не дефолты. Правила качества и процесса проверены на ролике [«Редизайн профиля»](https://youtu.be/NEnV7mokLE4) (60 с, 4K, с музыкой).
 
 ---
 
@@ -18,19 +18,33 @@ description: "Моушен-ролик про фичу приложения в я
 
 ---
 
-## 1. Бриф (одним сообщением, только то, чего нет в запросе)
+## 1. Бриф (одним сообщением, до раскадровки)
+
+### 1.1 Бренд — спрашивать всегда
+
+Пользователь ведёт много брендов, поэтому дефолтного бренда нет. Перед раскадровкой и до первой строки кода спроси одним сообщением, даже если в запросе есть Figma:
+
+1. **Какой бренд** и для какого продукта ролик.
+2. **Акцент**: основной цвет действий и его мягкий оттенок для подсветки выбора; второй цвет, если он есть.
+3. **Фоны**: светлый, тёмный и «мир бренда» — заливка или градиент для цветных глав.
+4. **Цвета статусов** (успех, ошибка), если они отличаются от системных.
+5. **Шрифты**: UI и акцентный — файлами woff2/ttf.
+6. **Логотип и персонажи** — файлами.
+7. **Характер движения**: живой и фановый, спокойный и премиальный или строгий. От него зависят пружины, конфетти и громкость SFX.
+
+Цвета, которых нет в ответе, можно взять из макета Figma, но только после подтверждения пользователя: «Беру акцент #… и фон #… из макета — так?». Без ответа на п. 1–3 раскадровку не начинать. Ответ записывается в блок `:root` сцены (§9).
+
+### 1.2 Остальное (только то, чего нет в запросе)
 
 | Что | Зачем | Дефолт |
 |---|---|---|
 | **Формат** | **спрашивать всегда** | — : 16:9 3840×2160 / 1:1 2160 / 9:16 2160×3840 / 4:5 |
 | **Суть фичи** и **ключевое действие** (что делает юзер и что получает) | из этого строятся крючок, действие и награда | — (обязательно) |
 | **Экраны** (Figma-ссылка или PNG) и **компоненты отдельно** (кнопка, тоггл, карточка, чипсы) | компоненты анимируются по отдельности | без них UI верстается HTML по описанию (это хуже) |
-| **Акцентный цвет** | берётся из UI фичи | оранжевый Додо `#FF6900` |
 | **3D-ассеты** (иконка фичи, монеты, объекты) PNG с альфой | крючок и награда | 2D-заменители (CSS-монеты, конфетти, SVG-иконка) |
 | **Длина** | | одна фича 10–15 с; подборка — по 5–7 с на главу |
 | **Музыка** (wav) и **SFX** | у каждого действия свой звук | синтетические плейсхолдеры `make_sfx.py` |
-| **Акцентный шрифт** | числа, слоганы, финал | файл шрифта бренда от пользователя (woff2/ttf); без него — Inter Display, предупредить |
-| **Финал/логотип** | | пилюля + заголовок акцентным шрифтом; логотип только файлом от пользователя |
+| **Финал** | | пилюля + заголовок акцентным шрифтом; логотип только файлом от пользователя (§1.1) |
 
 **Figma — плотность пикселей решает качество.** Финал всегда в 4K (`--scale 2`), а телефон в кадре обычно увеличен ×1,1–1,55. Значит, на экране 1 pt макета = 2,2–3,1 px. Правило: **каждый растровый слой экспортируется с запасом ≥ 1× к своему максимальному экранному размеру в 4K**:
 - экраны, шиты, длинные ленты, крупные фото — **×4**;
@@ -92,9 +106,9 @@ description: "Моушен-ролик про фичу приложения в я
 
 ### 2.4 Фон как ритм
 
-- Главы чередуют **светлый** (`#F5F5F7`/белый — меню, карточки), **тёмный** (`#111113` — поиск, статусы, числа, часы) и **цветной** мир (оранжевый градиент, цвет фичи, 3D-сцена).
+- Главы чередуют **светлый** (`--bg`/`--bg-white` — меню, карточки), **тёмный** (`--bg-dark` — поиск, статусы, числа, часы) и **цветной** мир (`--brand-grad`, цвет фичи, 3D-сцена). Все значения — из брифа бренда.
 - **Фон меняется только под движением**: за 0,2–0,35 с, пока что-то едет или смазано. Например, карусель уезжает влево, а фон белый → серый → чёрный за 0,33 с. Затемнение «в чёрное и обратно» запрещено.
-- Тоггл или успех **подкрашивает** фон в тон акцента (белый → тёплый `#FFF0E3`, белый → лавандовый у додокоинов) за 3–4 кадра.
+- Тоггл или успех **подкрашивает** фон в тон акцента (светлый фон → `--accent-soft`; у фичи со своим цветом — её оттенок) за 3–4 кадра.
 
 ### 2.5 Что в кадре
 - **Один курсор на весь ролик.** Рука переезжает от тапа к тапу и уходит, когда действий нет дольше ~1 с. Новая рука на каждый тап даёт по два курсора в кадре.
@@ -227,16 +241,16 @@ description: "Моушен-ролик про фичу приложения в я
 
 ## 6. Кадр, цвет, шрифты, звук
 
-- **Цвет:** нейтральный кадр (`#F5F5F7`, белый, `#111113`) + **один акцент из UI фичи** (`--accent`, по умолчанию `#FF6900`). Оранжевый мир — вертикальный градиент `#FC771B → #E14F01`. Конфетти разноцветное, частицы — цвета акцента.
-- **Шрифты:** UI — SF Pro (если есть файлы, иначе Inter, предупредить), акценты (числа, слоганы, финал) — акцентный шрифт бренда из файла пользователя, одно начертание, без fake-bold.
+- **Цвет:** нейтральный кадр (`--bg`, `--bg-white`, `--bg-dark`) + **один акцент бренда** (`--accent`). Цветной мир — `--brand-grad`. Конфетти — из палитры бренда (`--accent`, `--accent-2`, `--accent-soft`, `--success`), частицы — цвета акцента. Все токены заполняются из брифа (§1.1); значений по умолчанию нет.
+- **Шрифты:** UI — шрифт бренда из брифа (если его нет — SF Pro или Inter, предупредить), акценты (числа, слоганы, финал) — акцентный шрифт бренда из файла пользователя, одно начертание, без fake-bold.
 - **Тени:** мягкие и большие: `--card-shadow`; у поднятого элемента `--lift-shadow`.
-- **Звук:** у каждого действия свой SFX — мягкие «интерфейсные» звуки (клик стекла, bloop, короткий шорох), никаких бластеров и «игровых» эффектов; разрыв купона — короткий бумажный rip ≤ 0,25 с. Кит сам ставит метки: `tap`, `pop`, `type`, `whoosh`, `swoosh`, `coins`, `riser`, `success`, `hit`, `tear`. Музыка — фанк, хип-хоп или грув на 99–120 BPM; громкость музыки под SFX ~0,6.
+- **Звук:** у каждого действия свой SFX, характер — по брифу (§1.1). По умолчанию мягкие «интерфейсные» звуки (клик стекла, bloop, короткий шорох), никаких бластеров и «игровых» эффектов; разрыв купона — короткий бумажный rip ≤ 0,25 с. Кит сам ставит метки: `tap`, `pop`, `type`, `whoosh`, `swoosh`, `coins`, `riser`, `success`, `hit`, `tear`. Музыка — по характеру бренда; в референсах фанк, хип-хоп или грув на 99–120 BPM; громкость музыки под SFX ~0,6.
 
 ---
 
 ## 7. Процесс
 
-1. **Бриф** (§1). Формат спросить обязательно.
+1. **Бриф** (§1). Бренд (§1.1) и формат спросить обязательно, до раскадровки.
 2. **Раскадровка** — таблица `t | ступень | герой | микро/действие | переход | фон | звук`. Проверь по ней: типы переходов не повторяются подряд, фон чередуется, пульс около 1 события в секунду. Пришли пользователю. Если он не ответил, бери свою версию и иди дальше.
 3. **Ассеты сразу в финальном качестве** (§1: ×4 / ×6 / видео в исходнике). Перевыгружать в конце дороже, чем сразу.
 4. **Сборка** `work/scene.html` по скелету (§9) на `M.tl`.
@@ -365,7 +379,7 @@ base64 -w0 part_00 > part_00.b64              # первый — в base64, ос
 нырок к сумме → ролл 1 049 → 857, чип     T7
 тап «Оплатить» → кнопка растёт в карточку T2 + T6: телефон размыт, фон тёмный
 карточка → плитка → кольцо, галка         T3
-оранжевый мир растёт из кольца, +48       T2, монеты в камеру
+мир бренда растёт из кольца, +48         T2, монеты в камеру
 кадр схлопывается в пилюлю «+48»          T3 за 7 кадров, заголовок из блюра
 ```
 
@@ -375,14 +389,19 @@ base64 -w0 part_00 > part_00.b64              # первый — в base64, ос
 <link rel="stylesheet" href="../kit/motion.css">
 <script src="../kit/vendor/gsap.min.js"></script><script src="../kit/vendor/CustomEase.min.js"></script>
 <script src="../kit/motion.js"></script>
-<style>/* стили анимируемых элементов — собственными классами */</style></head>
+<style>
+:root{ /* бренд — из брифа §1.1, без этого блока сцену не собирать */
+  --accent:#……; --accent-rgb:…,…,…; --accent-soft:#……; --accent-2:#……;
+  --bg:#……; --bg-white:#……; --bg-dark:#……; --brand-grad:linear-gradient(180deg,#…… 0%,#…… 100%);
+  --success:#……; }
+/* стили анимируемых элементов — собственными классами */</style></head>
 <body data-format="16x9"><div id="stage">
   <div class="layer" id="world"><div class="cam" id="cam"></div></div>  <!-- всё, что ездит камерой -->
   <div class="layer" id="over" style="z-index:40"></div>                <!-- частицы, рука, поднятые карточки -->
 </div>
 <script>
 const {tl,E,$,el} = M;
-M.bg('#world','#F5F5F7',0,{dur:0});
+M.bg('#world','var(--bg)',0,{dur:0});
 const ph = M.phone({content:`<div class="ui">…</div>`}); $('#cam').appendChild(ph);  // телефон добавляй ДО элемента, который в него прилетает, — он должен быть за ним
 // …вызовы по раскадровке…
 M.done(0);
@@ -408,6 +427,7 @@ ffmpeg -v error -i out/preview.mp4 -vf "select='gt(scene,0.25)',showinfo" -f nul
 - [ ] нет пустых или «чёрных» кадров (фильтры анимировать только через `fromTo` с явным стартом `blur(0px) brightness(1)`)
 - [ ] `density.cjs`: ни одного `✗` (k > 1,3) при `--scale 2`; UI-текст читается ≥ 1 с; поля 5%
 - [ ] формат и длительность совпадают с брифом
+- [ ] все цвета берутся из токенов бренда, в сцене нет чужих hex-значений
 - [ ] в кадре никогда нет двух курсоров одновременно
 - [ ] шиты закрываются шторкой вниз и открываются вместе с контентом (никаких пустых белых прямоугольников)
 - [ ] у PNG нет белых подложек и ореолов; баблы не растянуты; глифы не обрезаны
@@ -419,7 +439,7 @@ ffmpeg -v error -i out/preview.mp4 -vf "select='gt(scene,0.25)',showinfo" -f nul
 
 - 3D (монеты, руки, домики, персонажи, города) кит не рендерит: нужны PNG или секвенции. Без них — 2D-заменители.
 - Музыку не пишем; SFX-плейсхолдеры синтетические.
-- Логотипы, персонажи, коллаб-ассеты, акцентный шрифт и SF Pro — только из файлов пользователя.
+- Логотипы, персонажи, коллаб-ассеты, шрифты и цвета бренда — только из брифа и файлов пользователя.
 - Видео-футаж (город, самокат, стрим) нельзя вставлять тегом `<video>`, рендер станет недетерминированным. Только секвенцией: `ffmpeg -i in.mov -vf "fps=30,crop=W:H:X:Y" -q:v 2 f%03d.jpg` (JPEG без альфы, PNG — если нужна альфа после кеинга), **в исходном разрешении**; `<img>` + смена `src` по кадрам на таймлайне.
 - Финал 60 с в 4K рендерится около часа; пользователя предупредить заранее.
 
@@ -539,7 +559,7 @@ function out(t, at, {dur=0.25, scale=0.92}={}){ tl.to(T(t),{autoAlpha:0,scale,du
 /* Chips / list items slide in one after another out of blur (refs: payment chips, 0.13–0.27 s apart) */
 function chips(t, at, {each=0.13, dx=60, dy=0, blur=10, dur=0.45}={}){
   tl.fromTo(T(t),{x:dx,y:dy,autoAlpha:0,filter:`blur(${blur}px)`},{x:0,y:0,autoAlpha:1,filter:'blur(0px)',duration:dur,ease:E.arrive,stagger:each},at); }
-/* Stroke-draw an SVG icon (refs: route icon drawn from an orange blob, 0.6 s) */
+/* Stroke-draw an SVG icon (refs: route icon drawn from an accent blob, 0.6 s) */
 function draw(t, at, {dur=0.6, ease=E.move, stagger=0.08}={}){
   A(t).forEach((p,i)=>{ const L=p.getTotalLength(); gsap.set(p,{strokeDasharray:L+1,strokeDashoffset:L+1});
     tl.to(p,{strokeDashoffset:0,duration:dur,ease},at+i*stagger); }); }
@@ -562,7 +582,7 @@ function type(t, text, at, {cps=22, cursor=true, from='#C9C9CF', sound='type', f
     chars.forEach((c,i)=>{ const r=c.offsetLeft+c.offsetWidth; if(r>W && r-W>x){ x=r-W; tl.to(node,{x:-x,duration:0.16,ease:E.move},at+i*step); } });
     gsap.set(chars,{display:'none'}); }
   return end; }
-/* Seed: a dot of colour pops, then the hero grows out of it (refs: route-line → orange dot → icon; phone → green dot → mascot) */
+/* Seed: a dot of colour pops, then the hero grows out of it (refs: route-line → accent dot → icon; phone → dot → mascot) */
 function seed(t, at, {color='var(--accent)', size=26, dur=0.4, sound='pop'}={}){
   const n=$(t), d=el(`<div class="seed" style="width:${size}px;height:${size}px;background:${color}"></div>`);
   n.parentElement.appendChild(d);
@@ -674,9 +694,10 @@ function burst(parent, at, {x=960, y=540, count=40, make=null, seed=7, speed=[90
       gsap.set(p,{x:x-s/2+vx*q*z*k, y:y-s/2+(vy*q+gravity*q*q/2)*z*k, rotation:rot*q, rotationY:fl+rot*q*0.7, scale:sc,
         filter:toward&&sc>1.6?`blur(${Math.min(14,(sc-1.6)*6).toFixed(1)}px)`:'none', autoAlpha:q<=0?0:Math.min(1,(dur-q)*4)});}},at+delay); }
   if(sound) sfx(sound,at); }
-const confetti = (colors) => (i,s,R)=>{ const cs=colors||['var(--accent)','#FFC08A','#7C6CF2','#2EBD59','#FF5C8A','#FFD233'];
+const confetti = (colors) => (i,s,R)=>{ const cs=colors||['var(--accent)','var(--accent-2)','var(--accent-soft)','var(--success)','#fff'];
   return el(`<div class="confetti" style="width:${s*0.28}px;height:${s*0.5}px;background:${cs[i%cs.length]};border-radius:${i%3?3:s}px"></div>`); };
-function rays(parent, at, {x=960, y=540, size=900, hole=0.18, dur=0.9, spin=25, color='255,105,0'}={}){
+const accentRGB = () => getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
+function rays(parent, at, {x=960, y=540, size=900, hole=0.18, dur=0.9, spin=25, color=accentRGB()}={}){
   const m=`radial-gradient(circle,transparent 0,transparent ${hole*100}%,#000 ${hole*100+8}%,#000 32%,transparent 72%)`;
   const r=el(`<div class="rays" style="width:${size}px;height:${size}px;left:${x-size/2}px;top:${y-size/2}px;-webkit-mask:${m};mask:${m};
     background:repeating-conic-gradient(from 0deg,rgba(${color},0) 0deg 5deg,rgba(${color},.7) 7deg 9deg,rgba(${color},0) 11deg 15deg)"></div>`);
@@ -688,8 +709,8 @@ function rays(parent, at, {x=960, y=540, size=900, hole=0.18, dur=0.9, spin=25, 
     .to(r,{autoAlpha:0,rotation:spin*2,duration:dur-0.3,ease:'power1.in'},at+0.3)
     .fromTo(g,{scale:0.3,autoAlpha:0},{scale:1,autoAlpha:1,duration:0.25,ease:E.arrive},at)
     .to(g,{autoAlpha:0,scale:1.2,duration:dur,ease:'power1.in'},at+0.25); }
-function flash(at, {parent='#stage', x='50%', y='50%', inDur=0.12, hold=0.04, outDur=0.4, color='255,105,0', sound='hit'}={}){
-  const f=el(`<div class="flash" style="background:radial-gradient(circle at ${x} ${y},#fff 0,#FFF6EE 22%,rgba(${color},.5) 45%,rgba(${color},0) 70%)"></div>`); $(parent).appendChild(f);
+function flash(at, {parent='#stage', x='50%', y='50%', inDur=0.12, hold=0.04, outDur=0.4, color=accentRGB(), sound='hit'}={}){
+  const f=el(`<div class="flash" style="background:radial-gradient(circle at ${x} ${y},#fff 0,rgba(${color},.12) 22%,rgba(${color},.5) 45%,rgba(${color},0) 70%)"></div>`); $(parent).appendChild(f);
   tl.set(f,{autoAlpha:0,scale:0.2},0).to(f,{autoAlpha:1,scale:3,duration:inDur,ease:'power2.in'},at).to(f,{autoAlpha:0,scale:4,duration:outDur,ease:E.arrive},at+inDur+hold);
   if(sound) sfx(sound,at,0.7); return at+inDur; }
 
@@ -793,12 +814,12 @@ M.done = (extra=0) => { window.__duration = tl.duration()+extra; window.__cues =
 ```css
 /* Motion kit v2 — base styles. Stage size: <body data-format="16x9|1x1|9x16|4x5">. */
 :root{
-  /* Neutral frame palette (measured). The ACCENT is taken from the feature's own UI — set it per video. */
+  /* Brand tokens have NO defaults: every scene overrides them in its own :root from the brand brief (§1.1).
+     The grey placeholders below only make a forgotten token obvious on the preview. */
   --bg:#F5F5F7; --bg-white:#FFFFFF; --bg-dark:#111113; --bg-dark2:#1C1C1F;
-  --accent:#FF6900;            /* Dodo orange by default; dodocoins / promo features use their own colour from the screens */
-  --accent-soft:#FFE8D6;       /* selection tint, glow */
-  --orange-grad:linear-gradient(180deg,#FC771B 0%,#EE630F 55%,#E14F01 100%);
-  --green:#2EBD59; --ink:#111111; --ink-2:#8A8A8E; --line:#ECECEF;
+  --accent:#8A8A8E; --accent-rgb:138,138,142; --accent-soft:#E6E6EA; --accent-2:#B0B0B5;
+  --brand-grad:linear-gradient(180deg,#9A9AA0 0%,#6E6E74 100%);
+  --success:#8A8A8E; --ink:#111111; --ink-2:#8A8A8E; --line:#ECECEF;
   --card-shadow:0 24px 60px rgba(17,17,30,.10), 0 4px 14px rgba(17,17,30,.05);
   --lift-shadow:0 40px 90px rgba(17,17,30,.22), 0 8px 20px rgba(17,17,30,.08);
   --font-ui:'SF Pro Text','SF Pro Display','SF Pro',-apple-system,'Inter',system-ui,sans-serif;
@@ -854,7 +875,7 @@ body[data-format="4x5"] #stage{width:1080px;height:1350px}
 .hand svg{width:100%;height:100%;display:block}
 .ripple{position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(17,17,17,.14);pointer-events:none;z-index:39}
 .ch{display:inline-block;white-space:pre}
-.cursor{display:inline-block;width:.09em;min-width:3px;height:1.05em;vertical-align:-.15em;margin-left:.06em;border-radius:2px;background:linear-gradient(180deg,#FFC8A0,var(--accent))}
+.cursor{display:inline-block;width:.09em;min-width:3px;height:1.05em;vertical-align:-.15em;margin-left:.06em;border-radius:2px;background:linear-gradient(180deg,var(--accent-soft),var(--accent))}
 .roll{display:inline-flex;align-items:baseline;font-variant-numeric:tabular-nums}
 .rcol{display:inline-block;height:1em;line-height:1;overflow:hidden;vertical-align:baseline}
 .rstrip{display:flex;flex-direction:column}
@@ -864,8 +885,8 @@ body[data-format="4x5"] #stage{width:1080px;height:1350px}
 
 /* Particles & light */
 .particle{position:absolute;left:0;top:0;will-change:transform,opacity}
-.coin{border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD0A8 0,#FF9A4D 30%,#FF6900 62%,#D94E00 100%);
-  box-shadow:inset 0 -6px 0 rgba(120,40,0,.28), inset 0 4px 0 rgba(255,255,255,.45)}
+.coin{border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 35%,#fff) 0,color-mix(in srgb,var(--accent) 70%,#fff) 30%,var(--accent) 62%,color-mix(in srgb,var(--accent) 80%,#000) 100%);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.2), inset 0 4px 0 rgba(255,255,255,.45)}
 .coin::after{content:'';position:absolute;inset:24%;border-radius:50%;border:5px solid rgba(255,255,255,.75)}
 .confetti{border-radius:3px}
 .flash,.rays,.glow{position:absolute;pointer-events:none}
@@ -873,7 +894,7 @@ body[data-format="4x5"] #stage{width:1080px;height:1350px}
 .rays,.glow{border-radius:50%}
 .smear{position:absolute;left:0;width:100%;pointer-events:none;z-index:30;filter:blur(28px);
   background:linear-gradient(90deg,transparent 0,var(--c) 35%,var(--c) 55%,transparent 100%);opacity:.9;transform-origin:50% 50%}
-.bg-orange{background:var(--orange-grad)}
+.bg-brand{background:var(--brand-grad)}
 ```
 
 ### kit/render.cjs

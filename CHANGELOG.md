@@ -1,6 +1,14 @@
 # Журнал изменений
 
-Все скиллы плагина design-skills: brain, clean-code, verstak, knowledge-base, god-writer, dodo-feature-motion. Новые записи сверху.
+Все скиллы плагина design-skills: brain, clean-code, verstak, knowledge-base, god-writer, feature-motion. Новые записи сверху.
+
+## 13.11.2026 — feature-motion для любого бренда
+
+Изменено
+- dodo-feature-motion переименован в feature-motion
+- feature-motion: перед раскадровкой всегда спрашивать бренд — акцент, фоны, градиент мира, статусы, шрифты, логотип, характер движения (§1.1). Цвета из макета — только после подтверждения
+- feature-motion: цвета Додо убраны из правил и кита; всё через токены `--accent`, `--accent-soft`, `--accent-2`, `--bg*`, `--brand-grad`, `--success`. У токенов в ките серые заглушки, чтобы забытый токен было видно на превью
+- feature-motion: в самопроверке — нет чужих hex в сцене
 
 ## 13.11.2026 — dodo-feature-motion в плагине
 

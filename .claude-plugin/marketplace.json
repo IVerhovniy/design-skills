@@ -1,6 +1,6 @@
 {
   "name": "design-skills",
-  "description": "Скиллы для дизайна и продукта: brain, clean-code, verstak, knowledge-base, god-writer, dodo-feature-motion",
+  "description": "Скиллы для дизайна и продукта: brain, clean-code, verstak, knowledge-base, god-writer, feature-motion",
   "owner": { "name": "IVerhovniy" },
   "plugins": [
     {
