@@ -1,13 +1,14 @@
 # design-skills
 
-Плагин Claude с четырьмя скиллами:
+Плагин Claude с пятью скиллами:
 
 - **brain** — дизайн и продуктовые решения с доводами
 - **clean-code** — написание, отладка, ревью и аудит кода
 - **verstak** — верстка по макету Figma пиксель в пиксель
-- **knowledge-base** — общая база знаний 2025–2026 для всех трех
+- **knowledge-base** — общая база знаний 2025–2026 для brain, clean-code и verstak
+- **god-writer** — русский текст для интерфейсов, маркетинга и документации: принципы, компоненты, ошибки, типографика, линтер
 
-Инструкции brain написаны на английском, ответы — на русском. Если подключен скилл god-writer, текст ответа идет по нему; если нет — по разделу «Answer» в brain.
+Инструкции brain написаны на английском, ответы — на русском. Текст ответа идет по скиллу god-writer; если его нет в сессии — по разделу «Answer» в brain.
 
 ## Установка — один раз
 
@@ -41,4 +42,5 @@ plugins/design-skills/
     clean-code/       SKILL.md, references/review.md, audit.md, debt.md
     verstak/          SKILL.md, references/
     knowledge-base/   SKILL.md — оглавление и правила, references/ — разделы
+    god-writer/       SKILL.md, references/ — правила и примеры, scripts/ — сбор строк и линтер, tests/
 ```

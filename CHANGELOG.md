@@ -1,6 +1,11 @@
 # Журнал изменений
 
-Все скиллы плагина design-skills: brain, clean-code, verstak, knowledge-base. Новые записи сверху.
+Все скиллы плагина design-skills: brain, clean-code, verstak, knowledge-base, god-writer. Новые записи сверху.
+
+## 13.11.2026 — god-writer в плагине
+
+Добавлено
+- god-writer: скилл русского текста для интерфейсов, маркетинга и документации — SKILL.md, references/01–06 и rules.json, scripts/extract_ui_strings.py и ui_text_lint.py, тесты линтера. Раньше brain, clean-code и verstak ссылались на него, но в плагине его не было
 
 ## 11.11.2026 — догадка не в выводе
 
