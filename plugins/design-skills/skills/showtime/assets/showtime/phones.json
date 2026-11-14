@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "source": "showtime phone mockups by mishanaer",
+  "note": "Paths are relative to this catalog. Copy device fields into the run profile with resolved asset paths. Model names identify the mockup; simulator availability must be verified separately.",
+  "phones": [
+    {
+      "id": "iphone-18-pro-silver",
+      "model": "iPhone 18 Pro",
+      "color": "Silver",
+      "source": "phones/iphone-18-pro-silver.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        69,
+        72,
+        69,
+        72
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "58e2ab0318adbf6dc5bed2e234383ed2bb2fa257ce0c93cea20a86c595fb5f16"
+    },
+    {
+      "id": "iphone-18-pro-black",
+      "model": "iPhone 18 Pro",
+      "color": "Black",
+      "source": "phones/iphone-18-pro-black.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        69,
+        72,
+        69,
+        72
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "cb7b20a551c4fd63e794e1dd08ab0096816a12e72d38503f36a242550f07264c"
+    },
+    {
+      "id": "iphone-18-pro-burgundy",
+      "model": "iPhone 18 Pro",
+      "color": "Burgundy",
+      "source": "phones/iphone-18-pro-burgundy.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        69,
+        72,
+        69,
+        72
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "bdbc629525552ff5c20ad9e7e2197a9ea7ba1a19c0c02430b65be6e4a562be89"
+    },
+    {
+      "id": "iphone-18-pro-glacier",
+      "model": "iPhone 18 Pro",
+      "color": "Glacier",
+      "source": "phones/iphone-18-pro-glacier.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        69,
+        72,
+        69,
+        72
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "651a3138214a722dacd2f09529c707c253996bab39c4866bf9ddcc6e8a51def2"
+    },
+    {
+      "id": "iphone-18-pro-max-silver",
+      "model": "iPhone 18 Pro Max",
+      "color": "Silver",
+      "source": "phones/iphone-18-pro-max-silver.png",
+      "source_size": [
+        1470,
+        3000
+      ],
+      "screen_insets": [
+        66,
+        75,
+        66,
+        75
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "6cb9e72efb88c172710d0388f63f51fad883c86895ee382fb402559c0315343d"
+    },
+    {
+      "id": "iphone-18-pro-max-black",
+      "model": "iPhone 18 Pro Max",
+      "color": "Black",
+      "source": "phones/iphone-18-pro-max-black.png",
+      "source_size": [
+        1470,
+        3000
+      ],
+      "screen_insets": [
+        66,
+        75,
+        66,
+        75
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "13fc8a8f0bc612f50c00d073b12aefa87bce1e4618fbdd3aa882438ae171e2be"
+    },
+    {
+      "id": "iphone-18-pro-max-burgundy",
+      "model": "iPhone 18 Pro Max",
+      "color": "Burgundy",
+      "source": "phones/iphone-18-pro-max-burgundy.png",
+      "source_size": [
+        1470,
+        3000
+      ],
+      "screen_insets": [
+        66,
+        75,
+        66,
+        75
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "020a07a5e1b3ab5af80bde60e64192e3af1568576811789dd4d339a0d41f0f69"
+    },
+    {
+      "id": "iphone-18-pro-max-glacier",
+      "model": "iPhone 18 Pro Max",
+      "color": "Glacier",
+      "source": "phones/iphone-18-pro-max-glacier.png",
+      "source_size": [
+        1470,
+        3000
+      ],
+      "screen_insets": [
+        66,
+        75,
+        66,
+        75
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "f6edfdf4f4b84170d79e34b21df4d4b3ab300e738b64d54bdf8297788e32c6af"
+    },
+    {
+      "id": "iphone-17-black",
+      "model": "iPhone 17",
+      "color": "Black",
+      "source": "phones/iphone-17-black.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        70,
+        73,
+        70,
+        73
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "e4ff9509c138f5f8be8943be90b2f0b62d936181c2b2623a5ba2d5dad3b7db20"
+    },
+    {
+      "id": "iphone-17-lavender",
+      "model": "iPhone 17",
+      "color": "Lavender",
+      "source": "phones/iphone-17-lavender.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        70,
+        73,
+        70,
+        73
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "2452c035df28d66b3705cbe81093f12858db8d24e4b0a2f0a39d85549c5bfc99"
+    },
+    {
+      "id": "iphone-17-mist-blue",
+      "model": "iPhone 17",
+      "color": "Mist Blue",
+      "source": "phones/iphone-17-mist-blue.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        70,
+        73,
+        70,
+        73
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "46593bc7a29d8a51e83788faab7b822d6cedc39f21403b5b1f4d976cdaf9f2f7"
+    },
+    {
+      "id": "iphone-17-sage",
+      "model": "iPhone 17",
+      "color": "Sage",
+      "source": "phones/iphone-17-sage.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        70,
+        73,
+        70,
+        73
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "8d3e881d0248c061faa285231f0683613485c908452862aa90b15d4df520e1c2"
+    },
+    {
+      "id": "iphone-17-white",
+      "model": "iPhone 17",
+      "color": "White",
+      "source": "phones/iphone-17-white.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        70,
+        73,
+        70,
+        73
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "fa956e677d9c9e9ca3ac82bd8f46c2aa7035046cb06cfc04e5d52f4f326fb9a7"
+    },
+    {
+      "id": "iphone-17-pro-silver",
+      "model": "iPhone 17 Pro",
+      "color": "Silver",
+      "source": "phones/iphone-17-pro-silver.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        70,
+        73,
+        70,
+        73
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "5ea0653406d8291d749f99a6f879d1a145c52df431f0af9244dc3ec342e0b112"
+    },
+    {
+      "id": "iphone-17-pro-cosmic-orange",
+      "model": "iPhone 17 Pro",
+      "color": "Cosmic Orange",
+      "source": "phones/iphone-17-pro-cosmic-orange.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        70,
+        73,
+        70,
+        73
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "78bc3a90fdacc44e8edfa9173399a836358688d99da563cf3348a55fe4e49e51"
+    },
+    {
+      "id": "iphone-17-pro-deep-blue",
+      "model": "iPhone 17 Pro",
+      "color": "Deep Blue",
+      "source": "phones/iphone-17-pro-deep-blue.png",
+      "source_size": [
+        1350,
+        2760
+      ],
+      "screen_insets": [
+        70,
+        73,
+        70,
+        73
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "c0f8d4713a322e598f99a7bfbf8c2cb958a5f41acd704be48fd9665fbaf39cd0"
+    },
+    {
+      "id": "iphone-17-pro-max-silver",
+      "model": "iPhone 17 Pro Max",
+      "color": "Silver",
+      "source": "phones/iphone-17-pro-max-silver.png",
+      "source_size": [
+        1470,
+        3000
+      ],
+      "screen_insets": [
+        67,
+        76,
+        67,
+        76
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "3872abe38941fe6e57a227e76512185f4d555732341f77495cce2d5978a46d26"
+    },
+    {
+      "id": "iphone-17-pro-max-cosmic-orange",
+      "model": "iPhone 17 Pro Max",
+      "color": "Cosmic Orange",
+      "source": "phones/iphone-17-pro-max-cosmic-orange.png",
+      "source_size": [
+        1470,
+        3000
+      ],
+      "screen_insets": [
+        67,
+        76,
+        67,
+        76
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "4c4d8ed48e2102000e30afb2b85b68334cd6a0e7dfe107243cd3cd54d1be26c9"
+    },
+    {
+      "id": "iphone-17-pro-max-deep-blue",
+      "model": "iPhone 17 Pro Max",
+      "color": "Deep Blue",
+      "source": "phones/iphone-17-pro-max-deep-blue.png",
+      "source_size": [
+        1470,
+        3000
+      ],
+      "screen_insets": [
+        67,
+        76,
+        67,
+        76
+      ],
+      "screen_radius_fraction": [
+        0.09,
+        0.042
+      ],
+      "sha256": "807cf3e6175e77cea8fba6952d295fe1b9199c8133d2236a8e17f318eaf65fa8"
+    }
+  ]
+}

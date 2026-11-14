@@ -1,6 +1,17 @@
 # Журнал изменений
 
-Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
+Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
+
+## 14.11.2026 — showtime и граница с feature-motion
+
+Добавлено
+- showtime: демо живого iOS-приложения из симулятора — SKILL.md, docs, scripts, tests, рамки iPhone 17/18, фоны и кольцо тапа из mishanaer/showtime, коммит 0fde55c. Примеры видео не перенесены: 22 МБ, скиллу не нужны
+
+Изменено
+- showtime: описание переписано — что делает, что нужно для запуска, где граница с feature-motion, ключевые слова
+- feature-motion: в описании — не для записи живого приложения
+- skill-router: строка showtime; видео выбирается по источнику — макеты → feature-motion, рабочая сборка → showtime, живое поведение в промо → оба; неясно — один вопрос
+- brain §8, README, NOTICE, описания плагина
 
 ## 14.11.2026 — UI Skills и выбор скиллов без подсказки
 

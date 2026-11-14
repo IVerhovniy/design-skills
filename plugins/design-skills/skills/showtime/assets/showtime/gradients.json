@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "source": "showtime background palettes by mishanaer",
+  "note": "Set background.palette in a run-specific profile.",
+  "gradients": [
+    {
+      "id": "sage",
+      "label": "Sage",
+      "palette": [
+        "#dbddbb",
+        "#6ba587",
+        "#d5d88d",
+        "#88b884"
+      ]
+    },
+    {
+      "id": "vivid",
+      "label": "Vivid",
+      "palette": [
+        "#598bf6",
+        "#7a5eef",
+        "#d67cff",
+        "#f38b58"
+      ]
+    },
+    {
+      "id": "graphite",
+      "label": "Graphite",
+      "palette": [
+        "#1b2836",
+        "#121a22",
+        "#1b2836",
+        "#121a22"
+      ]
+    },
+    {
+      "id": "pastel",
+      "label": "Pastel",
+      "palette": [
+        "#8dc0eb",
+        "#b9d1ea",
+        "#c6b1ef",
+        "#ebd7ef"
+      ]
+    },
+    {
+      "id": "warm",
+      "label": "Warm",
+      "palette": [
+        "#eaa36e",
+        "#f0e486",
+        "#f29ebf",
+        "#e8c06e"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: skill-router
-description: "Load first, before any other skill, on every request about design, product, interface, mockups, screenshots, Figma, design system, UI copy, interface or marketing text, code, layout in code, pages, demos, prototypes, canvases, animation and motion, accessibility, SEO and metadata, DESIGN.md, UI audits and handoffs, interviews, metrics, hypotheses, backlog. Picks every skill of the design-skills plugin that matches the task and combines them in one pass, so the user never has to name a skill. Triggers in any language, matched by meaning, including Russian: «дизайн», «интерфейс», «макет», «экран», «скриншот», «фигма», «компонент», «дизайн-система», «текст», «код», «сверстай», «почини», «проверь», «анимация», «моушен», «доступность», «SEO», «аудит», «сделай страницу», «демо», «прототип»."
+description: "Load first, before any other skill, on every request about design, product, interface, mockups, screenshots, Figma, design system, UI copy, interface or marketing text, code, layout in code, pages, demos, prototypes, canvases, animation, motion and video, app demos, accessibility, SEO and metadata, DESIGN.md, UI audits and handoffs, interviews, metrics, hypotheses, backlog. Picks every skill of the design-skills plugin that matches the task and combines them in one pass, so the user never has to name a skill. Triggers in any language, matched by meaning, including Russian: «дизайн», «интерфейс», «макет», «экран», «скриншот», «фигма», «компонент», «дизайн-система», «текст», «код», «сверстай», «почини», «проверь», «анимация», «моушен», «видео», «демо», «доступность», «SEO», «аудит», «сделай страницу», «демо», «прототип»."
 ---
 
 # Skill router
@@ -38,7 +38,8 @@ No skill matches (small talk, a question outside the plugin): answer without ski
 | create-design-md | build | Describe a product's design language as DESIGN.md from a repo or a public site. «вытащи токены», «опиши стиль продукта» |
 | create-canvas | build | A freeform canvas to compare variants side by side. «разложи варианты рядом», «холст» |
 | component-canvas | build | A canvas of the project's existing components and variants. «витрина компонентов» |
-| feature-motion | build | A motion video about a product feature. «моушен», «ролик про фичу», «промо-видео» |
+| feature-motion | build | A promo or motion video about a feature, assembled in code from mockups, Figma screens and assets: transitions, micro-animations, music, final title. «моушен», «промо», «ролик про фичу», «шоурил» |
+| showtime | build | A demo video of a real working iOS app recorded in iOS Simulator: real taps, an iPhone frame, no captions. «запиши демо», «демо приложения», «запись с симулятора». Needs a Mac with Xcode; from a cloud chat only through the shell on the user's Mac |
 
 ## Common combinations
 
@@ -47,15 +48,22 @@ No skill matches (small talk, a question outside the plugin): answer without ski
 - Figma mockup to code: verstak → clean-code → fixing-accessibility; + god-writer when the mockup has Russian text to check.
 - Bug or review in UI code: clean-code + baseline-ui; + fixing-accessibility or fixing-motion-performance when the bug is about focus or animation.
 - Audit of a live interface: improve-ui + brain for the verdicts + knowledge-base for facts.
-- Motion video: feature-motion + god-writer for the on-screen text.
+- Video about a feature. Pick by the source, not by the word «видео»:
+  - Mockups, Figma screens or no working build; music, transitions, titles wanted: feature-motion + god-writer for the on-screen text.
+  - A working iOS build and the goal is to show how it really behaves: showtime alone. Its on-screen text is the app's own text, so god-writer does not touch it.
+  - Real behavior inside a promo: showtime records the clip, feature-motion places it on the phone screen as footage in its original resolution.
+  - The request does not say which: ask one question, «Записать живое приложение в симуляторе или собрать промо из макетов?», and stop.
 
 ## Priority when skills conflict
 
 1. The user's data and instructions: their mockup, brand, design system, stack.
 2. brain and knowledge-base for design decisions; god-writer for Russian text.
 3. verstak, clean-code, feature-motion.
-4. baseline-ui, fixing-*, improve-ui and the canvas skills. Their stack rules (Tailwind, motion/react, Base UI) apply only when the project already uses that stack. Their design bans (no gradients, no animation unless asked) do not override a brand brief or a feature-motion task.
+4. baseline-ui, fixing-*, improve-ui and the canvas skills. Their stack rules (Tailwind, motion/react, Base UI) apply only when the project already uses that stack. Their design bans (no gradients, no animation unless asked) do not override a brand brief, a feature-motion task or a showtime video.
 
 ## Origin
+
+showtime is copied from mishanaer/showtime, commit 0fde55c, 14.11.2026, without the example videos; its description is rewritten with triggers and the boundary with feature-motion, the body is unchanged.
+
 
 baseline-ui, component-canvas, create-canvas, create-design-md, fixing-accessibility, fixing-metadata, fixing-motion-performance and improve-ui are copied from ibelick/ui-skills (MIT, commit 65cc0ed, 14.11.2026) with descriptions extended by triggers. The original ui-skills-root router is not copied: it loads skills through `npx ui-skills`, which needs the network. This file replaces it.

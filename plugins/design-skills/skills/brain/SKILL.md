@@ -160,7 +160,7 @@ A skill is a lens for analysis, not a mandatory step. Load it only when the situ
 - Building a page, a demo or a prototype yourself (HTML, an artifact): before writing, load the platform's frontend-design skill if it is available, and read base VIS-1…6, A11Y-3 and UX-6. Before publishing, look at the render and check: one main action per screen, the rest as text buttons; one style of switch; color only for actions and statuses; text contrast at least 4.5:1, computed; a short type scale with clear steps; none of the VIS-5 signs (P-047).
 - verstak. Take it to move a ready mockup into code: «сверстай по Figma», «сделай как в макете», «верстка расходится с макетом». Not when the decision is not made yet: decide here first, then verstak.
 
-- The other skills of the plugin (god-writer, baseline-ui, fixing-*, improve-ui, canvases, create-design-md, feature-motion), when to take each and in what order to combine them: skill-router.
+- The other skills of the plugin (god-writer, baseline-ui, fixing-*, improve-ui, canvases, create-design-md, feature-motion, showtime), when to take each and in what order to combine them: skill-router.
 
 The base and PT-1 come before a skill. A skill helps find an option but does not prove it; "less is better" is not an argument. If a skill contradicts the base or the user's data, the data wins. A skill is unavailable: work without it; say so in one line only if the task cannot be done without it.
 
