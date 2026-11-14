@@ -1,6 +1,6 @@
 ---
 name: showtime
-description: "Record, revise or review a demo video of a real working iOS app: the agent drives the app in iOS Simulator, records the screen, tracks taps, trims, adds an iPhone 17/18 frame, tap rings and a gradient background, and exports a 1920×1920 60 fps looping MP4 with no captions. Use for app demos, storyboards or existing showtime videos. Needs a Mac with Xcode, iOS Simulator, ffmpeg and AXe, and a running build of the app. Not for a promo or motion video assembled from mockups or Figma screens (feature-motion). Triggers in any language: «запиши демо», «демо приложения», «запись с симулятора», «покажи, как это работает в приложении», «видео из живого приложения», «/showtime»."
+description: "Record, revise or review a demo video of a real working iOS app: the agent drives the app in iOS Simulator, records the screen, tracks taps, trims, adds an iPhone 17/18 frame, tap rings and a gradient background, and exports a 1920×1920 60 fps looping MP4 with no captions. Use for app demos, storyboards or existing showtime videos. Needs a Mac with Xcode, iOS Simulator, ffmpeg and AXe, and a running build of the app. Not for a promo or motion video assembled from mockups or Figma screens (feature-motion), or for a screen recording the user already has (telegram-style-video). Triggers in any language: «запиши демо», «демо приложения», «запись с симулятора», «покажи, как это работает в приложении», «видео из живого приложения», «/showtime»."
 ---
 
 # showtime

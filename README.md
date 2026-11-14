@@ -1,6 +1,6 @@
 # design-skills
 
-Плагин Claude с шестнадцатью скиллами. Писать «используй такой-то скилл» не нужно: на любой запрос про дизайн, текст, код или моушен первым грузится **skill-router**. Он выбирает все подходящие скиллы и собирает их по очереди: решить → текст → собрать → проверить.
+Плагин Claude с семнадцатью скиллами. Писать «используй такой-то скилл» не нужно: на любой запрос про дизайн, текст, код или моушен первым грузится **skill-router**. Он выбирает все подходящие скиллы и собирает их по очереди: решить → текст → собрать → проверить.
 
 Свои скиллы:
 
@@ -12,6 +12,7 @@
 - **god-writer** — русский текст для интерфейсов, маркетинга и документации: принципы, компоненты, ошибки, типографика, линтер
 - **feature-motion** — моушен-ролик про фичу для любого бренда: бриф бренда, раскадровка, HTML + GSAP, рендер в 4K
 - **showtime** — демо живого iOS-приложения: запись в симуляторе, рамка iPhone, тапы, MP4 1920×1920. Нужен Mac с Xcode. Из mishanaer/showtime
+- **telegram-style-video** — промо из готовой записи экрана iPhone: макет телефона, плавные зумы камеры, круги тапов, квадрат 1080. Работает прямо в чате. Из moondiel/telegram-style-video
 
 UI Skills из ibelick/ui-skills, MIT:
 
@@ -62,6 +63,7 @@ plugins/design-skills/
     feature-motion/   SKILL.md — правила, процесс и код кита
     skill-router/     SKILL.md — какие скиллы брать и в каком порядке
     showtime/         SKILL.md, docs/, scripts/, assets/ — рамки iPhone, фоны, кольцо тапа; из mishanaer/showtime
+    telegram-style-video/ SKILL.md, scripts/ — рендер и поиск тапов, example/; из moondiel/telegram-style-video
     baseline-ui/, fixing-accessibility/, fixing-metadata/, fixing-motion-performance/,
     improve-ui/, create-design-md/, create-canvas/, component-canvas/ — из ibelick/ui-skills
   LICENSE-ui-skills

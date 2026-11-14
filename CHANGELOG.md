@@ -1,6 +1,17 @@
 # Журнал изменений
 
-Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
+Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
+
+## 14.11.2026 — telegram-style-video и три видеоскилла без пересечений
+
+Добавлено
+- telegram-style-video: промо из готовой записи экрана iPhone — SKILL.md, scripts/render.py и find_events.py, example/config.json из moondiel/telegram-style-video, коммит c466ac8. Архив zip из исходника не перенесен: в нем те же файлы
+
+Изменено
+- telegram-style-video: описание переписано — вход, что делает, где работает, границы с showtime и feature-motion, ключевые слова
+- showtime и feature-motion: в описаниях — граница с telegram-style-video
+- skill-router: строка telegram-style-video; видео выбирается по входу — запись экрана, сборка в симуляторе или макеты; запись из showtime можно отдать в telegram-style-video ради движения камеры
+- brain §8, README, NOTICE, описания плагина
 
 ## 14.11.2026 — showtime и граница с feature-motion
 

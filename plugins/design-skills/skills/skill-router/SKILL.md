@@ -40,6 +40,7 @@ No skill matches (small talk, a question outside the plugin): answer without ski
 | component-canvas | build | A canvas of the project's existing components and variants. «витрина компонентов» |
 | feature-motion | build | A promo or motion video about a feature, assembled in code from mockups, Figma screens and assets: transitions, micro-animations, music, final title. «моушен», «промо», «ролик про фичу», «шоурил» |
 | showtime | build | A demo video of a real working iOS app recorded in iOS Simulator: real taps, an iPhone frame, no captions. «запиши демо», «демо приложения», «запись с симулятора». Needs a Mac with Xcode; from a cloud chat only through the shell on the user's Mac |
+| telegram-style-video | build | A ready iPhone screen recording the user attaches, turned into a square promo: phone mockup, calm camera zooms, tap circles, sped-up typing. «сделай видео из записи экрана», «скринкаст», «меньше зумов». Works in the chat |
 
 ## Common combinations
 
@@ -51,17 +52,20 @@ No skill matches (small talk, a question outside the plugin): answer without ski
 - Video about a feature. Pick by the source, not by the word «видео»:
   - Mockups, Figma screens or no working build; music, transitions, titles wanted: feature-motion + god-writer for the on-screen text.
   - A working iOS build and the goal is to show how it really behaves: showtime alone. Its on-screen text is the app's own text, so god-writer does not touch it.
+  - A ready screen recording is attached: telegram-style-video. The app text is the app's own here too. Needs a moving camera on a showtime video: telegram-style-video takes the showtime capture as its input.
   - Real behavior inside a promo: showtime records the clip, feature-motion places it on the phone screen as footage in its original resolution.
-  - The request does not say which: ask one question, «Записать живое приложение в симуляторе или собрать промо из макетов?», and stop.
+  - The request does not say which and nothing is attached: ask one question, «Есть запись экрана, рабочая сборка в симуляторе или только макеты?», and stop.
 
 ## Priority when skills conflict
 
 1. The user's data and instructions: their mockup, brand, design system, stack.
 2. brain and knowledge-base for design decisions; god-writer for Russian text.
 3. verstak, clean-code, feature-motion.
-4. baseline-ui, fixing-*, improve-ui and the canvas skills. Their stack rules (Tailwind, motion/react, Base UI) apply only when the project already uses that stack. Their design bans (no gradients, no animation unless asked) do not override a brand brief, a feature-motion task or a showtime video.
+4. baseline-ui, fixing-*, improve-ui and the canvas skills. Their stack rules (Tailwind, motion/react, Base UI) apply only when the project already uses that stack. Their design bans (no gradients, no animation unless asked) do not override a brand brief, a feature-motion task or a showtime or telegram-style-video video.
 
 ## Origin
+
+telegram-style-video is copied from moondiel/telegram-style-video, commit c466ac8, 15.10.2026; its description is rewritten with triggers and boundaries, the body is unchanged.
 
 showtime is copied from mishanaer/showtime, commit 0fde55c, 14.11.2026, without the example videos; its description is rewritten with triggers and the boundary with feature-motion, the body is unchanged.
 
