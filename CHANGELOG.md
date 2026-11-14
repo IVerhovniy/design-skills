@@ -1,6 +1,20 @@
 # Журнал изменений
 
-Все скиллы плагина design-skills: brain, clean-code, verstak, knowledge-base, god-writer, feature-motion. Новые записи сверху.
+Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
+
+## 14.11.2026 — UI Skills и выбор скиллов без подсказки
+
+Добавлено
+- baseline-ui, component-canvas, create-canvas, create-design-md, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui — из ibelick/ui-skills, коммит 65cc0ed. Тело без изменений, в описания добавлены ключевые слова на русском
+- skill-router: грузится первым на любой запрос про дизайн, текст, код, моушен; отмечает все подходящие скиллы, выстраивает их по этапам «решить → текст → собрать → проверить», задает приоритет при конфликте
+- LICENSE-ui-skills, запись в NOTICE.md
+
+Изменено
+- brain §8: какие еще скиллы брать и в каком порядке — по skill-router
+- README, описания плагина и маркетплейса — новый состав
+
+Не перенесено
+- ui-skills-root: выбирает скиллы через `npx ui-skills`, а без сети это не работает. Его заменяет skill-router
 
 ## 13.11.2026 — feature-motion для любого бренда
 

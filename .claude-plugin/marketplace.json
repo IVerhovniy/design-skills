@@ -1,12 +1,12 @@
 {
   "name": "design-skills",
-  "description": "Скиллы для дизайна и продукта: brain, clean-code, verstak, knowledge-base, god-writer, feature-motion",
+  "description": "Скиллы для дизайна и продукта: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion и UI Skills: baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas",
   "owner": { "name": "IVerhovniy" },
   "plugins": [
     {
       "name": "design-skills",
       "source": "./plugins/design-skills",
-      "description": "Дизайн-решения с доводами, чистый код, верстка по Figma, русский текст, моушен про фичу и общая база знаний 2025–2026"
+      "description": "Дизайн-решения с доводами, чистый код, верстка по Figma, русский текст, моушен про фичу, полировка и аудит UI-кода, доступность, мета-теги, канвасы и общая база знаний 2025–2026. Нужные скиллы выбираются сами"
     }
   ]
 }

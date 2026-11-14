@@ -1,13 +1,27 @@
 # design-skills
 
-Плагин Claude с шестью скиллами:
+Плагин Claude с пятнадцатью скиллами. Писать «используй такой-то скилл» не нужно: на любой запрос про дизайн, текст, код или моушен первым грузится **skill-router**. Он выбирает все подходящие скиллы и собирает их по очереди: решить → текст → собрать → проверить.
 
+Свои скиллы:
+
+- **skill-router** — выбор и сочетание скиллов под задачу
 - **brain** — дизайн и продуктовые решения с доводами
 - **clean-code** — написание, отладка, ревью и аудит кода
 - **verstak** — верстка по макету Figma пиксель в пиксель
 - **knowledge-base** — общая база знаний 2025–2026 для brain, clean-code и verstak
 - **god-writer** — русский текст для интерфейсов, маркетинга и документации: принципы, компоненты, ошибки, типографика, линтер
 - **feature-motion** — моушен-ролик про фичу для любого бренда: бриф бренда, раскадровка, HTML + GSAP, рендер в 4K
+
+UI Skills из ibelick/ui-skills, MIT:
+
+- **baseline-ui** — полировка UI-кода: отступы, иерархия, типографика
+- **fixing-accessibility** — доступность в коде: подписи, фокус, клавиатура, контраст
+- **fixing-metadata** — мета-теги, Open Graph, фавиконы
+- **fixing-motion-performance** — тормозящие анимации
+- **improve-ui** — аудит интерфейса в коде и план правок для другого агента
+- **create-design-md** — DESIGN.md с дизайн-языком продукта из репозитория или сайта
+- **create-canvas** — холст, чтобы сравнивать варианты рядом
+- **component-canvas** — витрина компонентов проекта и их вариантов
 
 Инструкции brain написаны на английском, ответы — на русском. Текст ответа идет по скиллу god-writer; если его нет в сессии — по разделу «Answer» в brain.
 
@@ -17,7 +31,7 @@
 2. Введите `IVerhovniy/design-skills`
 3. Включите **Синхронизировать автоматически**
 4. Установите плагин **design-skills**
-5. Удалите отдельные скиллы brain, clean-code и verstak, если они были загружены раньше. Иначе будут дубли
+5. Удалите отдельные скиллы brain, clean-code и verstak, если они были загружены раньше, и UI Skills, если ставили их через `npx`. Иначе будут дубли
 
 В Claude Code — одной командой:
 
@@ -45,4 +59,8 @@ plugins/design-skills/
     knowledge-base/   SKILL.md — оглавление и правила, references/ — разделы
     god-writer/       SKILL.md, references/ — правила и примеры, scripts/ — сбор строк и линтер, tests/
     feature-motion/   SKILL.md — правила, процесс и код кита
+    skill-router/     SKILL.md — какие скиллы брать и в каком порядке
+    baseline-ui/, fixing-accessibility/, fixing-metadata/, fixing-motion-performance/,
+    improve-ui/, create-design-md/, create-canvas/, component-canvas/ — из ibelick/ui-skills
+  LICENSE-ui-skills
 ```

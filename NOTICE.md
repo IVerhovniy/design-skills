@@ -6,4 +6,5 @@
 - knowledge-base: чек-листы качества интерфейса, режимы поверхности, устойчивость, онбординг, приметы шаблонного дизайна — пересказ pbakaus/impeccable 4.8, Apache 2.0, Пол Бакаус
 - verstak — oxyberg/verstak-skill
 - feature-motion — на основе goroh3018/dodo-feature-motion, коммит bcd4d20; цвета Додо заменены токенами бренда. Лицензии в исходном репозитории нет
+- baseline-ui, component-canvas, create-canvas, create-design-md, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui — из ibelick/ui-skills, коммит 65cc0ed от 14.11.2026, MIT, Жюльен Тибо. Текст лицензии — `plugins/design-skills/LICENSE-ui-skills`. В описания добавлены ключевые слова, тело скиллов без изменений
 - Факты базы знаний — со ссылкой на источник и дату в каждом разделе
