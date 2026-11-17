@@ -43,6 +43,8 @@
     const WI = W.map(p => p[0]), WO = W.map(p => p[1]);
     window.__seek = t => { M.tl.seek(Math.max(0, lerp(WO, WI, t)), false); };
     window.__duration = lerp(WI, WO, window.__duration);
-    window.__cues = window.__cues.map(c => ({...c, at: +lerp(WI, WO, c.at).toFixed(3)}));
+    const w = t => +lerp(WI, WO, t).toFixed(3);                  // время сцены → время ролика, и у меток, и у замеров движения
+    window.__cues = window.__cues.map(c => ({...c, at: w(c.at), ...(c.motion ? {motion: {...c.motion, start: w(c.motion.start),
+      peak: w(c.motion.peak), arrive: w(c.motion.arrive), end: w(c.motion.end), dur: +(w(c.motion.end) - w(c.motion.start)).toFixed(3)}} : {})}));
   };
 })();

@@ -289,6 +289,13 @@ def saturate(x, drive=6.0, kind='tanh', mix=1.0, os=4):
     up = sg.resample_poly(x, os, 1, axis=0)
     y = sg.resample_poly(SAT[kind](up*g), 1, os, axis=0)[:len(x)]
     y = sg.sosfilt(sg.butter(1, 10, 'high', fs=SR, output='sos'), y, axis=0)   # убрать DC от асимметрии
+    # Асимметрия даёт не только DC: постоянная составляющая идёт за огибающей, и на коротком звуке это гул до 200–300 Гц
+    # (замер: поп 888 Гц, tube 0,8 дБ — низ −37 → −15 дБ к RMS). Из продуктов искажения убирается всё ниже 0,7 от
+    # нижней границы самого звука (ниже неё 1 % его энергии): гармоники остаются, низ самого звука не трогается.
+    m = mono(x)[:N(0.5)]; P = np.abs(np.fft.rfft(m))**2; cf = np.cumsum(P)/max(float(P.sum()), 1e-20)
+    floor = float(np.fft.rfftfreq(len(m), 1/SR)[min(len(cf) - 1, np.searchsorted(cf, 0.01))])
+    k = float(np.sum(y*x)/max(np.sum(x*x), 1e-12)); r = y - k*x
+    y = y - sg.sosfiltfilt(sg.butter(4, float(np.clip(0.7*floor, 80, 1000)), 'low', fs=SR, output='sos'), r, axis=0)   # без сдвига фазы — иначе гул не вычитается
     y *= rms(x)/rms(y)
     return x*(1-mix) + y*mix
 
