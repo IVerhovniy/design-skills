@@ -207,10 +207,10 @@ def test_video_keys_and_retime():
 
 
 def test_saturation_adds_no_low_rumble():
-    n = S.N(0.12); x = D.osc(888, 0.12, 'sine')*np.exp(-np.arange(n)/S.N(0.03))*0.8
+    n = S.N(0.12); x = D.osc(888, 0.12, 'sine', phase0=0)*np.exp(-np.arange(n)/S.N(0.03))*0.8
     low = lambda z: S.db(S.rms(S.eq(S.mono(z), ('lp24', 150)))/S.rms(S.mono(z)))
     for kind in ('tube', 'tanh'):
-        assert low(S.saturate(x, 6, kind)) < low(x) + 2           # до исправления tube давал гул на +40 дБ
+        assert low(S.saturate(x, 6, kind)) < -30 and low(S.saturate(x, 6, kind)) < low(x) + 3   # до исправления tube: −15 дБ
 
 
 def test_session_clip_send_and_tilt():
@@ -262,6 +262,44 @@ def test_spot_measures_motion_and_timing():
         for n in ('hit', 'tap', 'slam'): S.save(os.path.join(d, n + '.wav'), D.osc(200, 0.1, 'sine')*0.5)
         pl = T.plan(spot, d, {'cues': {'2': {'retime': True}}})
         assert any(c['name'] == 'slam' and c['at'] == 0.79 for c in pl['clips'])      # удар — в кадр приземления по просьбе
+
+
+def test_bed_follows_motion_swells_and_drops():
+    fps, dur = 30, 10.0; t = np.arange(int(dur*fps))/fps
+    curve = np.where((t > 2) & (t < 4), 1.0, 0.05) + np.where(t > 7.5, 1.0, 0.0)          # движение 2–4 с и финал с 7,5 с
+    assert T.move_onsets(curve, fps)[-1] == round(7.5 - 1/fps, 3) or abs(T.move_onsets(curve, fps)[-1] - 7.5) < 0.1
+    flash = np.where((t > 5) & (t < 5.2), 1.0, 0.05)
+    assert not T.move_onsets(flash, fps)                                                  # вспышка — не движение
+    with tempfile.TemporaryDirectory() as d:
+        S.save(os.path.join(d, 'hit.wav'), D.osc(200, 0.3, 'sine')*0.5)
+        cues = [dict(i=0, name='hit', at=6.0, gain=1, conf=0.0, cls='impact', gap_prev=9, gap_next=9, density=1)]
+        spot = dict(fps=fps, dur=dur, vibe=dict(T.vibe(cues, dur), luma=0.2), cues=cues, motion_curve=list(curve), motion_local=list(curve))
+        pl = T.plan(spot, d, {'bed': {'src': os.path.join(d, 'hit.wav'), 'drops': [8.0]}})
+    bed = next(tr for tr in pl['session']['tracks'] if tr['name'] == 'bed'); g = dict((a, v) for a, v in bed['auto']['gain'])
+    assert g[3.0] > g[5.0] + 15                       # движение громче покоя
+    assert g[6.0] > g[5.0] + 15 and g[6.0] >= 5       # нарастание в главное событие
+    assert g[7.9] == -60                              # вакуум перед акцентом
+    assert g[9.95] < -40                              # затухание в конце
+
+
+def test_lead_series_first_is_main():
+    a, b, c = (T.recipe('lead', k, 3) for k in range(3))
+    assert a['gain'] > b['gain'] and a['send'] > b['send'] and a['sat'] > 0 and c['st'] > b['st'] > 0
+
+
+def test_ref_finds_identical_repeats():
+    import subprocess
+    with tempfile.TemporaryDirectory() as d:
+        click = S.eq(np.random.default_rng(7).standard_normal(S.N(0.04))*np.exp(-np.arange(S.N(0.04))/200), ('hp', 1500))*0.5
+        y = np.zeros(S.N(4.0))
+        for at, st in ((0.5, 0), (1.5, 0), (2.5, 1.0)):                                # два одинаковых, третий — на тон выше
+            z = S.semis(click, st) if st else click; y[S.N(at):S.N(at) + len(z)] += z
+        wav, mp4 = os.path.join(d, 'a.wav'), os.path.join(d, 'v.mp4'); S.save(wav, y)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=gray:s=320x180:r=30:d=4', '-i', wav, '-shortest',
+                        '-c:v', 'libx264', '-c:a', 'aac', '-b:a', '256k', mp4], check=True)
+        r = T.ref(mp4)
+    pairs = [(round(a_, 1), round(b_, 1)) for a_, b_ in r['identical_repeats']]
+    assert (0.5, 1.5) in pairs and not any(b_ == 2.5 for _, b_ in pairs)
 
 
 if __name__ == '__main__':
