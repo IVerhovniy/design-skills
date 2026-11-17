@@ -94,11 +94,10 @@ description: "Моушен-ролик про фичу приложения дл�
 2. Темп ролика — slow (~0,6 события в секунду, длинные хвосты), medium (~1), fast (~1,6, хвосты короче). Сверить с пульсом §2.3.
 3. Темп музыки, BPM — удары ставятся на доли.
 4. Звук на переходах и движениях камеры — по умолчанию нет в спокойных жанрах, да — в промо, трейлере и мультяшном.
-5. **Телефон в кадре** — описать пользователю простыми словами и назвать вариант по умолчанию для жанра:
-   - **3D iPhone 17 Pro Max** — настоящий объёмный телефон: поворачивается, наклоняется, видны грани и блики на корпусе. Для первого и последнего кадра, «геройских» планов и премиальной подачи. Рендер дольше. Цвет корпуса: оранжевый, серебристый, тёмно-синий, чёрный, белый.
-   - **Плоский iPhone** — аккуратная рамка без объёма, как на презентации: быстро и ровно. Для длинных сценариев с множеством экранов и крупных наездов на интерфейс.
-   - **3D в начале и финале, плоский в середине** — объём там, где он впечатляет, плоский там, где работают с экранами.
-   - **Без телефона** — интерфейс и компоненты крупно, без рамки: кнопки, карточки, отдельные элементы.
+5. **Телефон в кадре** — два варианта, описать простыми словами и назвать вариант по умолчанию для жанра:
+   - **3D** — объёмный iPhone 17 Pro Max: поворачивается, наклоняется, видны грани и блики на корпусе. Для премиальной подачи и «геройских» планов. Рендер дольше.
+   - **Плоский мокап** — iPhone 17 спереди, как в Figma: металлическая рамка, чёрное стекло, Dynamic Island. Ровно и быстро; для длинных сценариев с множеством экранов и крупных наездов на интерфейс.
+   Цвет корпуса для обоих: чёрный, серебристый, оранжевый, тёмно-синий, белый.
 6. Пространство интерфейса и главного удара — пресеты (`ui_air`, `plate_bright`, `hall_80s`, `cathedral`, `shimmer_octave`, `spring_vintage`, `gated_80s` …) или настоящее место `ir:лестница`, `ir:tunnel long`.
 7. Главный удар — рецепт из библиотеки.
 8. Музыка — файл, нет или стиль. Если файл есть: подгонять анимацию под трек или трек под анимацию (§7.3).
@@ -423,7 +422,7 @@ python3 kit/deliver.py out/NAME_4K.mp4 --for master,prores --anti strong       #
 |---|---|
 | `M.scene(sel, from, to)` / `M.show` / `M.hide` | видимость слоя по времени |
 | `M.bg(layer, fill, at, {dur})` | смена фона слоя (цвет или градиент) кроссфейдом — ставь под движение |
-| `M.phone({content / src, dark, x, y, scale})` | iPhone 393×852 pt; рамка — отдельный слой `.bezel` |
+| `M.phone({content / src, dark, x, y, scale, color})` | плоский iPhone 17 из Figma-мокапа, экран 393×852 pt; корпус — слой `.bezel` позади экрана; `color`: black, silver, orange, deepblue, white (по умолчанию `M.phoneColor` или black) |
 | `M.frameIn(phone, at)` | рамка, остров и статус-бар проявляются вокруг уже видимого экрана |
 | `M.cam(cam, target / {x,y}, {at, scale, dur, ease, ox, oy})` | камера; цель меряется **в момент `at`** |
 | `M.rectAt(el, t)` / `M.center(r)` | прямоугольник элемента в px сцены в момент `t` |
@@ -480,7 +479,7 @@ M.done(0); P3.attach();                                             // посл�
 - Свет постоянный, студийный. Живость — только повороты 5–25°; блики и вспышки не анимировать.
 - Рендер: WebGL работает и без видеокарты (~270 мс на кадр в 1080p); на Mac `GPU=metal node kit/render.cjs …` — около 150 мс.
 - Повороты дальше ~70° показывают торец, развернуть спиной — заднюю панель с камерами; экран при этом прячется сам.
-- «3D в начале и финале, плоский в середине»: в середине — обычный `M.phone()`, переход между ними — склейкой или наездом в экран.
+- Плоский мокап — `M.phone({color})`: тот же iPhone 17 спереди, без объёма. Цвета у 3D и плоского одинаковые.
 
 ---
 
@@ -630,13 +629,16 @@ function bg(layer, fill, at, {dur=0.33, ease='none'}={}){
 }
 
 /* ── iPhone mockup (393×852 pt screen, black frame, Dynamic Island, 9:41) ─ */
-function phone({content='', src=null, dark=false, scale=1, x='50%', y='50%', bg=null, id=null}={}){
-  const p = el(`<div class="phone${dark?' dark':''}"${id?` id="${id}"`:''}>
+function phone({content='', src=null, dark=false, scale=1, x='50%', y='50%', bg=null, id=null, color=M.phoneColor||'black'}={}){
+  const p = el(`<div class="phone c-${color}${dark?' dark':''}"${id?` id="${id}"`:''}>
+    <div class="bezel"><i class="ph-btn l" style="top:153px;height:32.5px"></i><i class="ph-btn l" style="top:212px;height:59px"></i>
+      <i class="ph-btn l" style="top:287px;height:59px"></i><i class="ph-btn r" style="top:252.5px;height:94px"></i>
+      <div class="ph-frame"></div><div class="ph-black"></div></div>
     <div class="screen"${bg?` style="background:${bg}"`:''}>
       <div class="content">${src?`<img src="${src}" style="width:100%;display:block">`:content}</div>
       <div class="status"><span>9:41</span><span>${statusIcons(dark)}</span></div>
-      <div class="island"></div><div class="homebar"></div>
-    </div><div class="bezel"></div></div>`);
+      <div class="island"><i class="dot"></i><i class="cam"></i></div><div class="homebar"></div>
+    </div></div>`);
   gsap.set(p,{left:x, top:y, xPercent:-50, yPercent:-50, scale});
   return p;
 }
@@ -975,13 +977,29 @@ body[data-format="4x5"] #stage{width:1080px;height:1350px}
 .caption{font-family:var(--font-ui);font-weight:500;color:var(--ink-2)}
 .btn{background:var(--accent);color:#fff;font-weight:600;border-radius:999px;display:flex;align-items:center;justify-content:center}
 
-/* iPhone (screen 393×852 pt). The frame is a separate layer (.bezel) so it can materialise around content. */
-.phone{position:absolute;width:425px;height:884px;transform-origin:50% 50%}
-.phone .screen{position:absolute;left:16px;top:16px;width:393px;height:852px;border-radius:56px;overflow:hidden;background:#fff}
-.phone .bezel{position:absolute;inset:0;border-radius:72px;pointer-events:none;
-  box-shadow:inset 0 0 0 16px #16161A, inset 0 0 0 18px #3a3a40, 0 40px 90px rgba(0,0,0,.16)}
-.phone .island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:20}
-.phone .status{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 50px;font:600 17px/1 var(--font-ui);z-index:19}
+/* iPhone 17 из Figma-мокапа (экран 393×852 pt): алюминиевая рамка, чёрное стекло, кнопки, Dynamic Island с камерой.
+   Корпус — отдельный слой .bezel ПОЗАДИ экрана, поэтому может появиться вокруг уже показанного интерфейса (frameIn).
+   Цвет корпуса — класс c-black (по умолчанию), c-silver, c-orange, c-deepblue, c-white; передаётся в M.phone({color}). */
+.phone{position:absolute;width:421px;height:874px;transform-origin:50% 50%;
+  --ph-metal:linear-gradient(150deg,#7a7a82 0%,#3c3c42 12%,#2a2a2f 42%,#323238 72%,#6c6c74 100%);
+  --ph-btn:linear-gradient(90deg,#1c1c1f 0%,#3b3b40 55%,#1f1f22 100%)}
+.phone.c-silver{--ph-metal:linear-gradient(150deg,#f4f4f6 0%,#c9c9ce 12%,#b4b4ba 42%,#c2c2c8 72%,#eeeef1 100%);--ph-btn:linear-gradient(90deg,#a9a9ae,#e2e2e6 55%,#acacb1)}
+.phone.c-orange{--ph-metal:linear-gradient(150deg,#f0a36e 0%,#c9662a 12%,#a8501c 42%,#b85d24 72%,#e8955c 100%);--ph-btn:linear-gradient(90deg,#9a4a1a,#d8834a 55%,#9e4c1b)}
+.phone.c-deepblue{--ph-metal:linear-gradient(150deg,#6e7f9c 0%,#34435d 12%,#26324a 42%,#2e3c55 72%,#64759a 100%);--ph-btn:linear-gradient(90deg,#1f2a3f,#4a5b7a 55%,#222d43)}
+.phone.c-white{--ph-metal:linear-gradient(150deg,#ffffff 0%,#e4e4e7 12%,#d6d6da 42%,#e0e0e4 72%,#fbfbfc 100%);--ph-btn:linear-gradient(90deg,#c8c8cc,#f2f2f4 55%,#cbcbcf)}
+.phone .bezel{position:absolute;inset:0;pointer-events:none}
+.phone .ph-btn{position:absolute;width:2.9px;border:.35px solid rgba(0,0,0,.35);background:var(--ph-btn)}
+.phone .ph-btn.l{left:0;border-radius:1px 0 0 1px} .phone .ph-btn.r{left:418.4px;border-radius:0 1px 1px 0}
+.phone .ph-frame{position:absolute;left:2.6px;top:0;width:416px;height:874px;border-radius:68px;background:var(--ph-metal);
+  box-shadow:inset 0 0 0 .7px rgba(255,255,255,.22),inset 0 0 0 1.6px rgba(0,0,0,.35),0 40px 90px rgba(0,0,0,.16)}
+.phone .ph-black{position:absolute;left:7.9px;top:5.2px;width:405.6px;height:863.6px;border-radius:63px;background:#040405;
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.9)}
+.phone .screen{position:absolute;left:14px;top:11px;width:393px;height:852px;border-radius:56px;overflow:hidden;background:#fff}
+.phone .island{position:absolute;left:50%;top:19px;width:108px;height:31px;margin-left:-54px;background:#000;border-radius:16px;z-index:20}
+.phone .island .dot{position:absolute;left:7px;top:6.75px;width:56px;height:17.5px;background:#040404;border-radius:9px}
+.phone .island .cam{position:absolute;left:84px;top:7px;width:17px;height:17px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#2b3a66 0%,#101830 45%,#05070d 75%)}
+.phone .status{position:absolute;left:0;right:0;top:0;height:66px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 50px;font:600 17px/1 var(--font-ui);z-index:19}
 .phone.dark .status{color:#fff}
 .phone .homebar{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#111;z-index:19}
 .phone.dark .homebar{background:#fff}

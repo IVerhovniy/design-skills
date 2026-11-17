@@ -2,6 +2,12 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 17.11.2026 — feature-motion: плоский мокап iPhone 17 вместо CSS-рамки
+
+Изменено
+- M.phone(): вместо рамки из CSS-теней — плоский iPhone 17 из Figma-мокапа, как в ролике AKMN: алюминиевая рамка с градиентом металла, чёрное стекло, кнопки, Dynamic Island с камерой; цвета black, silver, orange, deepblue, white (`color` или `M.phoneColor`); корпус — слой позади экрана, frameIn работает как раньше
+- §1.3 и brief.py: «Телефон в кадре» — два варианта, 3D или плоский мокап; цвет корпуса — для обоих
+
 ## 17.11.2026 — feature-motion: 3D-телефон, выбор мокапа, выдача без полос
 
 Добавлено
