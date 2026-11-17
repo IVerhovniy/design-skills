@@ -2,6 +2,21 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 17.11.2026 — feature-motion: синхрон анимации и трека
+
+Добавлено
+- sound/kit/sync.py: разбор трека без librosa — темп, доли (динамическое программирование), размер и сильные доли, полудоли, части трека, дропы и провалы, акценты, энергия; подсказки `--bpm`, `--range`, `--meter`, `--downbeat`
+- ключевые кадры из меток кита, своих маркеров и из готового видео (склейки, остановки и начала движения, пики); вес и класс кадра — accent, action, move, texture
+- план «анимация под музыку»: глобально лучшая кусочно-линейная деформация времени, удары на дропы и сильные доли, скорость участков в пределах; правки `--pin`, `--lock`, `--speed`, `--snap`, `--offset`, `--fit-end`
+- «музыка под анимацию» (`fit-music`), сетка без деформации (`grid`), переритмовка готового видео (`retime-video`)
+- sound/kit/music.js: доли, такты, дропы и энергия во времени сцены, `M.onBeats`, `M.pulse`, `M.snap`, `M.syncDone` вместо ручного снипета
+- SOUND_SYNC.md; sound/README.md — пайплайн, какой инструмент когда, как просить
+- тесты синхрона: доли и такты на треке с известной разметкой, план, закрепления, видео — 21/21
+
+Изменено
+- §7.3 переписан под sync.py и music.js; beats.py и warp.py остаются запасным вариантом
+- §1.3, §2.3, §7, самопроверка, описание, skill-router
+
 ## 17.11.2026 — feature-motion: жанр первым, пространство и реальные помещения
 
 Добавлено

@@ -9,7 +9,7 @@ import os, sys, tempfile
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'kit'))
-import sfx as S, dsp as D, morph as M, mixer as X, library as L, resynth as R, space as P, brief as B  # noqa: E402
+import sfx as S, dsp as D, morph as M, mixer as X, library as L, resynth as R, space as P, brief as B, sync as Q  # noqa: E402
 
 SR = S.SR
 
@@ -144,6 +144,66 @@ def test_brief_genre_defaults_and_overrides():
     assert cfg['overrides']['whoosh'] == 'none' and cfg['overrides']['tap'] == 'ui_click_warm_01'
     assert cfg['buses']['hero'][2]['decay_scale'] == 0.7
     assert B.resolve({'genre': 'promo_energetic'})['overrides']['whoosh'] != 'none'
+
+
+
+def _test_track(bpm=118, lead=0.37, bars=16, drop=4):
+    """Трек с известной разметкой: тихое вступление, дроп на такте drop+1 (бочка, малый, хэт), подложка."""
+    import synth as Y
+    b = 60/bpm; n = S.N(lead + bars*4*b + 1); y = np.zeros(n)
+    kick = S.mono(Y.kick('E1', 0.4)); snare = S.eq(S.noise(0.18, 0, 1)*np.exp(-np.arange(S.N(0.18))/SR/0.04), ('hp', 400))
+    hat = S.eq(S.noise(0.05, 0, 2)*np.exp(-np.arange(S.N(0.05))/SR/0.008), ('hp', 6000))
+    def put(x, t, g): i = S.N(t); y[i:i+len(x)] += x[:n-i]*g
+    for bar in range(bars):
+        for k in range(4):
+            t = lead + (bar*4 + k)*b
+            if bar >= drop:
+                if k in (0, 2): put(kick, t, 1.0 if k == 0 else 0.7)
+                if k in (1, 3): put(snare, t, 0.5)
+                put(hat, t, 0.15); put(hat, t + b/2, 0.1)
+            elif k == 0: put(hat, t, 0.05)
+    pad = S.mono(Y.pad(('A3', 'C4', 'E4'), bars*4*b))*0.25; y[S.N(lead):S.N(lead)+len(pad)] += pad[:n-S.N(lead)]
+    return S.normalize(y, peak_db=-1), lead, b
+
+
+def test_music_analysis_finds_beats_bars_drop():
+    y, lead, b = _test_track(); m = Q.analyze(y)
+    assert abs(m['bpm'] - 118) < 1.5 and m['meter'] == 4
+    true = lead + np.arange(16*4)*b; est = np.array(m['beats'])
+    err = [abs(est - t).min() for t in true[16:]]; assert np.median(err) < 0.02
+    d = np.array(m['downbeats']); assert np.median([abs(d - t).min() for t in true[16::4]]) < 0.03
+    assert any(abs(x - (lead + 16*b)) < 0.1 for x in m['drops'])
+
+
+def test_sync_plan_puts_accents_on_grid_within_speed():
+    y, lead, b = _test_track(); m = Q.analyze(y)
+    cues = [{'name': 'tap', 'at': 1.3}, {'name': 'tap', 'at': 3.4}, {'name': 'hit', 'at': 8.6}, {'name': 'tap', 'at': 10.2},
+            {'name': 'success', 'at': 12.3}, {'name': 'type', 'at': 5.0}]
+    ks = Q.build_keys(cues, dur=14.0); sy = Q.plan(m, ks, offset='auto')
+    W = np.array(sy['warp']); assert (np.diff(W[:, 0]) > 0).all() and (np.diff(W[:, 1]) > 0).all()
+    assert all(0.82 - 1e-6 <= s <= 1.22 + 1e-6 for s in sy['speeds'])
+    assert all(k['snap'] != 'free' for k in sy['keys'] if k['class'] == 'accent')
+    sy2 = Q.plan(m, ks, offset=0.0, pins={'hit': 'drop:1'})
+    hit = next(k for k in sy2['keys'] if k['name'] == 'hit'); assert abs(hit['out'] - m['drops'][0]) < 0.01
+
+
+def test_video_keys_and_retime():
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        src = os.path.join(d, 'a.mp4'); W_, H_, fps = 160, 90, 30
+        p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W_}x{H_}', '-r', str(fps),
+                              '-i', '-', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', src], stdin=subprocess.PIPE)
+        for f in range(90):
+            t = f/fps; img = np.zeros((H_, W_, 3), np.uint8); img[:] = (40, 40, 60) if t < 2.0 else (90, 30, 30)
+            x = int(10 + 80*min(1, max(0, (t - 0.3)/0.6))**2) if t < 2.0 else 90; img[30:60, x:x+20] = 240
+            p.stdin.write(img.tobytes())
+        p.stdin.close(); p.wait()
+        keys, dur = Q.video_keys(src)
+        assert any(k['name'] == 'cut' and abs(k['t'] - 2.0) < 0.04 for k in keys)
+        assert any(k['name'] == 'settle' and abs(k['t'] - 0.9) < 0.04 for k in keys)
+        sy = {'warp': [[0, 0], [2.0, 2.4], [3.0, 3.4]]}; out = os.path.join(d, 'b.mp4'); Q.retime_video(src, sy, out)
+        k2, d2 = Q.video_keys(out)
+        assert abs(d2 - 3.4) < 0.05 and any(k['name'] == 'cut' and abs(k['t'] - 2.4) < 0.05 for k in k2)
 
 
 if __name__ == '__main__':
