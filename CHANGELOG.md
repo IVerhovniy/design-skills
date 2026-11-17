@@ -2,6 +2,18 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 17.11.2026 — feature-motion: 3D-телефон, выбор мокапа, выдача без полос
+
+Добавлено
+- feature-motion/kit/phone3d.js: 3D iPhone 17 Pro Max — корпус из GLB рисует three.js, экран — обычная разметка кита, натянутая на экран модели перспективным преобразованием; поворот, наклон, размер — твинами на M.tl; цвета orange, silver, deepblue, black, white; свет постоянный
+- feature-motion/kit/assets/iphone17_pro_max.glb — модель Taufiq K (Sketchfab), CC BY 4.0; kit/three-entry.js — сборка three.js в один файл для file://
+- §1.3: вопрос «Телефон в кадре» с описаниями простыми словами — 3D, плоский, 3D в начале и финале, без телефона; вариант и цвет по умолчанию — из жанра (brief.py)
+- feature-motion/kit/deliver.py и §7.6: выдача под Telegram, Instagram, TikTok, Pinterest, YouTube, мастер, ProRes, HEVC 10 бит; против полос — уменьшение в высокой точности с рассеиванием, gradfun, неподвижный шум, aq-mode 3; проверка CAMBI, прогноз после пережатия площадкой и VMAF. На ролике AKMN: полосы 2,13 → 0,00, после площадки 2,51 → 0,15
+
+Изменено
+- render.cjs в §12: флаг доступа к файлам для GLB и WebGL без видеокарты; `GPU=metal` — вдвое быстрее на Mac
+- §7, §7.1, §8.1, самопроверка, ограничения, описание, skill-router
+
 ## 17.11.2026 — feature-motion: синхрон анимации и трека
 
 Добавлено
