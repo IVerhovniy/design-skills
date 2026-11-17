@@ -302,6 +302,47 @@ def test_ref_finds_identical_repeats():
     assert (0.5, 1.5) in pairs and not any(b_ == 2.5 for _, b_ in pairs)
 
 
+def test_genre_styles_shape_the_mix():
+    fps, dur = 30, 8.0; t = np.arange(int(dur*fps))/fps; curve = list(np.where((t > 2) & (t < 4), 1.0, 0.05))
+    with tempfile.TemporaryDirectory() as d:
+        S.save(os.path.join(d, 'hit.wav'), D.osc(200, 1.0, 'sine')*np.exp(-np.arange(S.N(1.0))/S.N(0.2))*0.5)
+        S.save(os.path.join(d, 'pop.wav'), D.osc(900, 0.8, 'sine')*np.exp(-np.arange(S.N(0.8))/S.N(0.15))*0.5)
+        cues = [dict(i=0, name='hit', at=3.0, gain=1, conf=0.0, cls='impact', gap_prev=9, gap_next=2, density=1),
+                dict(i=1, name='pop', at=5.0, gain=1, conf=0.0, cls='appear', gap_prev=2, gap_next=9, density=1)]
+        spot = dict(fps=fps, dur=dur, vibe=dict(T.vibe(cues, dur), luma=0.2), cues=cues, motion_curve=curve, motion_local=curve)
+        P = {g: T.plan(spot, d, {'genre': g}) for g in ('custom', 'playful_cartoon', 'luxury', 'cinematic_trailer', 'retro_lofi')}
+    tr = lambda g, n: next((x for x in P[g]['session']['tracks'] if x['name'] == n), None)
+    assert tr('playful_cartoon', 'bed') is None and tr('custom', 'bed')                                    # игровой — без гула
+    assert P['playful_cartoon']['session']['buses']['hero']['gain'] <= P['custom']['session']['buses']['hero']['gain'] - 8   # и сухой
+    hit = next(c for c in tr('playful_cartoon', 'hero')['clips'])
+    assert hit.get('end') and hit.get('glide', 0) < 0                                                       # коротко, нота вниз
+    assert 'spectral_pad' in tr('luxury', 'bed')['clips'][0]['src'] and tr('luxury', 'tail')                # люкс: мерцание и хвосты
+    assert 'tape' in tr('retro_lofi', 'bed')['clips'][0]['src']
+    assert any(abs(t0 - 3.0) < 0.01 for t0 in P['cinematic_trailer']['layers']['bed']['drops'])              # трейлер: тишина перед ударом
+
+
+def test_keys_from_any_video():
+    import subprocess
+    with tempfile.TemporaryDirectory() as d:
+        src = os.path.join(d, 'v.mp4'); W_, H_, fps = 320, 180, 30
+        p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W_}x{H_}', '-r', str(fps),
+                              '-i', '-', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', src], stdin=subprocess.PIPE)
+        for f in range(90):
+            tt = f/fps; img = np.full((H_, W_, 3), 40, np.uint8)
+            u = min(1.0, max(0.0, (tt - 1.0)/0.5)); x = int(20 + 200*(1 - (1 - u)**2)); img[60:120, x:x + 60] = 220
+            p.stdin.write(img.tobytes())
+        p.stdin.close(); p.wait()
+        cs = T.keys(src, os.path.join(d, 'cues.json'))
+    assert any(c['name'] == 'whoosh' and abs(c['at'] - 1.0) < 0.1 for c in cs)
+    assert any(c['name'] == 'pop' and abs(c['at'] - 1.5) < 0.1 for c in cs)
+
+
+def test_glide_direction():
+    x = D.osc(800, 0.3, 'sine', phase0=0)*0.5
+    up, down = X.shape(x, {'glide': 4}), X.shape(x, {'glide': -4})
+    assert fq(up[:S.N(0.03)]) < 760 and fq(down[:S.N(0.03)]) > 840 and abs(fq(up[S.N(0.15):S.N(0.25)]) - 800) < 20
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_')]
     bad = 0

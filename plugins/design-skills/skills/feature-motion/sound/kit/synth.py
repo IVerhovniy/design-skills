@@ -251,6 +251,21 @@ def pd_voice(note='A2', dur=1.5, shape='reso_saw', dcw_from=0.9, dcw_to=0.1, dcw
     return _fin(x)
 
 
+def room_tone(dur=10.0, kind='air', seed=1):
+    """Комнатный тон для подложки светлых жанров (это и есть шум, синтез тут честен). Стерео: каналы — разные шумы.
+    air — воздух светлой комнаты (розовый шум 180–7000 Гц, медленное дыхание ±2 дБ); hum — комната с техникой
+    (60–2500 Гц, наклон −4,5 дБ/окт); tape — плёнка (шипение, редкий треск, рокот вращения)."""
+    n = S.N(dur)
+    if kind == 'tape':
+        ch = [S.hiss(dur, -40) + S.crackle(dur, 4.0, -40, seed + c) + S.eq(S.noise(dur, -6, seed + 9 + c), ('lp24', 60))*S.amp(-38) for c in (0, 1)]
+    else:
+        slope, lo, hi = (-3.0, 180, 7000) if kind == 'air' else (-4.5, 60, 2500)
+        ch = [S.eq(S.noise(dur, slope, seed + c), ('hp24', lo), ('lp24', hi)) for c in (0, 1)]
+    y = np.stack(ch, 1)
+    if kind != 'tape': y *= S.amp(2.0*D.lfo(dur, 0.06, 'smooth', 1, seed=seed))[:n, None]
+    return y/max(S.peak(y), 1e-9)*S.amp(-6)
+
+
 def drone(note='D1', dur=8.0, bright=0.4, motion=0.15, seed=9):
     """Дрон: пила и синус в унисоне, медленный фейзер, сдвинутые по частоте копии дают биения, шумовая подложка."""
     n = S.N(dur)

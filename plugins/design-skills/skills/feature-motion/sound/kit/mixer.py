@@ -117,7 +117,7 @@ def master(x, lufs=-14.0, tp=-1.0, mono_below=120.0, hp=28.0, deharsh=True, glue
 # ── преобразование одного источника по описанию ─────────────────────────────
 def shape(x, sp):
     """Применить описание слоя или клипа (словарь) к звуку. Ключи, в порядке применения:
-    start, end (с) · hpss ('tone' | 'hit') · reverse · speed (вариспид, полутоны) · stretch (×) · pitch (полутоны,
+    start, end (с) · hpss ('tone' | 'hit') · reverse · speed (вариспид, полутоны) · glide (пт, глиссандо в атаке) · stretch (×) · pitch (полутоны,
     длина та же) · formant (bool) · tune (нота) · smear (×) · eq [[тип, f, дБ, Q], …] · hp, lp (Гц) ·
     tilt (дБ: + ярче, − темнее; полка 2,5 кГц на дБ и 300 Гц на −дБ/2) · air (дБ, полка 9 кГц) · harm (дБ гармоник низа) ·
     transient [атака дБ, хвост дБ] · sat (дБ) · width · fade [in мс, out мс]."""
@@ -125,6 +125,9 @@ def shape(x, sp):
     if sp.get('hpss'): tone, hit = M.hpss(x); x = tone if sp['hpss'] == 'tone' else hit
     if sp.get('reverse'): x = S.reverse(x)
     if sp.get('speed'): x = M.varispeed(x, sp['speed'])
+    if sp.get('glide'):                                    # глиссандо в атаке: от ±glide пт к своей высоте за 120 мс
+        g = float(sp['glide']); ng = S.N(sp.get('glide_ms', 120)/1000)
+        x = M.speed_curve(x, np.r_[np.linspace(2**(-g/12), 1.0, ng), np.ones(len(x) + ng)])
     if sp.get('stretch', 1) != 1: x = M.stretch(x, sp['stretch'], sp.get('protect', 0.04))
     if sp.get('pitch'): x = M.pitch(x, sp['pitch'], sp.get('formant', False))
     if sp.get('tune'): x, _ = M.tune(x, sp['tune'])
