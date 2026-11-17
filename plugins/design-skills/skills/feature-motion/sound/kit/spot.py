@@ -5,10 +5,12 @@
 как и зачем. Здесь то же делает агент: замеры кадра дают характер и тайминги, лист кадров агент смотрит сам и
 дописывает смысл (intent.json). Пользователь потом вносит только микро-правки.
 
+    python3 spot.py keys   video.mp4 cues.json [--bounces]                      → метки из самого видео (ролик не из кита); --bounces — и подпрыгивания
     python3 spot.py read   out/preview.mp4 out/preview.cues.json spot          → spot/spot.json, spot/sheet_N.png
     python3 spot.py plan   spot/spot.json sfx spot/plan.json [--intent intent.json] [--config sound_config.json] [--keep-times]
     python3 spot.py render spot/plan.json spot/mix.wav [--video out/preview.mp4] [--music track.wav] [--lufs -14]
     python3 spot.py sheet  spot/plan.json                                       → лист решений: что, где, почему
+    python3 spot.py ref    reference.mp4 [ref_dir]                              → разбор готового ролика со звуком: чему учиться
 
 Что замеряется у каждого события (окно −0,35…+0,9 с вокруг метки; точность — кадр превью, для финальной
 сверки таймингов превью рендерить с --fps 60):
@@ -57,8 +59,11 @@ TRACK_SEND = {'ui': {'ui': 0.0}, 'hero': {'hero': 0.0}, 'fx': {'hero': -3.0}}
 AUTO_MODE = [('build', r'coin|add|plus|collect|level|step|success|count|score|star'),
              ('fall', r'minus|remove|delete|off|down|lose|empty'),
              ('neutral', r'.')]
+TARGET = {'press': -12.0, 'appear': -11.0, 'impact': -9.0, 'pass': -16.0, 'rise': -14.0, 'other': -10.0}
+TARGET_HERO, TARGET_TICK, TICK = -7.0, -22.0, r'type|key|tick'   # пик клипа до мастера, дБFS; набор текста — тихо
+BED_RMS = -27.0                                                   # подложка при полном движении, дБFS RMS (эталон: −26…−28)
 DEFAULT_BUSES = {'ui': ['small_room', -16, {}], 'hero': ['hall_80s', -12, {}]}
-MODES_RU = {'neutral': 'живые дубли', 'build': 'нарастание', 'fall': 'убывание', 'answer': 'вопрос и ответ',
+MODES_RU = {'lead': 'главное первое', 'neutral': 'живые дубли', 'build': 'нарастание', 'fall': 'убывание', 'answer': 'вопрос и ответ',
             'settle': 'затухание', 'accent': 'акцент в конце', 'single': 'одиночный'}
 
 
@@ -69,15 +74,22 @@ def cls_of(name):
 
 
 # ── чтение видео ─────────────────────────────────────────────────────────────
+_CONTENT = None   # кадр без полей (вертикальное или квадратное видео в листе 16:9) в сетке замеров 128×72
+
+
 def _probe(video):
+    global _CONTENT
     d = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
-                                            'stream=r_frame_rate:format=duration', '-of', 'json', video]))
-    n, k = map(int, d['streams'][0]['r_frame_rate'].split('/'))
+                                            'stream=r_frame_rate,width,height:format=duration', '-of', 'json', video]))
+    st = d['streams'][0]; n, k = map(int, st['r_frame_rate'].split('/'))
+    sc = min(W/st['width'], H/st['height']); cw, ch = st['width']*sc/2, st['height']*sc/2
+    _CONTENT = (int(round((W/2 - cw)/2)), int(round((H/2 - ch)/2)), int(round((W/2 + cw)/2)), int(round((H/2 + ch)/2)))
     return n/k, float(d['format']['duration'])
 
 
 def _frames(video):
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', video, '-vf', f'scale={W}:{H}:flags=area', '-pix_fmt', 'rgb24',
+    vf = f'scale={W}:{H}:flags=area:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2'   # пропорции кадра сохраняются
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', video, '-vf', vf, '-pix_fmt', 'rgb24',
                           '-f', 'rawvideo', '-'], stdout=subprocess.PIPE)
     size = W*H*3
     try:
@@ -95,20 +107,23 @@ def _scan(video, cues, fps):
     for c in cues:
         need.update(range(max(0, int(np.floor((c['at'] - PRE)*fps))), int(np.ceil((c['at'] + POST)*fps)) + 1))
         for t in (c['at'] - 0.2, c['at'], c['at'] + 0.3): thumbs[max(0, int(round(t*fps)))] = None
-    diffs, small, prev, n = {}, {}, None, 0
+    diffs, small, prev, n, gm, gl = {}, {}, None, 0, [], []
     for k, f in enumerate(_frames(video)):
         s = f.reshape(H//2, 2, W//2, 2, 3).mean((1, 3), dtype=np.float32)
         g = s @ LW
+        d_ = np.abs(g - prev) if prev is not None else np.zeros_like(g)
+        c_ = d_[_CONTENT[1]:_CONTENT[3], _CONTENT[0]:_CONTENT[2]] if _CONTENT else d_
+        gm.append(float(c_.mean())); gl.append(float(np.percentile(c_, 99)))   # движение всего кадра и самое сильное местное
         if k in need:
             diffs[k] = (np.abs(g - prev) if prev is not None else np.zeros_like(g)).astype(np.float16)
             small[k] = s.astype(np.uint8)
         if k in thumbs: thumbs[k] = f.copy()
         prev, n = g, k + 1
-    return diffs, small, thumbs, n
+    return diffs, small, thumbs, n, gm, gl
 
 
 def _look(rgb, box=None):
-    s = rgb.astype(np.float32)/255
+    s = rgb.astype(np.float32)/255; box = box or _CONTENT
     if box: s = s[box[1]:box[3], box[0]:box[2]]
     mx, mn = s.max(-1), s.min(-1)
     sat = np.where(mx > 0.05, (mx - mn)/np.maximum(mx, 1e-6), 0.0)
@@ -228,7 +243,7 @@ def read(video, cues_path, out_dir, per_page=10):
     os.makedirs(out_dir, exist_ok=True)
     raw = json.load(open(cues_path)); cues = sorted(({**c, 'i': i} for i, c in enumerate(raw)), key=lambda c: c['at'])
     fps, dur = _probe(video)
-    diffs, small, thumbs, nf = _scan(video, cues, fps)
+    diffs, small, thumbs, nf, gm, gl = _scan(video, cues, fps)
     times = [c['at'] for c in cues]
     for c in cues:
         c.update((c.get('motion') and _from_kit(c, fps, diffs, small)) or _measure(c['at'], fps, diffs, small))
@@ -239,7 +254,8 @@ def read(video, cues_path, out_dir, per_page=10):
         c['density'] = sum(abs(t - c['at']) <= 0.5 for t in times)
     series = _series(cues, [])                                 # серии по умолчанию — для подписей листов
     spot = dict(video=os.path.abspath(video), cues_file=os.path.abspath(cues_path), fps=fps, dur=round(dur, 3),
-                vibe=vibe(cues, dur), series=series, cues=cues)
+                vibe=vibe(cues, dur), series=series, cues=cues, motion_curve=[round(v, 3) for v in gm],
+                motion_local=[round(v, 2) for v in gl])
     json.dump(spot, open(os.path.join(out_dir, 'spot.json'), 'w'), ensure_ascii=False, indent=1)
     pages = _sheets(cues, thumbs, fps, out_dir, per_page)
     return spot, pages
@@ -332,6 +348,9 @@ def recipe(mode, k, n, rng=None):
     elif mode == 'settle':                                 # отскоки, дрожь: каждый тише, мягче, суше
         r.update(gain=-min(3.5*k, 14.0), st=0.4*k, tilt=-min(0.8*k, 3.0), attack=-min(1.5*k, 5.0),
                  tail=-min(2.0*k, 8.0), send=-min(1.5*k, 6.0))
+    elif mode == 'lead':                                   # первое — главное и богатое, дальше легче, но с развитием
+        if k == 0: r.update(gain=2.0, sat=2.0, send=4.0, attack=1.0, tail=2.0)
+        else: r.update(gain=-3.0, send=-1.0, st=round(min(0.7*k, rng if rng is not None else 3.0), 2))
     elif mode == 'accent':                                 # «бум-бум-БУМ»: последний — с весом и пространством
         if k < n - 1: r.update(gain=-3.0, send=-2.0)
         else: r.update(gain=1.0, sat=3.0, send=3.0, attack=2.0, tail=2.0)
@@ -375,12 +394,27 @@ def _fmt(v, unit):
 
 def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
     it = intent or {}; cues = [dict(c) for c in spot['cues']]; fps = spot['fps']
+    for k, a in enumerate(it.get('add', [])):                       # события, которые детектор пропустил, — агент видит их на листах
+        cues.append(dict(i=1000 + k, name=a['name'], at=float(a['at']), gain=a.get('gain', 0.6), conf=0.0, cls=cls_of(a['name']),
+                         gap_prev=99.0, gap_next=99.0, density=1, series=None))
+    ts = sorted(c['at'] for c in cues)
+    for c in cues:
+        if c['i'] >= 1000:
+            o_ = [t for t in ts if abs(t - c['at']) > 0.03]
+            c['gap_prev'] = round(min([c['at'] - t for t in o_ if t < c['at']] or [99.0]), 3)
+            c['gap_next'] = round(min([t - c['at'] for t in o_ if t > c['at']] or [99.0]), 3)
+            c['density'] = sum(abs(t - c['at']) <= 0.5 for t in ts)
+    genre, style = style_of(it.get('genre') or (config or {}).get('genre') or 'custom', spot['vibe'])
     pal = dict(spot['vibe']['palette']); pal.update(it.get('palette', {}))
     names = it.get('names', {}); per = {int(k): v for k, v in it.get('cues', {}).items()}
+    for k, a in enumerate(it.get('add', [])):                       # у добавленного события — те же поля, что у обычного
+        per.setdefault(1000 + k, {}).update({x: y for x, y in a.items() if x not in ('name', 'at', 'gain')})
     for c in cues:
+        if c.get('key') == 'settle' and c.get('area', 0) > 0.12: c['name'], c['cls'] = 'hit', 'impact'   # крупное приземление — удар
+        if c.get('key') == 'start' and c.get('conf', 0) > 0 and c.get('area', 1) < 0.01: c['auto_quiet'] = True
         o = {**names.get(c['name'], {}), **per.get(c['i'], {})}
         c['cls'] = o.get('cls', c['cls']); c['role'] = o.get('role', ROLE_OF[c['cls']]); c['sync'] = o.get('sync', SYNC[c['cls']])
-        c['silent'] = o.get('silent', False); c['weight'] = o.get('weight', 0); c['distance'] = o.get('distance', 'mid')
+        c['glide_set'] = o.get('glide'); c['silent'] = o.get('silent', c.get('auto_quiet', False)); c['weight'] = o.get('weight', 0); c['distance'] = o.get('distance', 'mid')
         if o.get('detached'): c['conf'] = 0.0                  # звук не про DOM-элемент (3D, фон, общий акцент) — замеры не применять
         c['src'] = o.get('src') or (names.get(c['name'], {}).get('src')) or os.path.join(sfx_dir, c['name'] + '.wav')
     series = _series(cues, it.get('series', []))
@@ -393,13 +427,14 @@ def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
     L = spot['vibe'].get('luma_el', spot['vibe'].get('luma', 0.45))
     cfg = config or {}; buses = {k: list(v) for k, v in (cfg.get('buses') or DEFAULT_BUSES).items()}
     for k, v in buses.items():
-        opts = dict(v[2]) if len(v) > 2 else {}; opts['decay_scale'] = round(opts.get('decay_scale', 1.0)*pal['space'], 3)
-        buses[k] = [v[0], v[1], opts]
+        opts = dict(v[2]) if len(v) > 2 else {}; opts['decay_scale'] = round(opts.get('decay_scale', 1.0)*pal['space']*style['decay'], 3)
+        buses[k] = [v[0], v[1] + style['wet'], opts]
     occ, clips, warn = {}, [], []
     for c in sorted(live, key=lambda c: c['at']):
-        if not os.path.exists(c['src']) and not str(c['src']).startswith(('lib:', 'recipe:', 'synth:', 'resynth:')):
+        if not os.path.exists(c['src']) and not str(c['src']).startswith(('lib:', 'recipe:', 'synth:', 'resynth:')) and not _in_library(c['src']):
             warn.append(f"#{c['i']} {c['name']}: нет файла {c['src']}"); continue
         why = []; g = occ.get(c['src'], 0); occ[c['src']] = g + 1
+        base = _target(c) - _peak_db(c['src']) + float(np.clip(0.5*_db(c.get('gain', 0.6)/0.6), -4, 3)) + _style_level(c, style)
         s = c['series']; r = recipe(s['mode'], s['k'], s['n'], s.get('range'))
         if s['mode'] == 'neutral' or s['mode'] == 'single':
             st, ga, ti, at_ = TAKES[g % len(TAKES)]; extra = 0.07*(g//len(TAKES))
@@ -426,6 +461,8 @@ def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
         if meas and c.get('look'):
             v = float(np.clip((c['look']['region']['luma'] - L)*3, -0.6, 0.6))
             if abs(v) >= 0.3: r['tilt'] += v; why.append(f"{'светлее' if v > 0 else 'темнее'} других элементов ролика: тембр {_fmt(v, ' дБ')}")
+        if c['cls'] == 'appear' and style['appear_send']:
+            r['send'] += style['appear_send']; why.append(f"появление звучит в пространстве: +{style['appear_send']} дБ")
         if c['role'] == 'ui':
             if c['gap_next'] < 0.25: r['send'] -= 3; why.append(f"до следующего {_num(c['gap_next'])} с: суше на 3 дБ")
             elif c['gap_next'] > 1.2: r['send'] += 2; why.append('после — пауза: пространство +2 дБ')
@@ -454,9 +491,10 @@ def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
         clips.append(dict(i=c['i'], name=c['name'], cls=c['cls'], track=track, src=c['src'], at=round(at, 4), cue_at=c['at'],
                           source=c.get('source') if meas else None, target=c.get('target'),
                           anchor=anchor, sync=c['sync'], visual=visual, series=s,
-                          gain=round(_db(c.get('gain', 1.0)) + r['gain'], 2), pan=round(pan, 2),
+                          gain=round(base + r['gain'], 2), pan=round(pan, 2),
                           st=round(r['st'], 2), tilt=round(r['tilt'], 2), sat=round(r['sat'], 2), attack=round(r['attack'] + pal['attack'], 2),
-                          tail=round(r['tail'], 2), send=round(r['send'], 2), why=why))
+                          tail=round(r['tail'], 2), send=round(r['send'], 2), glide=_glide(c, style, why), gap_next=c['gap_next'],
+                          cut=_cut(c, style, why), band=style['pass_band'] if c['cls'] == 'pass' else None, why=why))
     _unique(clips, warn)
     sess = dict(dur=spot['dur'], fps=round(fps), buses={k: dict(preset=v[0], gain=v[1], opts=v[2]) for k, v in buses.items()}, tracks=[])
     fx = {k: v for k, v in (('tilt', pal['tilt']), ('air', pal['air']), ('sat', pal['sat'])) if v}
@@ -467,8 +505,240 @@ def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
     if any(cl['track'] == 'hero' for cl in clips) and any(cl['track'] == 'ui' for cl in clips):
         for t in sess['tracks']:
             if t['name'] == 'ui': t['duck'] = [dict(by='hero', depth=3.0, attack=5.0, release=180.0)]
+    layers = _layers(spot, clips, it, pal, warn, style); layers['genre'] = genre
+    sess['tracks'] += layers.pop('tracks')
     return dict(vibe=spot['vibe'], palette=pal, intent_vibe=it.get('vibe'), series=series, clips=clips, warnings=warn, session=sess,
-                video=spot.get('video'))
+                video=spot.get('video'), layers=layers)
+
+
+def _style_level(c, style):
+    key = 'hero' if c['role'] == 'hero' else 'tick' if re.search(TICK, c['name'], re.I) else c['cls']
+    return float(style['level'].get(key, 0.0))
+
+
+def _glide(c, style, why):
+    """Глиссандо по направлению движения (игровые и энергичные жанры): появление и рост — вверх, уход, падение и
+    приземление — вниз. Направление — из движения элемента в сцене; без него появление — вверх, удар — вниз."""
+    if c.get('glide_set') is not None:
+        why.append(f"глиссандо {_fmt(float(c['glide_set']), ' пт')} — решено по листу"); return float(c['glide_set'])
+    g = float(style.get('glide', 0))
+    if not g or c['cls'] not in ('appear', 'impact', 'pass'): return 0.0
+    d = -1.0 if c['cls'] == 'impact' else 1.0
+    if c.get('key') == 'peak' and c.get('series') and c['cls'] == 'appear': d = -1.0 if c['series']['k'] % 2 else 1.0   # подпрыгивания: вверх-вниз
+    mo = c.get('motion') or {}
+    b0, b1 = mo.get('box0'), mo.get('box1')
+    if b0 and b1:
+        dy = (b1[1] + b1[3] - b0[1] - b0[3])/2; a0 = (b0[2] - b0[0])*(b0[3] - b0[1]); a1 = (b1[2] - b1[0])*(b1[3] - b1[1])
+        if dy > 0.03 or a1 < 0.6*a0: d = -1.0                        # вниз или уменьшается — нота вниз
+        elif dy < -0.03 or a1 > 1.4*a0: d = 1.0
+    why.append(f"глиссандо {'вверх' if d > 0 else 'вниз'} на {_num(g*0.5 if c['cls'] == 'impact' else g, 1)} пт — по движению")
+    return round(d*(g*0.5 if c['cls'] == 'impact' else g), 2)
+
+
+def _in_library(code):
+    try:
+        import library as L
+        return os.path.exists(L.path(code))
+    except Exception:
+        return False
+
+
+def _cut(c, style, why):
+    """Отрывистые жанры: звук не длиннее предела класса — конец с коротким уходом. → (конец от начала файла, уход мс) или None."""
+    cap = (style.get('tight') or {}).get(c['cls'])
+    if not cap or re.search(r'coin|success|chime|bell|sparkle|ding', c['name'] + str(c.get('src', '')), re.I): return None   # колокольчикам — звенеть
+    import mixer as X, sfx as S
+    x = X.load(c['src']); on = float(S.onset(x, -35))
+    if len(x)/S.SR <= on + cap + 0.02: return None
+    why.append(f"коротко: {_num(cap)} с"); return [round(on + cap, 3), int(min(80, cap*1000/3))]
+
+
+def _target(c):
+    if c['role'] == 'hero': return TARGET_HERO
+    if re.search(TICK, c['name'], re.I): return TARGET_TICK
+    return TARGET[c['cls']]
+
+
+_PEAKS = {}
+def _peak_db(src):
+    if src not in _PEAKS:
+        import mixer as X, sfx as S
+        _PEAKS[src] = float(S.db(S.peak(X.load(src))))
+    return _PEAKS[src]
+
+
+# ── слои ролика: подложка движения, проходы, тональные хвосты ────────────────
+def _smooth(v, fps, att, rel):
+    out = np.zeros(len(v)); y = 0.0; a, r = np.exp(-1/(att*fps)), np.exp(-1/(rel*fps))
+    for i, x in enumerate(v): k = a if x > y else r; y = k*y + (1 - k)*x; out[i] = y
+    return out
+
+
+def move_onsets(curve, fps, still=0.4, gap=4.0, sustain=1.5):
+    """Начала больших движений после покоя (≥ still с), которые длятся ≥ sustain с (вспышка — не движение):
+    перед ними — вакуум подложки. Не чаще раза в gap с."""
+    m = np.convolve(np.asarray(curve, float), np.ones(max(1, int(0.1*fps)))/max(1, int(0.1*fps)), 'same')
+    if len(m) < fps: return []
+    lo, hi = np.percentile(m, 35), np.percentile(m, 80); out, run, last = [], 0, -1e9
+    for k, v in enumerate(m):
+        if hi <= lo: break
+        if v <= lo: run += 1; continue
+        if v >= hi and run >= still*fps and k/fps - last >= gap and m[k:k + int(sustain*fps)].mean() > 0.7*hi:
+            out.append(round((k - 1)/fps, 3)); last = k/fps
+        if v >= hi: run = 0
+    return out
+
+
+STYLES = {  # звуковой профиль жанра (brief.py GENRES): из чего подложка и как она дышит, уровни ролей, глиссандо, проходы, хвосты
+    # bed — источники подложки (первый главный, остальные на −8 дБ); band — полоса подложки; floor — покой, дБ; swell — нарастание в главное;
+    # drops — вакуумы по умолчанию: final (перед финальным движением), hero (перед каждым главным), none; music — подложка при музыке:
+    # off (музыка и есть подложка), under (−8 дБ под музыкой); glide — глиссандо появлений по направлению движения, пт;
+    # passes — auto (на пиках периодичного движения) | off; tails — hero | every | off; level — поправки целей по ролям, дБ;
+    # wet — поправка уровня шин пространства, дБ; decay — множитель длины хвостов; appear_send — появления в пространство, дБ;
+    # tight — предел длины звука по классам, с (отрывистые жанры: звук не тянется в следующее событие)
+    '_dark':            dict(bed=['dark_drone_low_01'], band=(28, 700), harm=True, bed_level=0, floor=-30, swell=30, drops='final', music='under',
+                             glide=0, passes='auto', pass_src='cine_whoosh_low_01', pass_band=(120, 1000), tails='hero', level={}, wet=0, decay=1.0, appear_send=2, tight=None),
+    'product_calm':     dict(bed=['synth:room_tone(dur={d}, kind="air")'], band=(150, None), harm=False, bed_level=-8, floor=-30, swell=16,
+                             drops='final', music='off', glide=0, passes='off', pass_src='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)', pass_band=(300, None), tails='hero',
+                             level={'press': -1}, wet=-2, decay=0.9, appear_send=1, tight=None),
+    'promo_energetic':  dict(bed=['cine_swell_low_01'], band=(28, 900), harm=True, bed_level=-2, floor=-30, swell=26, drops='hero', music='off',
+                             glide=3, passes='auto', pass_src='cine_whoosh_low_01', pass_band=(120, 1500), tails='off',
+                             level={'press': 1, 'appear': 1, 'hero': 1}, wet=-3, decay=0.8, appear_send=1, tight=None),
+    'cinematic_trailer':dict(bed=['dark_drone_low_01', 'cine_whoosh_sub_05'], band=(28, 700), harm=True, bed_level=1, floor=-32, swell=32,
+                             drops='hero', music='under', glide=0, passes='auto', pass_src='cine_whoosh_low_01', pass_band=(100, 1000), tails='hero',
+                             level={'hero': 2, 'press': -2, 'appear': -1}, wet=1, decay=1.2, appear_send=2, tight=None),
+    'tech_strict':      dict(bed=['synth:room_tone(dur={d}, kind="hum")'], band=(60, 2500), harm=False, bed_level=-8, floor=-34, swell=14,
+                             drops='final', music='off', glide=0, passes='off', pass_src='ui_swipe_low_01', pass_band=(150, None), tails='off',
+                             level={'tick': -2}, wet=-4, decay=0.8, appear_send=0, tight={'press': 0.25, 'appear': 0.6}),
+    'playful_cartoon':  dict(bed=[], band=(150, None), harm=False, bed_level=-10, floor=-30, swell=0, drops='none', music='off',
+                             glide=4, passes='auto', pass_src='synth:soft("whoosh")', pass_band=(300, None), tails='off',
+                             level={'press': 2, 'appear': 2, 'impact': 1}, wet=-9, decay=0.5, appear_send=0, tight={'press': 0.2, 'appear': 0.4, 'impact': 0.3, 'pass': 0.7, 'other': 0.4}),
+    'luxury':           dict(bed=['resynth:spectral_pad("toon_bell_warm_01", "Fmaj7", dur={d})'], band=(200, 8000), harm=False, bed_level=-6,
+                             floor=-32, swell=16, drops='final', music='off', glide=0, passes='off', pass_src='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)',
+                             pass_band=(300, None), tails='every', level={'press': -2, 'appear': -1}, wet=2, decay=1.2, appear_send=3, tight=None),
+    'retro_lofi':       dict(bed=['synth:room_tone(dur={d}, kind="tape")'], band=(30, 12000), harm=False, bed_level=-10, floor=-10, swell=6,
+                             drops='none', music='under', glide=0, passes='off', pass_src='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)', pass_band=(200, 8000), tails='off',
+                             level={}, wet=-2, decay=1.0, appear_send=1, tight=None),
+    'dark_suspense':    dict(bed=['dark_drone_low_01', 'dark_pulse_low_02'], band=(28, 700), harm=True, bed_level=1, floor=-26, swell=30,
+                             drops='hero', music='under', glide=0, passes='auto', pass_src='cine_whoosh_low_01', pass_band=(100, 900), tails='hero',
+                             level={'press': -2}, wet=1, decay=1.2, appear_send=2, tight=None),
+}
+
+
+def style_of(genre, vibe):
+    """Профиль по жанру брифа; без жанра (custom) — по картинке: тёмная — тёмный профиль, светлая — спокойный продуктовый."""
+    if genre in STYLES and not genre.startswith('_'): return genre, dict(STYLES[genre])
+    return ('custom', dict(STYLES['_dark'] if vibe.get('luma', 0.45) < 0.45 else STYLES['product_calm']))
+
+
+def pass_runs(local, fps, gap=(0.2, 0.6), n_min=3):
+    """Периодичное местное движение (вращение, пролёты): серии из ≥ n_min пиков с ровным шагом gap → [(от, до, n)]."""
+    m = np.convolve(np.asarray(local, float), np.ones(3)/3, 'same')
+    if len(m) < fps or m.max() <= 0: return []
+    pk, _ = find_peaks(m, prominence=0.2*np.percentile(m, 98), distance=max(1, int(gap[0]*fps)))
+    out, run = [], [pk[0]] if len(pk) else []
+    for p in list(pk[1:]) + [None]:
+        if p is not None and gap[0]*fps <= p - run[-1] <= gap[1]*fps: run.append(p); continue
+        if len(run) >= n_min:
+            d = np.diff(run)
+            if d.std() < 0.25*d.mean(): out.append((round(run[0]/fps - 0.05, 2), round(run[-1]/fps + 0.05, 2), len(run)))
+        run = [p] if p is not None else []
+    return out
+
+
+def _tile(src, dur, X, S):
+    """Клипы подложки: длинный источник — один клип; короткий — повтор с перекрытием 1 с."""
+    if '{d}' in src: return [dict(src=src.format(d=round(dur + 0.5, 2)), at=0, anchor='start')]
+    L = len(X.load(src))/S.SR
+    if L >= dur + 4: return [dict(src=src, at=0, anchor='start', start=3.0, end=3.0 + dur + 0.2)]
+    out, t = [], 0.0
+    while t < dur:
+        out.append(dict(src=src, at=round(t, 3), anchor='start', fade=[1000 if t else 0, 1000])); t += max(1.0, L - 1.0)
+    return out
+
+
+def _layers(spot, clips, it, pal, warn, style):
+    """Подложка движения (громкость за движением кадра, нарастание в главное, вакуум перед акцентом, затухание),
+    проходы на пиках периодичного движения, тональные хвосты — по профилю жанра. Всё — дорожки сессии в JSON."""
+    import mixer as X, sfx as S
+    fps, dur = spot['fps'], spot['dur']; curve = np.asarray(spot.get('motion_curve') or [], float)
+    tracks, info = [], dict(bed=None, passes=[], tails=[], music=style['music'])
+    B = dict(it.get('bed') or {}); srcs = [B['src']] if B.get('src') else list(style['bed'])
+    if not B.get('off') and srcs and len(curve):
+        cr = 20; T = np.arange(int(dur*cr) + 1)/cr; fl = float(style['floor'])
+        m = np.interp(T, np.arange(len(curve))/fps, curve)
+        m = _smooth(m, cr, 0.25, 0.7); m = np.clip(m/max(np.percentile(m, 90), 1e-6), 0, 1)
+        env = fl - fl*m**0.6                                                 # покой — floor дБ, полное движение — 0
+        hero = [cl['at'] for cl in clips if cl['track'] == 'hero' or (cl['series'] or {}).get('mode') == 'lead' and cl['series']['k'] == 0]
+        swells = []
+        for t0 in sorted(set(B.get('swells', hero if style['swell'] else []))):  # близкие (< 1 с) — одно нарастание
+            if not swells or t0 - swells[-1] >= 1.0: swells.append(t0)
+        sw = float(style['swell'])
+        for t0 in swells:                                                   # нарастание в действие: круче к концу
+            k = (T > t0 - 0.8) & (T <= t0); env[k] = np.maximum(env[k], -sw + sw*((T[k] - t0 + 0.8)/0.8)**3)
+            k = (T > t0) & (T < t0 + 0.5); env[k] = np.maximum(env[k], -12*(T[k] - t0)/0.5)
+        env = np.minimum(env, 0.0)                                           # нарастание — до полного уровня фона, не выше
+        auto = B.get('auto_drops', True)
+        fin = [(t, 0.35, 0.15) for t in move_onsets(curve, fps) if t > 0.65*dur][-1:] if auto and style['drops'] == 'final' else []
+        hd = [(t, 0.06, 0.12) for t in swells] if auto and style['drops'] == 'hero' else []   # «вдох — тишина — удар»
+        drops = sorted({(float(t), 0.35, 0.15) for t in B.get('drops', [])} | set(fin) | set(hd))
+        for t0, fd, sl in drops:                                            # вакуум: уход fd с, тишина sl с, акцент
+            k = (T > t0 - sl - fd) & (T <= t0 - sl); env[k] = env[k] + (-60 - env[k])*((T[k] - t0 + sl + fd)/fd)
+            env[(T > t0 - sl) & (T <= t0)] = -60
+        env[T < 0.5] = np.minimum(env[T < 0.5], -60 + 60*T[T < 0.5]/0.5)  # вход и затухание в конце
+        k = T > dur - 1.5; env[k] = np.minimum(env[k], -60*(T[k] - dur + 1.5)/1.5)
+        bc, lo, hi = [], *style['band']
+        for j, src in enumerate(srcs):
+            for c in _tile(src, dur, X, S):
+                x = X.load(c['src']); seg = x[S.N(c.get('start', 0)):S.N(c.get('start', 0) + min(dur, 8))]
+                c.update(gain=round(BED_RMS - float(S.db(S.rms(S.mono(seg)) + 1e-9)) + style['bed_level'] + float(B.get('level', 0)) - 8*(j > 0), 2))
+                if lo: c['hp'] = lo
+                if hi: c['lp'] = hi
+                if style['harm']: c['harm'] = -6.0
+                bc.append(c)
+        tracks.append(dict(name='bed', clips=bc, auto={'gain': [[round(float(t), 2), round(float(v), 1)] for t, v in zip(T, env)]},
+                           duck=[dict(by='hero', depth=4.0, attack=10.0, release=300.0)]))
+        info['bed'] = dict(src=' + '.join(srcs), swells=swells, drops=[d[0] for d in drops])
+    local = np.asarray(spot.get('motion_local') or curve, float); pc = []
+    ranges = [dict(zip(('from', 'to', 'n', 'src'), rg)) if isinstance(rg, list) else rg for rg in it.get('passes', [])]
+    if style['passes'] == 'auto' and not it.get('passes') and len(local):
+        ranges = [dict({'from': a, 'to': b, 'auto': True}) for a, b, _ in pass_runs(local, fps)]
+    for rg in ranges:                                                       # проходы: «вуш» на каждом пике движения
+        a, b, want = rg['from'], rg['to'], rg.get('n'); src = rg.get('src') or style['pass_src']
+        i0, i1 = int(a*fps), min(len(local), int(b*fps))
+        if i1 - i0 < 3: continue
+        seg = np.convolve(local[i0:i1], np.ones(3)/3, 'same')
+        pk, _ = find_peaks(seg, prominence=0.15*max(seg.max(), 1e-6), distance=max(1, int(0.18*fps)))
+        how = 'найдено само' if rg.get('auto') else 'пики движения'
+        if want and len(pk) < want:                                         # пиков мало (плавный оборот) — ровно n проходов
+            pk = np.round((np.arange(want) + 0.5)*(i1 - i0)/want).astype(int); how = 'ровно по обороту'
+        elif want and len(pk) > want: pk = np.sort(pk[np.argsort(seg[pk])[-want:]])
+        x = X.load(src); tp = float(np.argmax(S.env(x, 20)))/S.SR; top = max([seg[p] for p in pk] or [1]); plo, phi = style['pass_band']
+        for j, p in enumerate(pk):
+            st, ga, ti, _ = TAKES[(j + len(pc)) % len(TAKES)]
+            c = dict(src=src, at=round((i0 + p)/fps, 3), anchor='peak', start=max(0.0, tp - 0.3), end=tp + 0.4, fade=[40, 200], speed=st, tilt=ti,
+                     gain=round(TARGET['pass'] - _peak_db(src) + ga + float(np.clip(6*np.log2(max(seg[p], 1e-6)/top), -6, 0)), 2))
+            if plo: c['hp'] = plo
+            if phi: c['lp'] = phi
+            pc.append(c)
+        if len(pk): info['passes'].append(dict(range=[a, b], n=int(len(pk)), how=how))
+    if pc: tracks.append(dict(name='pass', send={'hero': -6.0}, clips=pc))
+    tails = [(int(k), v['tail']) for k, v in it.get('cues', {}).items() if v.get('tail')]
+    if style['tails'] in ('hero', 'every'):
+        tails += [(cl['i'], 1.5) for cl in clips if (cl['series'] or {}).get('mode') == 'lead' and cl['series']['k'] == 0]
+    if style['tails'] == 'every':
+        tails += [(cl['i'], 1.5) for cl in clips if cl['cls'] == 'appear' and cl.get('gap_next', 0) >= 1.2]
+    tc, seen = [], set()
+    for i, d in tails:                                                      # тональный хвост: момент звука тянется пэдом
+        cl = next((c for c in clips if c['i'] == i), None)
+        if not cl or i in seen: continue
+        seen.add(i); xp = X.load(cl['src']); at0 = float(np.argmax(S.env(xp, 10)))/S.SR + 0.02
+        tc.append(dict(src=f"resynth:grain_freeze({cl['src']!r}, at={at0:.3f}, dur={float(d)})", at=cl['at'], anchor='start', hp=400, lp=5000,
+                       fade=[80, int(d*600)], gain=round(cl['gain'] - 12, 2)))
+        info['tails'].append(dict(i=i, dur=d))
+    if tc: tracks.append(dict(name='tail', send={'hero': 0.0}, clips=tc))
+    info['tracks'] = tracks
+    return info
 
 
 def _db(g):
@@ -483,6 +753,11 @@ def _clip_json(cl):
     if cl['sat'] >= 0.1: d['sat'] = cl['sat']
     if abs(cl['attack']) >= 0.1 or abs(cl['tail']) >= 0.1: d['transient'] = [cl['attack'], cl['tail']]
     if abs(cl['send']) >= 0.1: d['send'] = {('ui' if cl['track'] == 'ui' else 'hero'): cl['send']}
+    if cl.get('glide'): d['glide'] = cl['glide']
+    if cl.get('cut'): d['end'], d['fade'] = cl['cut'][0], [0, cl['cut'][1]]
+    if cl.get('band'):                                     # свиши — в полосе жанра (светлые жанры — без низа)
+        if cl['band'][0]: d['hp'] = cl['band'][0]
+        if cl['band'][1]: d['lp'] = cl['band'][1]
     return d
 
 
@@ -498,6 +773,153 @@ def _unique(clips, warn):
             cl['why'].append(f"совпал с #{seen[key]}: сдвинут на +0,15 пт, −0,4 дБ")
 
 
+# ── события для роликов не из кита ───────────────────────────────────────────
+KEY_NAMES = {'cut': 'swoosh', 'start': 'whoosh', 'settle': 'pop', 'peak': 'pop'}
+
+
+def keys(video, out, bounces=False):
+    """Звуковые метки из самого видео (ролик не из кита, запись, чужой монтаж): склейка — swoosh, начало движения после
+    покоя — whoosh, приземление — pop (крупное — hit, решается в plan по размеру). Имена — метки кита, звуки — из набора
+    brief.py apply. Агент сверяет их по листам кадров и правит в intent.json."""
+    import sync as Q
+    ks, dur = Q.video_keys(video)
+    use = [k for k in ks if k['name'] in KEY_NAMES and k['name'] != 'peak']
+    if bounces:                                                   # подпрыгивания, сжатия, вздохи — пики местного движения
+        fps, _ = _probe(video); gl = []; prev = None
+        for f_ in _frames(video):
+            g = f_.reshape(H//2, 2, W//2, 2, 3).mean((1, 3), dtype=np.float32) @ LW
+            if prev is not None:
+                d_ = np.abs(g - prev); d_ = d_[_CONTENT[1]:_CONTENT[3], _CONTENT[0]:_CONTENT[2]] if _CONTENT else d_
+                gl.append(float(np.percentile(d_, 99)))
+            else: gl.append(0.0)
+            prev = g
+        m = np.convolve(np.asarray(gl), np.ones(3)/3, 'same')
+        pk, _ = find_peaks(m, prominence=max(2.0, 0.6*float(np.median(m))), distance=max(1, int(0.12*fps)))
+        for p_ in pk:
+            t_ = round(p_/fps, 3)
+            if all(abs(t_ - k['t']) > 0.12 for k in use): use.append(dict(t=t_, name='peak'))
+        use.sort(key=lambda k: k['t'])
+    cues = [dict(name=KEY_NAMES[k['name']], at=k['t'], gain=0.6 if k['name'] != 'peak' else 0.45, key=k['name']) for k in use]
+    json.dump(cues, open(out, 'w'), ensure_ascii=False, indent=1)
+    return cues
+
+
+# ── разбор референса: как сделан чужой (или свой) саунд-дизайн ─────────────────
+def ref(video, out_dir=None):
+    """Замеры готового ролика со звуком — те же, по которым настроены умолчания спотинга: громкость, полосы, стерео
+    низа, подложка (есть ли, из каких частот, слышна ли на телефоне, идёт ли за движением), вакуумы, нарастания
+    в действия, события над подложкой, одинаковые повторы. → dict; out_dir — сохранить ref.json и спектрограммы."""
+    import tempfile, mixer as X, sfx as S
+    SR = S.SR; fps, dur = _probe(video)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'a.wav')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-vn', '-ac', '2', '-ar', str(SR), wav], check=True)
+        x = S.load(wav)
+    m = S.mono(x); hop = SR//50; n = len(m)//hop
+    env = lambda y: S.db(np.sqrt((y[:n*hop].reshape(n, hop)**2).mean(1)) + 1e-9)
+    low, high = env(S.eq(m, ('lp24', 300))), env(S.eq(m, ('hp24', 1000)))
+    on, _ = find_peaks(np.r_[0, np.diff(high)], height=9, distance=3); on = [k for k in on if high[k] > high.max() - 60]
+    quiet = np.ones(n, bool)
+    for k in on: quiet[max(0, k - 8):k + 25] = False
+    bedmask = quiet & (low > -60)
+    bed = dict(presence=round(float(np.mean(low > -50)), 2), level=round(float(np.median(low[bedmask])) if bedmask.any() else -99, 1))
+    if bedmask.sum() > 10:
+        z = np.concatenate([m[k*hop:(k + 1)*hop] for k in np.where(bedmask)[0]]); Z = np.abs(np.fft.rfft(z))**2; f = np.fft.rfftfreq(len(z), 1/SR)
+        frac = lambda lo, hi: round(float(10*np.log10(Z[(f >= lo) & (f < hi)].sum()/Z.sum() + 1e-12)), 1)
+        bed.update(below150=frac(20, 150), phone_150_600=frac(150, 600), above600=frac(600, 20000))
+    lr = lambda lo, hi: round(float(np.corrcoef(*[S.eq(x[:, c], *([('hp24', lo)] if lo else []), *([('lp24', hi)] if hi else [])) for c in (0, 1)])[0, 1]), 2)
+    gm = []; prev = None
+    for f_ in _frames(video):
+        g = f_.reshape(H//2, 2, W//2, 2, 3).mean((1, 3), dtype=np.float32) @ LW
+        d_ = np.abs(g - prev)[_CONTENT[1]:_CONTENT[3], _CONTENT[0]:_CONTENT[2]] if prev is not None else None
+        gm.append(float(d_.mean()) if d_ is not None else 0.0); prev = g
+    mv = np.interp(np.arange(n)/50, np.arange(len(gm))/fps, gm); sm = lambda v, k: np.convolve(v, np.ones(k)/k, 'same')
+    a_, b_ = sm(low, 12), sm(mv, 12)
+    bed['follows_motion'] = round(float(np.corrcoef(a_, b_)[0, 1]), 2) if a_.std() > 1e-9 and b_.std() > 1e-9 else 0.0
+    lv = sm(np.maximum(low, -90.0), 25); act = lv[lv > -80]
+    bed['contrast'] = round(float(np.percentile(act, 90) - np.percentile(act, 10)), 1) if len(act) else 0.0   # дышит ли подложка
+    lows = np.maximum(sm(low, 3), -90.0); drops = []                      # ниже −90 — цифровая тишина
+    for k in range(25, n - 5):                                            # вакуум: подложка падает на 25+ дБ
+        ref_ = np.median(lows[k - 25:k - 10])
+        if ref_ > -55 and lows[k] < ref_ - 25 and lows[k - 1] >= ref_ - 25 and (not drops or k/50 - drops[-1]['t'] > 1.0):
+            k3 = k - 1
+            while k3 > k - 40 and lows[k3] < ref_ - 3: k3 -= 1
+            k_end = k
+            while k_end < n - 1 and lows[k_end] < ref_ - 20: k_end += 1
+            drops.append(dict(t=round(k/50, 2), fade_ms=int((k - k3)*20), silence_s=round((k_end - k)/50, 2)))
+    swells = []
+    for k in on:                                                          # нарастание подложки в событие
+        if k > 40 and lows[k] > -55 and lows[k - 40] > -85:
+            rise = float(lows[k] - lows[k - 40])
+            if rise >= 8: swells.append(dict(t=round(k/50, 2), rise_db=round(rise, 1)))
+    from scipy.signal import correlate
+    hp_ = S.eq(m, ('hp24', 1000)); ev, waves = [], []
+    ff = np.fft.rfftfreq(1 << 14, 1/SR); band_ = (ff > 400) & (ff < 8000)
+    for k in on:
+        a = k*hop; w = hp_[max(0, a - S.N(0.005)):a + S.N(0.06)]
+        M = np.abs(np.fft.rfft(m[a:a + S.N(0.1)]*np.hanning(len(m[a:a + S.N(0.1)])), 1 << 14))
+        ev.append(dict(t=round(k/50, 2), f=round(float(ff[band_][np.argmax(M[band_])]), 0), peak=round(float(high[k]), 1),
+                       over_bed=round(float(high[k] - lows[max(0, k - 15)]), 1))); waves.append(w/(np.linalg.norm(w) + 1e-12))
+    same, lag = [], S.N(0.003)
+    for i, e in enumerate(ev):                                            # одинаковые повторы: та же форма волны атаки и громкость
+        for j in range(i + 1, len(ev)):
+            e2 = ev[j]
+            if e2['t'] - e['t'] > 8: break
+            n_ = min(len(waves[i]), len(waves[j])); c = correlate(waves[i][:n_], waves[j][:n_], 'full', 'fft')
+            if np.max(np.abs(c[n_ - 1 - lag:n_ + lag])) > 0.9 and abs(e2['peak'] - e['peak']) <= 1.5: same.append((e['t'], e2['t'])); break
+    r_bal = balance_of(x, [e['t'] for e in ev])
+    r = dict(video=os.path.abspath(video), dur=round(dur, 2), balance=r_bal, master=X.report(x), lufs=round(float(S.lufs(x)), 1),
+             stereo=dict(low_corr=lr(None, 80), high_corr=lr(300, None)), bed=bed, drops=drops, swells=swells, events=ev,
+             identical_repeats=same, over_bed_median=round(float(np.median([e['over_bed'] for e in ev])), 1) if ev else None)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True); json.dump(r, open(os.path.join(out_dir, 'ref.json'), 'w'), ensure_ascii=False, indent=1)
+        for s0 in np.arange(0, dur, 10.0):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(s0), '-t', '10.4', '-i', video, '-vn', '-lavfi',
+                            'showspectrumpic=s=1600x420:legend=1:fscale=log:scale=log:color=intensity:drange=90:start=20:stop=20000',
+                            os.path.join(out_dir, f'spec_{int(s0):03d}.png')], check=True)
+    return r
+
+
+def balance_of(x, onsets, win=0.4):
+    """Баланс фона и событий по воспринимаемой громкости (окна 0,4 с, K-взвешивание): события — максимум за 0,4 с
+    после атаки; фон — окна, где событий нет (±0,3 с). → насколько фон тише событий: в среднем и на пике (нарастания)."""
+    import sfx as S
+    hop = 0.05; e = S._L(S._blocks(x, win, hop)); t = np.arange(len(e))*hop + win/2
+    ev = [float(e[(t >= a) & (t <= a + win)].max()) for a in onsets if ((t >= a) & (t <= a + win)).any()]
+    free = np.ones(len(e), bool)
+    for a in onsets: free &= ~((t > a - 0.3) & (t < a + win + 0.3))
+    bed = e[free & (e > -70)]
+    if not ev or len(bed) < 3: return None
+    E = float(np.median(ev))
+    return dict(events_lu=round(E, 1), bed_lu=round(float(np.median(bed)), 1), bed_peak_lu=round(float(np.percentile(bed, 95)), 1),
+                gap=round(E - float(np.median(bed)), 1), gap_peak=round(E - float(np.percentile(bed, 95)), 1))
+
+
+def ref_text(r):
+    b = r['bed']; st = r['stereo']; md = r['master']
+    out = [f"Громкость {_num(r['lufs'], 1)} LUFS, пик {_num(md['tp'], 1)} dBTP, крест-фактор {_num(md['crest_db'], 1)} дБ.",
+           f"Подложка: звучит {round(b['presence']*100)} % времени, уровень {_num(b['level'], 1)} дБFS; идёт за движением кадра: {_num(b['follows_motion'])}; "
+           f"контраст (разброс уровня) {_num(b['contrast'], 1)} дБ."]
+    if 'below150' in b:
+        out.append(f"  частоты подложки: ниже 150 Гц {_num(b['below150'], 1)} дБ, 150–600 Гц {_num(b['phone_150_600'], 1)} дБ (слышно на телефоне), выше 600 {_num(b['above600'], 1)} дБ")
+    out.append(f"Стерео: низ ниже 80 Гц — корреляция {_num(st['low_corr'])} (1 — моно), верх — {_num(st['high_corr'])}.")
+    out.append('Вакуумы: ' + ('; '.join(f"{_num(d['t'])} с — уход {d['fade_ms']} мс, тишина {_num(d['silence_s'])} с" for d in r['drops']) or 'нет'))
+    out.append('Нарастания в событие: ' + ('; '.join(f"{_num(s_['t'])} с +{_num(s_['rise_db'], 1)} дБ" for s_ in r['swells']) or 'нет'))
+    out.append(f"Событий: {len(r['events'])}; над подложкой в среднем {_num(r['over_bed_median'] or 0, 1)} дБ.")
+    if r.get('balance'):
+        bl = r['balance']; out.append(f"Баланс по громкости: события {_num(bl['events_lu'], 1)} LUFS, фон без событий {_num(bl['bed_lu'], 1)}, "
+                                      f"его пики {_num(bl['bed_peak_lu'], 1)} — фон тише событий на {_num(bl['gap'], 1)} LU, пики — на {_num(bl['gap_peak'], 1)} LU.")
+    out.append('Одинаковые повторы (та же атака и громкость): ' + (', '.join(f"{_num(a)} и {_num(b_)} с" for a, b_ in r['identical_repeats']) or 'нет'))
+    hint = []
+    if r['lufs'] < -18: hint.append(f"тише площадок: −14 LUFS для соцсетей (сейчас {_num(r['lufs'], 1)})")
+    if st['low_corr'] < 0.9: hint.append('низ шире моно — на телефоне и в моно теряет плотность: моно ниже 120 Гц')
+    if b.get('phone_150_600', 0) < -12 and b['presence'] > 0.3: hint.append('подложка почти вся ниже 150 Гц — на динамике телефона её не слышно: гармоники 150–600 Гц')
+    if r['identical_repeats']: hint.append(f"одинаковые повторы ({len(r['identical_repeats'])}) — развить серией")
+    if md['tp'] < -3: hint.append(f"запас по пику {_num(-md['tp'], 1)} дБ не использован")
+    out.append('Что можно лучше: ' + ('; '.join(hint) if hint else 'явных проблем по замерам нет'))
+    return '\n'.join(out)
+
+
 # ── сведение и отчёт таймингов ───────────────────────────────────────────────
 def render(plan_d, out, video=None, music=None, music_gain=-6.0, lufs=None):
     import mixer as X, sfx as S
@@ -505,8 +927,18 @@ def render(plan_d, out, video=None, music=None, music_gain=-6.0, lufs=None):
     if music:
         s.track('music', gain=music_gain); s.clip('music', music, 0, anchor='start')
         if 'hero' in s.tracks: s.duck('music', 'hero', depth=4.0)
+        L = plan_d.get('layers') or {}
+        if 'bed' in s.tracks:                                    # при музыке: музыка и есть подложка — или подложка под ней
+            if L.get('music', 'off') == 'off': s.tracks['bed']['mute'] = True
+            else: s.tracks['bed']['gain'] -= 8.0
+        drops = (L.get('bed') or {}).get('drops', [])
+        if drops:                                                # вакуум проваливает и музыку: −18 дБ на 0,2 с перед акцентом
+            pts = [(0.0, 0.0)]
+            for t0 in drops: pts += [(t0 - 0.45, 0.0), (t0 - 0.2, -18.0), (t0 - 0.01, -18.0), (t0 + 0.05, 0.0)]
+            s.auto('music', 'gain', sorted(pts))
     lufs = lufs if lufs is not None else (-14.0 if music else -16.0)
-    y, rep = s.render(lufs=lufs)
+    bal = balance_tracks(s, plan_d)                              # фон и свиши — по громкости относительно событий
+    y, rep = s.render(lufs=lufs); rep['balance'] = bal
     s.save(out, video=video)
     fr = 1/plan_d['session']['fps']; rows = []
     placed = {(c['track'], round(c['at'], 4)): c for c in rep['clips']}
@@ -520,6 +952,43 @@ def render(plan_d, out, video=None, music=None, music_gain=-6.0, lufs=None):
         rows.append(dict(i=cl['i'], name=cl['name'], at=cl['at'], sync=cl['sync'], visual=cl['visual'], delta_ms=d, flag=flag,
                          clipped=lg.get('clipped_start', False)))
     return rep, rows
+
+
+BED_GAP, BED_PEAK, FX_GAP = 8.0, 2.0, 2.0   # фон тише событий ≥ 8 LU в среднем, пики фона не громче событий +2 LU, свиши ≤ событий −2 LU
+
+
+def balance_tracks(s, plan_d, rounds=2):
+    """Баланс по воспринимаемой громкости (окна 0,4 с): сначала сведение без мастера, замер событий (ui, hero, хвосты)
+    в моменты атак и фона (подложка, проходы) там, где событий нет; если фон громче правил — его дорожки тише.
+    Свиши (fx) — не громче событий −2 LU. Уровни событий не трогаются. → отчёт поправок."""
+    import sfx as S
+    on = [c['at'] for c in plan_d['clips'] if c['track'] in ('ui', 'hero')]
+    if not on: return None
+    out = {}
+    for _ in range(rounds):
+        y, _r = s.render(master_on=False); st = s.stems
+        evm = sum((st[k] for k in ('ui', 'hero', 'tail') if k in st), np.zeros_like(y))
+        win, hop = 0.4, 0.05
+        Lev = S._L(S._blocks(evm, win, hop)); t = np.arange(len(Lev))*hop + win/2
+        E = float(np.median([Lev[(t >= a) & (t <= a + win)].max() for a in on if ((t >= a) & (t <= a + win)).any()]))
+        adj = {}
+        bg = sum((st[k] for k in ('bed', 'pass') if k in st), np.zeros_like(y))
+        if np.abs(bg).max() > 0:
+            Lb = S._L(S._blocks(bg, win, hop)); act = Lb[Lb > -70]
+            if len(act) > 3:
+                d = min(0.0, (E - BED_GAP) - float(np.median(act)), (E + BED_PEAK) - float(np.percentile(act, 95)))
+                if d < -0.5:
+                    for k in ('bed', 'pass'):
+                        if k in s.tracks: s.tracks[k]['gain'] += d; adj[k] = round(adj.get(k, 0) + d, 1)
+        if 'fx' in st and np.abs(st['fx']).max() > 0:
+            Lf = S._L(S._blocks(st['fx'], win, hop)); act = Lf[Lf > -70]
+            if len(act):
+                d = min(0.0, (E - FX_GAP) - float(np.percentile(act, 95)))
+                if d < -0.5: s.tracks['fx']['gain'] += d; adj['fx'] = round(adj.get('fx', 0) + d, 1)
+        for k, v in adj.items(): out[k] = round(out.get(k, 0) + v, 1)
+        if not adj: break
+    out['events_lu'] = round(E, 1)
+    return out
 
 
 def timing_table(rows):
@@ -542,6 +1011,13 @@ def decisions(plan_d):
         out.append('Серии повторов:')
         for s in ser: out.append(f"  {s['name']} ×{len(s['cues'])} — {MODES_RU[s['mode']]} ({', '.join('#' + str(i) for i in s['cues'])})")
         out.append('')
+    L = plan_d.get('layers') or {}
+    if L.get('bed'):
+        b = L['bed']; out.append(f"Подложка движения: {b['src']}, громкость за движением кадра; нарастание в "
+                                 f"{', '.join(_num(t) for t in b['swells']) or '—'} с; вакуум перед {', '.join(_num(t) for t in b['drops']) or '—'} с")
+    for p_ in L.get('passes', []): out.append(f"Проходы {_num(p_['range'][0])}–{_num(p_['range'][1])} с: {p_['n']} низких «вушей», {p_.get('how', 'пики движения')}")
+    for t_ in L.get('tails', []): out.append(f"Тональный хвост у #{t_['i']}: {_num(t_['dur'], 1)} с")
+    if L: out.append('')
     for cl in plan_d['clips']:
         t = f"{int(cl['at']//60)}:{cl['at'] % 60:05.2f}"
         out.append(f"#{cl['i']:<3} {t}  {cl['name']}  [{cl['track']}]  " + ('; '.join(cl['why']) or 'как есть'))
@@ -565,7 +1041,11 @@ if __name__ == '__main__':
         P = json.load(open(a[1]))
         rep, rows = render(P, a[2], opt('--video'), opt('--music'), float(opt('--music-gain', -6)),
                            float(opt('--lufs')) if opt('--lufs') else None)
-        print(timing_table(rows)); print('мастер:', rep['master']); print('→', a[2])
+        print(timing_table(rows)); print('баланс (поправки дорожек, дБ):', rep.get('balance')); print('мастер:', rep['master']); print('→', a[2])
+    elif a and a[0] == 'keys' and len(a) >= 3:
+        cs = keys(a[1], a[2], '--bounces' in a); print(f"{len(cs)} меток:", ', '.join(f"{c['name']} {c['at']:.2f}" for c in cs), '→', a[2])
+    elif a and a[0] == 'ref' and len(a) >= 2:
+        r = ref(a[1], a[2] if len(a) > 2 else None); print(ref_text(r))
     elif a and a[0] == 'sheet' and len(a) >= 2:
         print(decisions(json.load(open(a[1]))))
     else:

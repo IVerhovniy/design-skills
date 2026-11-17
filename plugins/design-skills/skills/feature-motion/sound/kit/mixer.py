@@ -117,19 +117,23 @@ def master(x, lufs=-14.0, tp=-1.0, mono_below=120.0, hp=28.0, deharsh=True, glue
 # ── преобразование одного источника по описанию ─────────────────────────────
 def shape(x, sp):
     """Применить описание слоя или клипа (словарь) к звуку. Ключи, в порядке применения:
-    start, end (с) · hpss ('tone' | 'hit') · reverse · speed (вариспид, полутоны) · stretch (×) · pitch (полутоны,
+    start, end (с) · hpss ('tone' | 'hit') · reverse · speed (вариспид, полутоны) · glide (пт, глиссандо в атаке) · stretch (×) · pitch (полутоны,
     длина та же) · formant (bool) · tune (нота) · smear (×) · eq [[тип, f, дБ, Q], …] · hp, lp (Гц) ·
-    tilt (дБ: + ярче, − темнее; полка 2,5 кГц на дБ и 300 Гц на −дБ/2) · air (дБ, полка 9 кГц) ·
+    tilt (дБ: + ярче, − темнее; полка 2,5 кГц на дБ и 300 Гц на −дБ/2) · air (дБ, полка 9 кГц) · harm (дБ гармоник низа) ·
     transient [атака дБ, хвост дБ] · sat (дБ) · width · fade [in мс, out мс]."""
     if 'start' in sp or 'end' in sp: x = S.cut(x, sp.get('start', 0), sp.get('end'))
     if sp.get('hpss'): tone, hit = M.hpss(x); x = tone if sp['hpss'] == 'tone' else hit
     if sp.get('reverse'): x = S.reverse(x)
     if sp.get('speed'): x = M.varispeed(x, sp['speed'])
+    if sp.get('glide'):                                    # глиссандо в атаке: от ±glide пт к своей высоте за 120 мс
+        g = float(sp['glide']); ng = S.N(sp.get('glide_ms', 120)/1000)
+        x = M.speed_curve(x, np.r_[np.linspace(2**(-g/12), 1.0, ng), np.ones(len(x) + ng)])
     if sp.get('stretch', 1) != 1: x = M.stretch(x, sp['stretch'], sp.get('protect', 0.04))
     if sp.get('pitch'): x = M.pitch(x, sp['pitch'], sp.get('formant', False))
     if sp.get('tune'): x, _ = M.tune(x, sp['tune'])
     if sp.get('smear'): x = M.smear(x, sp['smear'])
     if sp.get('eq'): x = S.eq(x, *[tuple(b) for b in sp['eq']])
+    if sp.get('harm') is not None: x = S.bass_harmonics(x, 150, 10.0, sp['harm'])   # низ слышен на телефоне (до среза полосы)
     if sp.get('hp') or sp.get('lp'): x = band(x, sp.get('hp'), sp.get('lp'))
     if sp.get('tilt'): x = S.eq(x, ('low', 300, -sp['tilt']/2), ('high', 2500, sp['tilt']))
     if sp.get('air'): x = S.eq(x, ('high', 9000, sp['air']))

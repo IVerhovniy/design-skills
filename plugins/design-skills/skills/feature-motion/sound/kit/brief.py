@@ -31,7 +31,7 @@ GENRES = {
         name='Продуктовый, спокойный', about='интерфейс крупно, премиальная подача, мало событий, как презентации продуктов',
         character='calm', pace='medium', bpm=(80, 100), transitions=False,
         space_ui='ui_air', space_hero='plate_bright', hit='cine_hit_warm_02', success='recipe:ui_success_chime',
-        music='эмбиент, мягкая электроника, без ударных или с лёгким битом', lufs=-14),
+        music='эмбиент, мягкая электроника, без ударных или с лёгким битом', whoosh='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)', swoosh='ui_swipe_bright_01', lufs=-14),
     'promo_energetic': dict(
         mockup='flat', phone_color='orange',
         name='Промо, энергичный под музыку', about='шоурил, частые смены, удары на долях музыки',
@@ -49,25 +49,26 @@ GENRES = {
         name='Технологичный, строгий', about='финтех, B2B, инструменты: точно, сухо, без игривости',
         character='strict', pace='medium', bpm=(90, 110), transitions=False,
         space_ui='ui_air', space_hero='studio_room', hit='recipe:mech_heavy_lock', success='recipe:ui_success_chime',
-        music='минимал, тех-хаус, пульсирующая электроника', lufs=-14),
+        music='минимал, тех-хаус, пульсирующая электроника', whoosh='ui_swipe_low_01', swoosh='ui_swipe_bright_01', lufs=-14),
     'playful_cartoon': dict(
         mockup='flat', phone_color='orange',
         name='Игривый, мультяшный', about='детское, игры, весёлые бренды: пружины, бульки, преувеличенные удары',
         character='fun', pace='fast', bpm=(110, 140), transitions=True,
-        space_ui='small_room', space_hero='spring_vintage', hit='recipe:imp_toon_bonk', success='toon_success_low_01',
-        music='укулеле, свист, весёлый поп, чиптюн', lufs=-14),
+        space_ui='small_room', space_hero='small_room', hit='synth:soft("hit")', success='synth:soft("success")',
+        overrides=dict(tap='synth:soft("tap")', pop='synth:soft("pop")', type='synth:soft("type")', coins='synth:soft("coins")', riser='synth:soft("riser")'),
+        music='укулеле, свист, весёлый поп, чиптюн', whoosh='synth:soft("whoosh")', swoosh='synth:soft("swoosh")', lufs=-14),
     'luxury': dict(
         mockup='3d', phone_color='silver',
         name='Люкс, фэшн', about='медленно, стекло и колокольчики, длинные светлые хвосты',
         character='calm', pace='slow', bpm=(70, 90), transitions=False,
         space_ui='plate_bright', space_hero='shimmer_octave', hit='cine_hit_warm_02', success='recipe:ui_success_chime',
-        overrides=dict(tap='ui_ding_warm_01'), music='неоклассика, эмбиент, дип-хаус', lufs=-14),
+        overrides=dict(tap='ui_ding_warm_01'), music='неоклассика, эмбиент, дип-хаус', whoosh='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)', swoosh='ui_swipe_bright_01', lufs=-14),
     'retro_lofi': dict(
         mockup='flat', phone_color='white',
         name='Ретро, лоуфай', about='винтаж, плёнка, 70–80-е: зерно, пружина, тёплая узкая полоса',
         character='calm', pace='medium', bpm=(70, 95), transitions=False,
         space_ui='chamber_70s', space_hero='spring_vintage', hit='cine_hit_warm_02', success='toon_success_low_01',
-        master='cassette', music='лоуфай-хип-хоп, синт-поп 80-х', lufs=-14),
+        master='cassette', music='лоуфай-хип-хоп, синт-поп 80-х', whoosh='toon_whoosh_warm_02', swoosh='ui_swipe_low_01', lufs=-14),
     'dark_suspense': dict(
         mockup='3d', phone_color='black',
         name='Тёмный, саспенс', about='безопасность, тайна, хоррор-эстетика: гул, тёмные удары, большие пустые пространства',
@@ -122,7 +123,7 @@ def resolve(b):
     g = dict(GENRES[b.get('genre', 'custom')]); g.update({k: v for k, v in b.items() if k != 'overrides'})
     ov = dict(GENRES[b.get('genre', 'custom')].get('overrides', {})); ov.update(b.get('overrides', {}))
     pace = PACES[g['pace']]
-    if g['transitions']: ov.setdefault('whoosh', 'cine_whoosh_mid_01'); ov.setdefault('swoosh', 'ui_swipe_bright_01')
+    if g['transitions']: ov.setdefault('whoosh', g.get('whoosh', 'cine_whoosh_mid_01')); ov.setdefault('swoosh', g.get('swoosh', 'ui_swipe_bright_01'))
     else: ov.setdefault('whoosh', 'none'); ov.setdefault('swoosh', 'none')
     ov.setdefault('hit', g['hit']); ov.setdefault('success', g['success'])
     def sp(name, wet):                                                 # длина хвоста — по темпу ролика

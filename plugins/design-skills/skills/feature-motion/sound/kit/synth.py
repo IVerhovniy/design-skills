@@ -251,6 +251,70 @@ def pd_voice(note='A2', dur=1.5, shape='reso_saw', dcw_from=0.9, dcw_to=0.1, dcw
     return _fin(x)
 
 
+def soft(name='pop', seed=3):
+    """Мягкая интерфейсная палитра кита (как make_sfx.py): чистые тональные звуки — основа игрового и «милого» жанров.
+    tap — стеклянный щелчок с крошечным телом; pop — «блуп» 520→680 Гц; type — тик; whoosh — воздушный свиш 0,5 с;
+    swoosh — короткий; coins — россыпь колокольчиков 2,6–4,6 кГц; riser — тональный подъём 400→900 Гц;
+    success — две ноты маримбы (A5, E6); hit — мягкий низкий тук 130→70 Гц; tear — бумажный разрыв."""
+    r = np.random.default_rng(seed + sum(map(ord, name))); tt = lambda d: np.arange(int(SR*d))/SR
+    def e_(n, a, d):
+        e = np.exp(-np.arange(n)/SR/d); k = max(1, int(SR*a)); e[:k] *= np.linspace(0, 1, k); return e
+    bp = lambda x, lo, hi: S.eq(x, ('hp', lo), ('lp', hi))
+    if name == 'tap':
+        T = tt(0.06); n = len(T); y = bp(r.normal(size=n), 2500, 7000)*e_(n, .0003, .0025)*.9 + np.sin(2*np.pi*190*T)*e_(n, .001, .012)*.5; pk = .45
+    elif name == 'pop':
+        T = tt(0.12); n = len(T); ph = 2*np.pi*np.cumsum(520 + 160*(1 - np.exp(-T/0.02)))/SR
+        y = S.eq((np.sin(ph) + .18*np.sin(2*ph))*e_(n, .004, .035), ('lp', 3500)); pk = .38
+    elif name == 'type':
+        T = tt(0.03); n = len(T); y = bp(r.normal(size=n), 3000, 8000)*e_(n, .0002, .003); pk = .25
+    elif name == 'whoosh':
+        T = tt(0.5); n = len(T); y = np.zeros(n); seg = 2048
+        for i in range(0, n, seg):
+            fc = 500 + 2200*(i/n); m = min(seg, n - i); y[i:i + m] = bp(r.normal(size=m), fc*.6, fc*1.6)
+        y = S.eq(y*np.sin(np.pi*T/T[-1])**2, ('lp', 6000)); pk = .35
+    elif name == 'swoosh':
+        T = tt(0.26); y = bp(r.normal(size=len(T)), 1200, 6000)*np.sin(np.pi*T/T[-1])**2; pk = .22
+    elif name == 'coins':
+        y = np.zeros(SR)
+        for _ in range(18):
+            st = int(r.uniform(0, .75)*SR); T = tt(.18); fr = r.uniform(2600, 4600)
+            seg = (np.sin(2*np.pi*fr*T) + .35*np.sin(2*np.pi*fr*2.41*T))*e_(len(T), .001, .05)*r.uniform(.3, 1); y[st:st + len(seg)] += seg[:SR - st]
+        pk = .35
+    elif name == 'riser':
+        T = tt(0.7); y = np.sin(2*np.pi*np.cumsum(400 + 500*T/T[-1])/SR)*(T/T[-1])**2; pk = .2
+    elif name == 'success':
+        T = tt(0.6); y = np.zeros(len(T))
+        for fr, d in ((880, 0), (1318.5, .09)):
+            k = int(d*SR); T2 = T[:len(T) - k]; y[k:] += (np.sin(2*np.pi*fr*T2) + .25*np.sin(2*np.pi*fr*4*T2))*e_(len(T2), .002, .12)
+        pk = .35
+    elif name == 'hit':
+        T = tt(0.35); y = S.eq(np.sin(2*np.pi*np.cumsum(70 + 60*np.exp(-T/0.03))/SR)*e_(len(T), .002, .09), ('lp', 800)); pk = .5
+    elif name == 'tear':
+        T = tt(0.24); n = len(T); y = np.zeros(n)
+        for g in np.sort(r.uniform(0, .19, 70)):
+            st = int(g*SR); L = int(SR*.004); y[st:st + L] += (r.normal(size=L)*np.exp(-np.arange(L)/SR/.0008)*r.uniform(.4, 1))[:n - st]
+        y = S.eq(bp(y + r.normal(size=n)*np.clip(np.sin(np.pi*np.clip(T/.2, 0, 1)), 0, 1)*.25, 1500, 9000), ('hp', 900))*e_(n, .002, .12); pk = .5
+    else:
+        raise ValueError(name)
+    k = int(SR*0.004); y[-k:] *= np.linspace(1, 0, k)
+    return y/(np.abs(y).max() + 1e-9)*pk
+
+
+def room_tone(dur=10.0, kind='air', seed=1):
+    """Комнатный тон для подложки светлых жанров (это и есть шум, синтез тут честен). Стерео: каналы — разные шумы.
+    air — воздух светлой комнаты (розовый шум 180–7000 Гц, медленное дыхание ±2 дБ); hum — комната с техникой
+    (60–2500 Гц, наклон −4,5 дБ/окт); tape — плёнка (шипение, редкий треск, рокот вращения)."""
+    n = S.N(dur)
+    if kind == 'tape':
+        ch = [S.hiss(dur, -40) + S.crackle(dur, 4.0, -40, seed + c) + S.eq(S.noise(dur, -6, seed + 9 + c), ('lp24', 60))*S.amp(-38) for c in (0, 1)]
+    else:
+        slope, lo, hi = (-3.0, 180, 7000) if kind == 'air' else (-4.5, 60, 2500)
+        ch = [S.eq(S.noise(dur, slope, seed + c), ('hp24', lo), ('lp24', hi)) for c in (0, 1)]
+    y = np.stack(ch, 1)
+    if kind != 'tape': y *= S.amp(2.0*D.lfo(dur, 0.06, 'smooth', 1, seed=seed))[:n, None]
+    return y/max(S.peak(y), 1e-9)*S.amp(-6)
+
+
 def drone(note='D1', dur=8.0, bright=0.4, motion=0.15, seed=9):
     """Дрон: пила и синус в унисоне, медленный фейзер, сдвинутые по частоте копии дают биения, шумовая подложка."""
     n = S.N(dur)
