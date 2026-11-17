@@ -1,0 +1,9 @@
+{
+ "_about": "Успех в интерфейсе: колокольчик двери и динь в одной ноте (F), щелчок кнопки как атака, короткая комната, без низа",
+ "key": "F", "drive": 0, "glue_db": 1, "space": [0.5, -18],
+ "layers": [
+  {"src": "toon_bell_warm_01", "role": "body", "tune": true, "lo": 300, "hi": 6000, "end": 1.4, "fade": [0, 400]},
+  {"src": "ui_ding_bright_01", "role": "air", "lo": 2500, "gain": -8, "at": 0.004},
+  {"src": "ui_knock_bright_02", "role": "attack", "gain": -10}
+ ]
+}

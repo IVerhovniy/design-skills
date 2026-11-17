@@ -1,6 +1,6 @@
 ---
 name: "feature-motion"
-description: "Моушен-ролик про фичу приложения для любого бренда: один дубль, микроанимации, переходы, синхрон с музыкой, финал в 4K. Цвета, шрифты и тон берутся из брифа бренда. Для запросов на моушен, промо или видео про фичу, собранное из макетов и экранов. Не для записи живого приложения в симуляторе iOS (showtime) и не для оформления готовой записи экрана (telegram-style-video)."
+description: "Моушен-ролик про фичу приложения для любого бренда: один дубль, микроанимации, переходы, синхрон с музыкой, финал в 4K и звук из библиотеки записей — слои импактов, синтез из сэмплов, реверберация реальных помещений и шиммер, сведение по кадрам, подгонка анимации под присланный трек (доли, такты, дропы) или трека под анимацию, 3D-телефон iPhone 17 Pro Max, выдача под Telegram, Instagram, TikTok, Pinterest и YouTube без полос на градиентах. Первый вопрос — жанр ролика, затем телефон в кадре. Цвета, шрифты и тон берутся из брифа бренда. Для запросов на моушен, промо или видео про фичу, собранное из макетов и экранов, и на звук для такого ролика: SFX, импакты, саунд-дизайн. Не для записи живого приложения в симуляторе iOS (showtime) и не для оформления готовой записи экрана (telegram-style-video)."
 ---
 
 # Моушен про фичу
@@ -18,7 +18,27 @@ description: "Моушен-ролик про фичу приложения дл�
 
 ---
 
-## 1. Бриф (одним сообщением, до раскадровки)
+## 1. Бриф (до раскадровки)
+
+Порядок строгий: сначала жанр (§1.0) отдельным сообщением, потом одним сообщением бренд (§1.1), остальное (§1.2) и подача, телефон и звук (§1.3).
+
+### 1.0 Жанр — первый вопрос, всегда
+
+До любых других вопросов, даже если запрос подробный, спроси жанр ролика — коротко, списком с пояснениями (`python3 <скилл>/sound/kit/brief.py genres`). Если в среде есть инструмент вопросов с вариантами — через него.
+
+| Жанр | Что это |
+|---|---|
+| `product_calm` | продуктовый, спокойный: интерфейс крупно, премиальная подача, мало событий |
+| `promo_energetic` | промо, энергичный под музыку: шоурил, частые смены, удары на долях |
+| `cinematic_trailer` | кинематографичный, трейлер: нагнетание, райзеры, большие удары, раскрытие |
+| `tech_strict` | технологичный, строгий: финтех, B2B, точно и сухо |
+| `playful_cartoon` | игривый, мультяшный: пружины, бульки, преувеличенные удары |
+| `luxury` | люкс, фэшн: медленно, стекло, длинные светлые хвосты |
+| `retro_lofi` | ретро, лоуфай: плёнка, 70–80-е, пружина, зерно |
+| `dark_suspense` | тёмный, саспенс: гул, тёмные удары, большие пустые пространства |
+| `custom` | свой: всё спрашивается явно |
+
+Жанр задаёт значения по умолчанию для всего остального: характер движения, темп ролика и музыки, звук на переходах, пространство, главный удар, музыку. Без ответа дальше не идти. Если пользователь не знает — предложи жанр по описанию фичи и попроси подтвердить.
 
 ### 1.1 Бренд — спрашивать всегда
 
@@ -30,7 +50,7 @@ description: "Моушен-ролик про фичу приложения дл�
 4. **Цвета статусов** (успех, ошибка), если они отличаются от системных.
 5. **Шрифты**: UI и акцентный — файлами woff2/ttf.
 6. **Логотип и персонажи** — файлами.
-7. **Характер движения**: живой и фановый, спокойный и премиальный или строгий. От него зависят пружины, конфетти и громкость SFX.
+7. **Характер движения**: живой и фановый, спокойный и премиальный или строгий. По умолчанию — из жанра (§1.0), назови его и спроси, оставить ли. От него зависят пружины, конфетти и громкость SFX.
 
 Цвета, которых нет в ответе, можно взять из макета Figma, но только после подтверждения пользователя: «Беру акцент #… и фон #… из макета — так?». Без ответа на п. 1–3 раскадровку не начинать. Ответ записывается в блок `:root` сцены (§9).
 
@@ -43,7 +63,7 @@ description: "Моушен-ролик про фичу приложения дл�
 | **Экраны** (Figma-ссылка или PNG) и **компоненты отдельно** (кнопка, тоггл, карточка, чипсы) | компоненты анимируются по отдельности | без них UI верстается HTML по описанию (это хуже) |
 | **3D-ассеты** (иконка фичи, монеты, объекты) PNG с альфой | крючок и награда | 2D-заменители (CSS-монеты, конфетти, SVG-иконка) |
 | **Длина** | | одна фича 10–15 с; подборка — по 5–7 с на главу |
-| **Музыка** (wav) и **SFX** | у каждого действия свой звук | синтетические плейсхолдеры `make_sfx.py` |
+| **Музыка** (wav) и **SFX** | звук на действия пользователя | SFX из библиотеки скилла по характеру бренда (§6.1); музыку не пишем |
 | **Финал** | | пилюля + заголовок акцентным шрифтом; логотип только файлом от пользователя (§1.1) |
 
 **Figma — плотность пикселей решает качество.** Финал всегда в 4K (`--scale 2`), а телефон в кадре обычно увеличен ×1,1–1,55. Значит, на экране 1 pt макета = 2,2–3,1 px. Правило: **каждый растровый слой экспортируется с запасом ≥ 1× к своему максимальному экранному размеру в 4K**:
@@ -65,6 +85,26 @@ description: "Моушен-ролик про фичу приложения дл�
 - Текст на баблах и подписях, которые меняют ширину, — верстай HTML-текстом, а не растягивай PNG.
 - После выгрузки разложи файлы по понятным именам (`sheet_help.png`, `chip_orders.png`, `avatar_anna.png`); сцена берёт пропорции из реальных размеров файлов (build-скрипт), поэтому более чёткий файл с теми же пропорциями — замена «на месте».
 - Если картинку из макета не достать — апскейл Lanczos ×2 с премультиплицированной альфой (без ореолов) лучше, чем растяжение браузером; честно скажи пользователю, какие слои мягче.
+
+### 1.3 Подача, телефон и звук — после жанра
+
+`python3 <скилл>/sound/kit/brief.py ask <жанр>` выводит уточнения с ответами по умолчанию для этого жанра. Отправь их тем же сообщением, что и §1.1: «для жанра X сделаю так — поменяй, что нужно». Пользователь может изменить любое значение.
+
+1. Подача звука — calm, fun, strict.
+2. Темп ролика — slow (~0,6 события в секунду, длинные хвосты), medium (~1), fast (~1,6, хвосты короче). Сверить с пульсом §2.3.
+3. Темп музыки, BPM — удары ставятся на доли.
+4. Звук на переходах и движениях камеры — по умолчанию нет в спокойных жанрах, да — в промо, трейлере и мультяшном.
+5. **Телефон в кадре** — два варианта, описать простыми словами и назвать вариант по умолчанию для жанра:
+   - **3D** — объёмный iPhone 17 Pro Max: поворачивается, наклоняется, видны грани и блики на корпусе. Для премиальной подачи и «геройских» планов. Рендер дольше.
+   - **Плоский мокап** — iPhone 17 спереди, как в Figma: металлическая рамка, чёрное стекло, Dynamic Island. Ровно и быстро; для длинных сценариев с множеством экранов и крупных наездов на интерфейс.
+   Цвет корпуса для обоих: чёрный, серебристый, оранжевый, тёмно-синий, белый.
+6. Пространство интерфейса и главного удара — пресеты (`ui_air`, `plate_bright`, `hall_80s`, `cathedral`, `shimmer_octave`, `spring_vintage`, `gated_80s` …) или настоящее место `ir:лестница`, `ir:tunnel long`.
+7. Главный удар — рецепт из библиотеки.
+8. Музыка — файл, нет или стиль. Если файл есть: подгонять анимацию под трек или трек под анимацию (§7.3).
+9. Площадки и громкость — куда выкладывать (Telegram, Instagram, TikTok, Pinterest, YouTube, сайт, презентация): от этого громкость (−14 LUFS соцсети, −16 презентация, −23 ТВ) и файлы выдачи (§7.6).
+10. Свои звуки бренда или голоса.
+
+Ответы записываются в `brief.json` — только отличия от жанра, например `{"genre": "product_calm", "pace": "fast", "space_hero": "ir:лестница"}`.
 
 ---
 
@@ -102,7 +142,7 @@ description: "Моушен-ролик про фичу приложения дл�
 - **Контраст скорости** — главное, что отличает референсы от «плоского» моушена. Переходы-щелчки идут за 3–6 кадров (ирис 0,13–0,2 с, полный кадр → пилюля 0,13 с, снап-зум 2–4 кадра), а чтение держится 0,8–1,2 с. Средних «всё по 0,5 с» не бывает.
 - Самая длинная пауза в ролике — финал (2–3,5 с). В середине пауза больше 1,5 с бывает только на 3D-мире.
 - Вдох перед действием 0,3–0,4 с. Объект в это время не замирает, а плывёт.
-- Большие удары (смена мира, награда) — на бит музыки (`beats.py`, §7.3).
+- Большие удары (смена мира, награда) — на бит музыки, сильную долю или дроп (`sync.py`, §7.3).
 
 ### 2.4 Фон как ритм
 
@@ -244,29 +284,54 @@ description: "Моушен-ролик про фичу приложения дл�
 - **Цвет:** нейтральный кадр (`--bg`, `--bg-white`, `--bg-dark`) + **один акцент бренда** (`--accent`). Цветной мир — `--brand-grad`. Конфетти — из палитры бренда (`--accent`, `--accent-2`, `--accent-soft`, `--success`), частицы — цвета акцента. Все токены заполняются из брифа (§1.1); значений по умолчанию нет.
 - **Шрифты:** UI — шрифт бренда из брифа (если его нет — SF Pro или Inter, предупредить), акценты (числа, слоганы, финал) — акцентный шрифт бренда из файла пользователя, одно начертание, без fake-bold.
 - **Тени:** мягкие и большие: `--card-shadow`; у поднятого элемента `--lift-shadow`.
-- **Звук:** у каждого действия свой SFX, характер — по брифу (§1.1). По умолчанию мягкие «интерфейсные» звуки (клик стекла, bloop, короткий шорох), никаких бластеров и «игровых» эффектов; разрыв купона — короткий бумажный rip ≤ 0,25 с. Кит сам ставит метки: `tap`, `pop`, `type`, `whoosh`, `swoosh`, `coins`, `riser`, `success`, `hit`, `tear`. Музыка — по характеру бренда; в референсах фанк, хип-хоп или грув на 99–120 BPM; громкость музыки под SFX ~0,6.
+- **Звук:** у действия пользователя свой SFX, характер — по брифу (§1.1). По умолчанию мягкие «интерфейсные» звуки (клик стекла, bloop, короткий шорох), никаких бластеров и «игровых» эффектов; разрыв купона — короткий бумажный rip ≤ 0,25 с. Кит сам ставит метки: `tap`, `pop`, `type`, `whoosh`, `swoosh`, `coins`, `riser`, `success`, `hit`, `tear`. Музыка — по характеру бренда; в референсах фанк, хип-хоп или грув на 99–120 BPM; громкость музыки под SFX ~0,6.
+
+### 6.1 Звук: библиотека и кит
+
+В папке скилла лежит `sound/`: библиотека из 164 записей с кодовыми именами (`ui`, `toon`, `cine`, `dark`, `mech`), Python-кит и рецепты. Карта и сценарии — `sound/kit/SOUND_KIT.md`, подача из кино, трейлеров и интерфейсов — `sound/kit/SOUND_DIRECTION.md`, обработка с цифрами — `sound/kit/SOUND_DESIGN.md`, каталог — `sound/sfx-library/CATALOG.md`. Нужны numpy, scipy и ffmpeg.
+
+Правила по умолчанию (бриф может изменить):
+- звук только на действия пользователя: тап, добавление, удаление, успех. Переходы и движения камеры молчат, если бриф не просит энергии под музыку;
+- одно событие — один кадр: звук, вибрация и реакция интерфейса берут время из одной переменной;
+- записи вместо синтеза; синтез — слой под записью (саб, тон), а не готовый звук.
+
+Как работать:
+1. **Звуки под метки кита по брифу:** `python3 <скилл>/sound/kit/brief.py apply brief.json sfx` — набор под жанр и ответы §1.3 плюс `sound_config.json` (пространства шин `ui` и `hero`, длина хвостов по темпу, громкость). Без брифа — напрямую: `mixer.py pack sfx --character calm|fun|strict [--set tap=ui_click_warm_01 hit=recipe:imp_steel_slam]`; в `calm` и `strict` метки `whoosh` и `swoosh` молчат.
+2. **Пространство:** шины из `sound_config.json` — `Session(...).from_config(cfg)`; в рецептах — `"space": "plate_bright"` или `"ir:лестница"`. Пресеты, режимы реверберации (room, chamber, hall, cathedral, plate, chorus и random space, эпохи 1970s, 1980s, now), шиммер, пружина, гейт и 385 импульсов реальных мест — `sound/kit/SOUND_SPACE.md`. Импульсы скачиваются один раз: `space.py ir-fetch`.
+3. **Особый звук:** найти (`library.py find удар низкий`, `library.py roles`), собрать импакт из слоёв по рецепту (`mixer.py stack`), изменить тон, темп, тембр, пространство (`morph.py`, `gallery.py`), сделать новый звук из записи (`resynth.py`: сэмплер, гранулы, волновые таблицы, резонаторы). Положить в `sfx/<метка>.wav` или поставить ручной меткой `M.sfx('имя', at)`.
+4. **Проверка:** агент звук не слышит. Новый или собранный звук — лист спектрограмм рядом с эталоном той же роли из библиотеки (`see.py`) и замеры полос. Показывать с пометкой, что проверка была по картинке и замерам.
+5. **Сведение:** `mix.py`, как раньше. Полный микс с музыкой — −14 LUFS, пик ≤ −1 dBTP (`sound/kit/sfx.py info`).
+
+Свои звуки пользователя — в копию библиотеки: `cp -r <скилл>/sound/sfx-library ./sfx-library`, `export SFX_LIBRARY=./sfx-library`, файлы в `_inbox/`, затем `library.py scan`.
 
 ---
 
 ## 7. Процесс
 
-1. **Бриф** (§1). Бренд (§1.1) и формат спросить обязательно, до раскадровки.
+1. **Бриф** (§1). Сначала жанр отдельным вопросом (§1.0), затем бренд (§1.1), формат и звук с подачей (§1.3) — до раскадровки.
 2. **Раскадровка** — таблица `t | ступень | герой | микро/действие | переход | фон | звук`. Проверь по ней: типы переходов не повторяются подряд, фон чередуется, пульс около 1 события в секунду. Пришли пользователю. Если он не ответил, бери свою версию и иди дальше.
 3. **Ассеты сразу в финальном качестве** (§1: ×4 / ×6 / видео в исходнике). Перевыгружать в конце дороже, чем сразу.
 4. **Сборка** `work/scene.html` по скелету (§9) на `M.tl`.
 5. **Превью** `--scale 0.5 --mblur 1` или 1080p `--scale 1 --mblur 4`. Контакт-лист (§10), просмотри сам, исправь. Минимум одна итерация до показа.
 6. **Отправь превью** (SendUserFile), собери правки. Правки пользователь обычно даёт списком по кадрам — делай все пункты и отчитывайся по номерам.
-7. **Музыка** (если есть): `beats.py` → `warp.py` (§7.3), превью с музыкой в 1080p.
-8. **Финал в 4K** (§7.2–7.4): `density.cjs` → `render4k.sh` → `mix.py`. Отдать 4K-мастер и 1080p, сделанную из 4K (§7.5).
+7. **Музыка** (если есть, в том числе пришла позже): `sync.py analyze` → `keys` → `plan` или `fit-music` (§7.3), превью с музыкой в 1080p.
+8. **Финал в 4K** (§7.2–7.4): `density.cjs` → `render4k.sh` → `mix.py`. Затем выдача под площадки без полос на градиентах (§7.6) и доставка (§7.5).
 
 ### 7.1 Окружение (один раз за сессию)
 ```bash
 mkdir -p ~/mfv && cd ~/mfv && npm init -y >/dev/null && npm i gsap@3.13.0 playwright@1.56.0
 mkdir -p kit/vendor kit/fonts work out && cp node_modules/gsap/dist/{gsap,CustomEase}.min.js kit/vendor/
 # файлы кита из §12 записать в kit/ один в один
-python3 kit/make_sfx.py sfx
-pip install --break-system-packages librosa opencv-python-headless >/dev/null   # beats.py, проверки
+python3 kit/make_sfx.py sfx                                               # заглушки на все метки; tear остаётся отсюда
+pip install --break-system-packages numpy scipy librosa opencv-python-headless >/dev/null   # звук, beats.py, проверки
+python3 <папка скилла>/sound/kit/space.py ir-fetch                       # один раз: импульсы реальных помещений (~40 МБ)
+python3 <папка скилла>/sound/kit/brief.py apply brief.json sfx           # звуки по жанру и брифу §1.3 (§6.1)
 # акцентный шрифт бренда (файл от пользователя) → kit/fonts/accent.woff2
+cp <папка скилла>/kit/deliver.py kit/                                    # выдача под площадки (§7.6)
+# если в ролике 3D-телефон (§8.1):
+npm i three@0.170.0 esbuild@0.24.0 && cp <папка скилла>/kit/{phone3d.js,three-entry.js} kit/ && mkdir -p kit/assets \
+  && cp <папка скилла>/kit/assets/iphone17_pro_max.glb kit/assets/ \
+  && npx esbuild kit/three-entry.js --bundle --format=iife --outfile=kit/vendor/three.bundle.js
 ```
 Chromium обычно уже установлен (`PLAYWRIGHT_BROWSERS_PATH`), `playwright install` не запускать. Если версия не совпала: `CHROMIUM_PATH=/path/to/chrome`.
 
@@ -283,18 +348,21 @@ node kit/render.cjs work/scene.html out/part.mp4 --from 4 --to 6 --scale 1 --mbl
 - **Проверка:** кадры на стыках кусков (t = 2,95 / 3,0 …), кропы 1:1 из второй половины (там обычно самые крупные зумы), `ffprobe` (3840×2160, длительность), `volumedetect` (звук есть, пик ≤ 0 dB).
 
 ### 7.3 Синхрон с музыкой
-1. `python3 kit/beats.py music.wav --json music/beats.json` — темп и доли (librosa).
-2. Обрежь трек под длину ролика с фейдом в конце: `ffmpeg -i track.wav -t <dur> -af "afade=t=out:st=<dur-1.6>:d=1.6" music/track_cut.wav`.
-3. Выпиши моменты сцены, которые должны попасть в бит (тапы, разрыв, удары, смены мира, ключевые вжухи) и `python3 kit/warp.py music/beats.json music/warp.json <t1> <t2> … --half --dur <длина сцены>` — получится список пар «время сцены → время ролика», скорость каждого участка 0,82–1,22.
-4. В самом конце сцены (после `M.done`) — перехват `__seek`, длительности и звуковых меток:
-```js
-const WP = /* содержимое warp.json */; const WI=WP.map(p=>p[0]), WO=WP.map(p=>p[1]);
-const lerp=(xs,ys,v)=>{if(v<=xs[0])return ys[0]+(v-xs[0]);for(let i=1;i<xs.length;i++)if(v<=xs[i])return ys[i-1]+(v-xs[i-1])*(ys[i]-ys[i-1])/(xs[i]-xs[i-1]);const n=xs.length-1;return ys[n]+(v-xs[n]);};
-window.__seek=t=>{M.tl.seek(Math.max(0,lerp(WO,WI,t)),false);};
-window.__duration=lerp(WI,WO,window.__duration);
-window.__cues=window.__cues.map(c=>({...c,at:+lerp(WI,WO,c.at).toFixed(3)}));
-```
-Тайминги сцены при этом не трогаются — правки дальше делаются в «времени сцены», warp пересчитывается.
+
+Трек может прийти до анимации или после неё — порядок один. Подробно: `sound/kit/SOUND_SYNC.md`.
+
+1. **Разбор трека:** `python3 <скилл>/sound/kit/sync.py analyze music/track.wav music/music.json` — темп, доли, такты, части, дропы и провалы, энергия. Ошибся темп вдвое — `--bpm 90`; такт не с той доли — `--downbeat 1.24`.
+2. **Ключевые кадры:** `sync.py keys music/keys.json --cues out/preview.cues.json [--markers music/marks.json]`. Метки кита уже размечают действия; смены мира и главы, которых нет в метках, — маркерами `[{"at": 7.2, "name": "мир", "weight": 1, "pin": "drop"}]`. У кадров вес и класс: удары и успех — `accent`, тапы — `action`, переходы — `move`, набор текста не притягивается.
+3. **Режим — спросить, если не сказано:**
+   - анимация под музыку: `sync.py plan music/music.json music/keys.json music/sync.json --offset auto --track music/track.wav` — удары на дропы и сильные доли, тапы на доли, скорость участков 0,82–1,22, глобально лучший вариант. Пишет `sync.json`, `warp.json`, `sync.js`, `track_cut.wav`;
+   - музыка под анимацию: `sync.py fit-music music/track.wav music/music.json music/keys.json music/track_fit.wav` — анимация не трогается, трек сдвигается, обрезается по такту, при нехватке повторяются такты;
+   - анимации ещё нет: `sync.py grid music/music.json music/sync.json <длина>` — сетка без деформации, анимация строится сразу на долях.
+4. **Применить в сцене:** после `motion.js` подключи `<script src="../music/sync.js"></script><script src="../kit/music.js"></script>` (`music.js` — из `<скилл>/sound/kit/` в `kit/`) и закончи сцену `M.syncDone(0)` вместо `M.done(0)`. Рендер пойдёт по времени ролика, звуковые метки пересчитаются. Тайминги сцены не трогаются — правки дальше в «времени сцены», план пересчитывается.
+5. **Правки пользователя — всё меняется:** `--pin hit=drop:2`, `--pin 3=bar:9`, `--pin 5.2=free`, `--pin 5.2=keep`, `--lock 7.0-9.5` (участок без растяжения), `--speed 0.9,1.1` (мягче), `--snap bar`, `--offset 12.5`, `--fit-end`; веса — в `keys.json`. Отчёт: `sync.py report music/sync.json`.
+6. **Динамика по треку** (в сцене, время сцены): `M.beats(from, to, every)`, `M.bars()`, `M.drops`, `M.energy(t)`, `M.snap(t, 'bar')`, `M.onBeats(fn)`; `M.pulse(target, {...})` — мягкий пульс на долях, только по запросу или в промо под музыку.
+7. **Готовое видео без сцены:** `sync.py keys music/keys.json --video in.mp4` (склейки, остановки и начала движения) → `plan` → `sync.py retime-video in.mp4 music/sync.json out.mp4 --audio music/track_cut.wav`.
+
+`kit/beats.py` и `kit/warp.py` из §12 — запасной вариант без папки `sound/` (нужна librosa).
 
 ### 7.4 Долгий рендер в облачной сессии
 - **Облачный контейнер засыпает и перезапускается, когда ход заканчивается** (между сообщениями пользователя): фоновые `nohup`-процессы умирают, `uptime` показывает 0 мин. Поэтому долгий рендер **держи в пределах одного хода**: запусти `setsid nohup bash kit/render4k.sh work/scene.html out 3 >/dev/null 2>&1 &` и проверяй его циклом `sleep 540; ls out/s4k_*.mp4 | wc -l` (≤ 10 мин на вызов) до конца. `ScheduleWakeup` не спасает — к пробуждению процессы уже убиты.
@@ -314,6 +382,31 @@ base64 -w0 part_00 > part_00.b64              # первый — в base64, ос
   Сверить md5 с исходником. Служебные куски удалить нельзя без разрешения — перенеси в `_to_delete/` и скажи пользователю. 1080p > 12 МБ отправляй тем же способом, если нужна точная копия.
 - Итог пользователю: где лежит 4K-файл (путь на его компьютере), 1080p — карточкой в чате.
 
+### 7.6 Выдача под площадки: без полос на градиентах
+
+На тёмных и плавных градиентах 8-битному видео не хватает оттенков, а сжатие собирает их в ступени. Площадки (Telegram, Instagram, TikTok, Pinterest) перекодируют всё в 8 бит и низкий битрейт, поэтому **10-битный файл им не отдавать**: обрезка до 8 бит без рассеивания даёт полосы сильнее всего.
+
+```bash
+python3 kit/deliver.py out/NAME_4K.mp4 --for telegram,instagram,youtube        # профили по площадкам из брифа §1.3
+python3 kit/deliver.py out/NAME_4K.mp4 --for master,prores --anti strong       # заказчику и монтажёру; strong — очень тёмные градиенты
+```
+
+Что делает: уменьшение из 4K в высокой точности с рассеиванием ошибки → сглаживание ступеней (`gradfun`) → неподвижный шум, невидимый глазом, но переживающий пережатие площадкой → x264 с бережным кодированием тёмных участков. Шум, меняющийся от кадра к кадру, нельзя: площадка его уничтожает, и полос становится больше.
+
+Проверено на ролике AKMN (метрика полос CAMBI: 0 — нет, ~5 — видно): в файле 2,13 → 0,00; после имитации пережатия площадкой 2,51 → 0,15 в среднем и 3,83 → 1,62 в худшем кадре; VMAF к мастеру 95,9.
+
+Отчёт `deliver.py` — по каждому файлу: полосы в файле, прогноз полос после площадки, VMAF к мастеру и как отдавать:
+
+| Профиль | Куда | Как |
+|---|---|---|
+| `telegram` | Telegram | 1080p H.264; при отправке отключить сжатие, если клиент предлагает |
+| `instagram`, `tiktok` | Reels, TikTok | 1080p H.264; в Instagram включить «Загружать в высоком качестве» |
+| `pinterest` | Pinterest | 1080p H.264; H.265 Pinterest принимает, но с ним бывают сбои |
+| `youtube` | YouTube | 4K H.264 даже для простого ролика: 4K получает у YouTube более качественный кодек |
+| `master` | заказчику, архив | исходное разрешение, максимум качества |
+| `prores` | монтажёру | ProRes 422 HQ, 10 бит |
+| `hevc10` | устройства Apple, архив | не для соцсетей |
+
 ---
 
 ## 8. API кита (`window.M`)
@@ -329,7 +422,7 @@ base64 -w0 part_00 > part_00.b64              # первый — в base64, ос
 |---|---|
 | `M.scene(sel, from, to)` / `M.show` / `M.hide` | видимость слоя по времени |
 | `M.bg(layer, fill, at, {dur})` | смена фона слоя (цвет или градиент) кроссфейдом — ставь под движение |
-| `M.phone({content / src, dark, x, y, scale})` | iPhone 393×852 pt; рамка — отдельный слой `.bezel` |
+| `M.phone({content / src, dark, x, y, scale, color})` | плоский iPhone 17 из Figma-мокапа, экран 393×852 pt; корпус — слой `.bezel` позади экрана; `color`: black, silver, orange, deepblue, white (по умолчанию `M.phoneColor` или black) |
 | `M.frameIn(phone, at)` | рамка, остров и статус-бар проявляются вокруг уже видимого экрана |
 | `M.cam(cam, target / {x,y}, {at, scale, dur, ease, ox, oy})` | камера; цель меряется **в момент `at`** |
 | `M.rectAt(el, t)` / `M.center(r)` | прямоугольник элемента в px сцены в момент `t` |
@@ -364,6 +457,29 @@ base64 -w0 part_00 > part_00.b64              # первый — в base64, ос
 | `M.whip(out, in, at, {dir})` / `M.blurX(el, at, {...})` | T13 / направленный смаз |
 | `M.sfx(name, at, gain)` | ручная звуковая метка |
 | `M.done(tail)` | **вызвать в конце** |
+
+### 8.1 3D-телефон (`phone3d.js`)
+
+Корпус iPhone 17 Pro Max рисует three.js из GLB, экран — обычная разметка кита, натянутая на экран модели в каждом кадре: интерфейс остаётся резким и анимируется как обычно. Сборка three.js — §7.1.
+
+```html
+<script src="../kit/vendor/three.bundle.js"></script><script src="../kit/phone3d.js"></script>
+<div class="layer" id="p3layer"><div id="p3screen"> …интерфейс 440×956… </div></div>
+```
+```js
+await P3.init({glb: '../kit/assets/iphone17_pro_max.glb', layer: $('#p3layer'), screen: $('#p3screen'), color: 'silver'});
+Object.assign(P3.s, {x: 960, y: 540, h: 820});                     // центр и высота телефона в px сцены
+tl.to(P3.s, {ry: 18, rx: -6, duration: 1.4, ease: E.move}, 0.3);    // поворот и наклон — твинами на M.tl
+tl.to(P3.s, {ry: 0, rx: 0, h: 980, duration: 1.0, ease: E.move}, 2.4);
+M.done(0); P3.attach();                                             // после M.done или M.syncDone
+```
+
+- `P3.s`: `x`, `y` — центр в px сцены; `h` — высота телефона в px; `rx`, `ry`, `rz` — наклон, поворот, крен в градусах.
+- Цвет: `orange`, `silver`, `deepblue`, `black`, `white` или любой hex.
+- Свет постоянный, студийный. Живость — только повороты 5–25°; блики и вспышки не анимировать.
+- Рендер: WebGL работает и без видеокарты (~270 мс на кадр в 1080p); на Mac `GPU=metal node kit/render.cjs …` — около 150 мс.
+- Повороты дальше ~70° показывают торец, развернуть спиной — заднюю панель с камерами; экран при этом прячется сам.
+- Плоский мокап — `M.phone({color})`: тот же iPhone 17 спереди, без объёма. Цвета у 3D и плоского одинаковые.
 
 ---
 
@@ -423,22 +539,27 @@ ffmpeg -v error -i out/preview.mp4 -vf "select='gt(scene,0.25)',showinfo" -f nul
 - [ ] есть щелчки по 3–6 кадров **и** паузы чтения 0,8–1,2 с; нет ровного «всё по 0,5 с»
 - [ ] ни один объект не стоит без float больше 0,6 с
 - [ ] на каждое действие мир отвечает (фон, свет, частицы) и звучит SFX (`*.cues.json`)
+- [ ] звук только на действиях пользователя, если бриф не просил иначе; переходы и камера молчат
+- [ ] новые и собранные звуки сверены по спектрограмме с эталоном той же роли (`sound/kit/see.py`); полный микс −14 LUFS, пик ≤ −1 dBTP
 - [ ] фон меняется только под движением, без затемнений
 - [ ] нет пустых или «чёрных» кадров (фильтры анимировать только через `fromTo` с явным стартом `blur(0px) brightness(1)`)
 - [ ] `density.cjs`: ни одного `✗` (k > 1,3) при `--scale 2`; UI-текст читается ≥ 1 с; поля 5%
 - [ ] формат и длительность совпадают с брифом
+- [ ] выдача (§7.6): в файлах для площадок полосы ≤ 1, прогноз после площадки ≤ 2, VMAF к мастеру ≥ 95; 10-битный файл не ушёл в соцсети
 - [ ] все цвета берутся из токенов бренда, в сцене нет чужих hex-значений
 - [ ] в кадре никогда нет двух курсоров одновременно
 - [ ] шиты закрываются шторкой вниз и открываются вместе с контентом (никаких пустых белых прямоугольников)
 - [ ] у PNG нет белых подложек и ореолов; баблы не растянуты; глифы не обрезаны
-- [ ] с музыкой: тапы и удары стоят на долях (сверь `cues.json` с `beats.json`)
+- [ ] с музыкой: удары на сильных долях или дропах, тапы на долях — `sync.py report`: все `accent` на сетке, скорость участков в пределах; превью на ×1
 
 ---
 
 ## 11. Ограничения (сказать честно)
 
-- 3D (монеты, руки, домики, персонажи, города) кит не рендерит: нужны PNG или секвенции. Без них — 2D-заменители.
-- Музыку не пишем; SFX-плейсхолдеры синтетические.
+- 3D-объекты, кроме телефона (монеты, руки, домики, персонажи, города), кит не рендерит без модели: нужны GLB, PNG или секвенции. Без них — 2D-заменители. Свой GLB подключается так же, как телефон (§8.1).
+- Модель iPhone 17 Pro Max — Taufiq K, Sketchfab, CC BY 4.0: при публикации ролика с 3D-телефоном указать автора в описании. 3D-сцены рендерятся медленнее (WebGL в программном режиме).
+- Музыку не пишем. SFX — из библиотеки записей скилла; для бумажного разрыва (`tear`) записи нет, там синтетическая заглушка.
+- Агент не слышит звук: проверка по спектрограммам и замерам, решение по звучанию — за человеком.
 - Логотипы, персонажи, коллаб-ассеты, шрифты и цвета бренда — только из брифа и файлов пользователя.
 - Видео-футаж (город, самокат, стрим) нельзя вставлять тегом `<video>`, рендер станет недетерминированным. Только секвенцией: `ffmpeg -i in.mov -vf "fps=30,crop=W:H:X:Y" -q:v 2 f%03d.jpg` (JPEG без альфы, PNG — если нужна альфа после кеинга), **в исходном разрешении**; `<img>` + смена `src` по кадрам на таймлайне.
 - Финал 60 с в 4K рендерится около часа; пользователя предупредить заранее.
@@ -508,13 +629,16 @@ function bg(layer, fill, at, {dur=0.33, ease='none'}={}){
 }
 
 /* ── iPhone mockup (393×852 pt screen, black frame, Dynamic Island, 9:41) ─ */
-function phone({content='', src=null, dark=false, scale=1, x='50%', y='50%', bg=null, id=null}={}){
-  const p = el(`<div class="phone${dark?' dark':''}"${id?` id="${id}"`:''}>
+function phone({content='', src=null, dark=false, scale=1, x='50%', y='50%', bg=null, id=null, color=M.phoneColor||'black'}={}){
+  const p = el(`<div class="phone c-${color}${dark?' dark':''}"${id?` id="${id}"`:''}>
+    <div class="bezel"><i class="ph-btn l" style="top:153px;height:32.5px"></i><i class="ph-btn l" style="top:212px;height:59px"></i>
+      <i class="ph-btn l" style="top:287px;height:59px"></i><i class="ph-btn r" style="top:252.5px;height:94px"></i>
+      <div class="ph-frame"></div><div class="ph-black"></div></div>
     <div class="screen"${bg?` style="background:${bg}"`:''}>
       <div class="content">${src?`<img src="${src}" style="width:100%;display:block">`:content}</div>
       <div class="status"><span>9:41</span><span>${statusIcons(dark)}</span></div>
-      <div class="island"></div><div class="homebar"></div>
-    </div><div class="bezel"></div></div>`);
+      <div class="island"><i class="dot"></i><i class="cam"></i></div><div class="homebar"></div>
+    </div></div>`);
   gsap.set(p,{left:x, top:y, xPercent:-50, yPercent:-50, scale});
   return p;
 }
@@ -853,13 +977,29 @@ body[data-format="4x5"] #stage{width:1080px;height:1350px}
 .caption{font-family:var(--font-ui);font-weight:500;color:var(--ink-2)}
 .btn{background:var(--accent);color:#fff;font-weight:600;border-radius:999px;display:flex;align-items:center;justify-content:center}
 
-/* iPhone (screen 393×852 pt). The frame is a separate layer (.bezel) so it can materialise around content. */
-.phone{position:absolute;width:425px;height:884px;transform-origin:50% 50%}
-.phone .screen{position:absolute;left:16px;top:16px;width:393px;height:852px;border-radius:56px;overflow:hidden;background:#fff}
-.phone .bezel{position:absolute;inset:0;border-radius:72px;pointer-events:none;
-  box-shadow:inset 0 0 0 16px #16161A, inset 0 0 0 18px #3a3a40, 0 40px 90px rgba(0,0,0,.16)}
-.phone .island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:20}
-.phone .status{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 50px;font:600 17px/1 var(--font-ui);z-index:19}
+/* iPhone 17 из Figma-мокапа (экран 393×852 pt): алюминиевая рамка, чёрное стекло, кнопки, Dynamic Island с камерой.
+   Корпус — отдельный слой .bezel ПОЗАДИ экрана, поэтому может появиться вокруг уже показанного интерфейса (frameIn).
+   Цвет корпуса — класс c-black (по умолчанию), c-silver, c-orange, c-deepblue, c-white; передаётся в M.phone({color}). */
+.phone{position:absolute;width:421px;height:874px;transform-origin:50% 50%;
+  --ph-metal:linear-gradient(150deg,#7a7a82 0%,#3c3c42 12%,#2a2a2f 42%,#323238 72%,#6c6c74 100%);
+  --ph-btn:linear-gradient(90deg,#1c1c1f 0%,#3b3b40 55%,#1f1f22 100%)}
+.phone.c-silver{--ph-metal:linear-gradient(150deg,#f4f4f6 0%,#c9c9ce 12%,#b4b4ba 42%,#c2c2c8 72%,#eeeef1 100%);--ph-btn:linear-gradient(90deg,#a9a9ae,#e2e2e6 55%,#acacb1)}
+.phone.c-orange{--ph-metal:linear-gradient(150deg,#f0a36e 0%,#c9662a 12%,#a8501c 42%,#b85d24 72%,#e8955c 100%);--ph-btn:linear-gradient(90deg,#9a4a1a,#d8834a 55%,#9e4c1b)}
+.phone.c-deepblue{--ph-metal:linear-gradient(150deg,#6e7f9c 0%,#34435d 12%,#26324a 42%,#2e3c55 72%,#64759a 100%);--ph-btn:linear-gradient(90deg,#1f2a3f,#4a5b7a 55%,#222d43)}
+.phone.c-white{--ph-metal:linear-gradient(150deg,#ffffff 0%,#e4e4e7 12%,#d6d6da 42%,#e0e0e4 72%,#fbfbfc 100%);--ph-btn:linear-gradient(90deg,#c8c8cc,#f2f2f4 55%,#cbcbcf)}
+.phone .bezel{position:absolute;inset:0;pointer-events:none}
+.phone .ph-btn{position:absolute;width:2.9px;border:.35px solid rgba(0,0,0,.35);background:var(--ph-btn)}
+.phone .ph-btn.l{left:0;border-radius:1px 0 0 1px} .phone .ph-btn.r{left:418.4px;border-radius:0 1px 1px 0}
+.phone .ph-frame{position:absolute;left:2.6px;top:0;width:416px;height:874px;border-radius:68px;background:var(--ph-metal);
+  box-shadow:inset 0 0 0 .7px rgba(255,255,255,.22),inset 0 0 0 1.6px rgba(0,0,0,.35),0 40px 90px rgba(0,0,0,.16)}
+.phone .ph-black{position:absolute;left:7.9px;top:5.2px;width:405.6px;height:863.6px;border-radius:63px;background:#040405;
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.9)}
+.phone .screen{position:absolute;left:14px;top:11px;width:393px;height:852px;border-radius:56px;overflow:hidden;background:#fff}
+.phone .island{position:absolute;left:50%;top:19px;width:108px;height:31px;margin-left:-54px;background:#000;border-radius:16px;z-index:20}
+.phone .island .dot{position:absolute;left:7px;top:6.75px;width:56px;height:17.5px;background:#040404;border-radius:9px}
+.phone .island .cam{position:absolute;left:84px;top:7px;width:17px;height:17px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#2b3a66 0%,#101830 45%,#05070d 75%)}
+.phone .status{position:absolute;left:0;right:0;top:0;height:66px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 50px;font:600 17px/1 var(--font-ui);z-index:19}
 .phone.dark .status{color:#fff}
 .phone .homebar{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#111;z-index:19}
 .phone.dark .homebar{background:#fff}
@@ -919,7 +1059,8 @@ const fps=+opt('fps',30), scale=+opt('scale',1), mblur=Math.max(1,+opt('mblur',1
 const crf=opt('crf','16'), music=opt('music',null), sfxDir=opt('sfx',null), musicGain=+opt('music-gain',0.8);
 
 (async()=>{
-  const browser = await chromium.launch({args:['--force-color-profile=srgb','--disable-lcd-text'], executablePath: process.env.CHROMIUM_PATH || undefined});
+  const GPU = process.env.GPU==='metal' ? ['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist'] : ['--enable-unsafe-swiftshader'];   // 3D: Metal на Mac вдвое быстрее
+  const browser = await chromium.launch({args:['--force-color-profile=srgb','--disable-lcd-text','--allow-file-access-from-files',...GPU], executablePath: process.env.CHROMIUM_PATH || undefined});
   const page = await browser.newPage({viewport:{width:1920,height:1080}, deviceScaleFactor:scale});
   page.on('console', m=>{ if(m.type()==='error') console.error('[page]', m.text()); });
   page.on('pageerror', e=>{console.error('[pageerror]', e.message); process.exit(2);});

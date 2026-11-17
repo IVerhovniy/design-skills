@@ -1,0 +1,50 @@
+{
+ "_about": "Тяжёлый металлический удар: саб-дроп, тело кино-удара на 3 полутона ниже, резкий щелчок механизма как атака, затвор взводится перед ударом, яркий хвост",
+ "key": "A",
+ "drive": 4,
+ "glue_db": 2.5,
+ "space": [
+  2.2,
+  -13
+ ],
+ "layers": [
+  {
+   "src": "synth:sub_drop('A0', 2.2, 3.5, 0.28, 1.4)",
+   "role": "sub",
+   "gain": -1
+  },
+  {
+   "src": "cine_hit_low_04",
+   "role": "body",
+   "pitch": -3,
+   "gain": 0
+  },
+  {
+   "src": "cine_hit_sub_14",
+   "role": "body",
+   "lo": 60,
+   "hi": 400,
+   "gain": -4
+  },
+  {
+   "src": "mech_assembly_bright_04",
+   "role": "attack",
+   "gain": -2
+  },
+  {
+   "src": "cine_hit_bright_02",
+   "role": "tail",
+   "lo": 900,
+   "gain": -9,
+   "at": 0.01
+  },
+  {
+   "src": "mech_bolt_bright_02",
+   "role": "full",
+   "lo": 700,
+   "anchor": "end",
+   "at": -0.06,
+   "gain": -12
+  }
+ ]
+}

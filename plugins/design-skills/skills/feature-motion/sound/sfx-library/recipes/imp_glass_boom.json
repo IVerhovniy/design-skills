@@ -1,0 +1,11 @@
+{
+ "_about": "Бум со стеклом: саб из кино-бума, тело тёмного удара, треск как атака, блёстки задом наперёд втягиваются в удар",
+ "drive": 3, "glue_db": 2, "space": [2.8, -12],
+ "layers": [
+  {"src": "cine_boom_sub_06", "role": "sub", "gain": 0},
+  {"src": "dark_hit_sub_02", "role": "body", "gain": -2},
+  {"src": "ui_snap_bright_01", "role": "attack", "anchor": "peak", "gain": -4},
+  {"src": "toon_sparkle_bright_01", "role": "air", "reverse": true, "anchor": "end", "at": -0.01, "gain": -10, "fade": [400, 5]},
+  {"src": "cine_hit_sub_15", "role": "tail", "lo": 500, "gain": -6, "at": 0.02}
+ ]
+}
