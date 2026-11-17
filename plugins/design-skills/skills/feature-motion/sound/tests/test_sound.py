@@ -277,7 +277,7 @@ def test_bed_follows_motion_swells_and_drops():
         pl = T.plan(spot, d, {'bed': {'src': os.path.join(d, 'hit.wav'), 'drops': [8.0]}})
     bed = next(tr for tr in pl['session']['tracks'] if tr['name'] == 'bed'); g = dict((a, v) for a, v in bed['auto']['gain'])
     assert g[3.0] > g[5.0] + 15                       # движение громче покоя
-    assert g[6.0] > g[5.0] + 15 and g[6.0] >= 5       # нарастание в главное событие
+    assert g[6.0] > g[5.0] + 15 and -0.5 <= g[6.0] <= 0.0   # нарастание в главное событие — до полного уровня фона, не выше
     assert g[7.9] == -60                              # вакуум перед акцентом
     assert g[9.95] < -40                              # затухание в конце
 
@@ -341,6 +341,17 @@ def test_glide_direction():
     x = D.osc(800, 0.3, 'sine', phase0=0)*0.5
     up, down = X.shape(x, {'glide': 4}), X.shape(x, {'glide': -4})
     assert fq(up[:S.N(0.03)]) < 760 and fq(down[:S.N(0.03)]) > 840 and abs(fq(up[S.N(0.15):S.N(0.25)]) - 800) < 20
+
+
+def test_balance_keeps_bed_under_events():
+    fps, dur = 30, 8.0; t = np.arange(int(dur*fps))/fps; curve = list(np.full(len(t), 1.0))           # всё время движение — фон полный
+    with tempfile.TemporaryDirectory() as d:
+        S.save(os.path.join(d, 'tap.wav'), S.eq(np.random.default_rng(2).standard_normal(S.N(0.05)), ('hp', 2000))*np.exp(-np.arange(S.N(0.05))/150)*0.3)
+        cues = [dict(i=k, name='tap', at=1.0 + k, gain=1, conf=0.0, cls='press', gap_prev=1, gap_next=1, density=1) for k in range(6)]
+        spot = dict(fps=fps, dur=dur, vibe=dict(T.vibe(cues, dur), luma=0.2), cues=cues, motion_curve=curve, motion_local=curve)
+        P_ = T.plan(spot, d, {'bed': {'level': 12}})                                                # фон нарочно на 12 дБ громче
+        rep, _ = T.render(P_, os.path.join(d, 'mix.wav'))
+    assert rep['balance'].get('bed', 0) < -6                                                         # скилл сам увёл фон вниз
 
 
 if __name__ == '__main__':

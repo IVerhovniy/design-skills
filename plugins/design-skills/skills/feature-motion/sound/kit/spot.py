@@ -5,7 +5,7 @@
 как и зачем. Здесь то же делает агент: замеры кадра дают характер и тайминги, лист кадров агент смотрит сам и
 дописывает смысл (intent.json). Пользователь потом вносит только микро-правки.
 
-    python3 spot.py keys   video.mp4 cues.json                                  → метки из самого видео (ролик не из кита)
+    python3 spot.py keys   video.mp4 cues.json [--bounces]                      → метки из самого видео (ролик не из кита); --bounces — и подпрыгивания
     python3 spot.py read   out/preview.mp4 out/preview.cues.json spot          → spot/spot.json, spot/sheet_N.png
     python3 spot.py plan   spot/spot.json sfx spot/plan.json [--intent intent.json] [--config sound_config.json] [--keep-times]
     python3 spot.py render spot/plan.json spot/mix.wav [--video out/preview.mp4] [--music track.wav] [--lufs -14]
@@ -407,6 +407,8 @@ def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
     genre, style = style_of(it.get('genre') or (config or {}).get('genre') or 'custom', spot['vibe'])
     pal = dict(spot['vibe']['palette']); pal.update(it.get('palette', {}))
     names = it.get('names', {}); per = {int(k): v for k, v in it.get('cues', {}).items()}
+    for k, a in enumerate(it.get('add', [])):                       # у добавленного события — те же поля, что у обычного
+        per.setdefault(1000 + k, {}).update({x: y for x, y in a.items() if x not in ('name', 'at', 'gain')})
     for c in cues:
         if c.get('key') == 'settle' and c.get('area', 0) > 0.12: c['name'], c['cls'] = 'hit', 'impact'   # крупное приземление — удар
         if c.get('key') == 'start' and c.get('conf', 0) > 0 and c.get('area', 1) < 0.01: c['auto_quiet'] = True
@@ -522,6 +524,7 @@ def _glide(c, style, why):
     g = float(style.get('glide', 0))
     if not g or c['cls'] not in ('appear', 'impact', 'pass'): return 0.0
     d = -1.0 if c['cls'] == 'impact' else 1.0
+    if c.get('key') == 'peak' and c.get('series') and c['cls'] == 'appear': d = -1.0 if c['series']['k'] % 2 else 1.0   # подпрыгивания: вверх-вниз
     mo = c.get('motion') or {}
     b0, b1 = mo.get('box0'), mo.get('box1')
     if b0 and b1:
@@ -543,7 +546,7 @@ def _in_library(code):
 def _cut(c, style, why):
     """Отрывистые жанры: звук не длиннее предела класса — конец с коротким уходом. → (конец от начала файла, уход мс) или None."""
     cap = (style.get('tight') or {}).get(c['cls'])
-    if not cap: return None
+    if not cap or re.search(r'coin|success|chime|bell|sparkle|ding', c['name'] + str(c.get('src', '')), re.I): return None   # колокольчикам — звенеть
     import mixer as X, sfx as S
     x = X.load(c['src']); on = float(S.onset(x, -35))
     if len(x)/S.SR <= on + cap + 0.02: return None
@@ -608,7 +611,7 @@ STYLES = {  # звуковой профиль жанра (brief.py GENRES): из
                              drops='final', music='off', glide=0, passes='off', pass_src='ui_swipe_low_01', pass_band=(150, None), tails='off',
                              level={'tick': -2}, wet=-4, decay=0.8, appear_send=0, tight={'press': 0.25, 'appear': 0.6}),
     'playful_cartoon':  dict(bed=[], band=(150, None), harm=False, bed_level=-10, floor=-30, swell=0, drops='none', music='off',
-                             glide=4, passes='auto', pass_src='synth:whoosh(dur=0.7, peak=0.6, f_lo=500.0, f_hi=6500.0)', pass_band=(300, None), tails='off',
+                             glide=4, passes='auto', pass_src='synth:soft("whoosh")', pass_band=(300, None), tails='off',
                              level={'press': 2, 'appear': 2, 'impact': 1}, wet=-9, decay=0.5, appear_send=0, tight={'press': 0.2, 'appear': 0.4, 'impact': 0.3, 'pass': 0.7, 'other': 0.4}),
     'luxury':           dict(bed=['resynth:spectral_pad("toon_bell_warm_01", "Fmaj7", dur={d})'], band=(200, 8000), harm=False, bed_level=-6,
                              floor=-32, swell=16, drops='final', music='off', glide=0, passes='off', pass_src='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)',
@@ -672,9 +675,9 @@ def _layers(spot, clips, it, pal, warn, style):
             if not swells or t0 - swells[-1] >= 1.0: swells.append(t0)
         sw = float(style['swell'])
         for t0 in swells:                                                   # нарастание в действие: круче к концу
-            k = (T > t0 - 0.8) & (T <= t0); env[k] = np.maximum(env[k], (6 - sw) + sw*((T[k] - t0 + 0.8)/0.8)**3)
-            k = (T > t0) & (T < t0 + 0.5); env[k] = np.maximum(env[k], 6 - 12*(T[k] - t0)/0.5)
-        env = np.minimum(env, 6.0)
+            k = (T > t0 - 0.8) & (T <= t0); env[k] = np.maximum(env[k], -sw + sw*((T[k] - t0 + 0.8)/0.8)**3)
+            k = (T > t0) & (T < t0 + 0.5); env[k] = np.maximum(env[k], -12*(T[k] - t0)/0.5)
+        env = np.minimum(env, 0.0)                                           # нарастание — до полного уровня фона, не выше
         auto = B.get('auto_drops', True)
         fin = [(t, 0.35, 0.15) for t in move_onsets(curve, fps) if t > 0.65*dur][-1:] if auto and style['drops'] == 'final' else []
         hd = [(t, 0.06, 0.12) for t in swells] if auto and style['drops'] == 'hero' else []   # «вдох — тишина — удар»
@@ -771,16 +774,32 @@ def _unique(clips, warn):
 
 
 # ── события для роликов не из кита ───────────────────────────────────────────
-KEY_NAMES = {'cut': 'swoosh', 'start': 'whoosh', 'settle': 'pop'}
+KEY_NAMES = {'cut': 'swoosh', 'start': 'whoosh', 'settle': 'pop', 'peak': 'pop'}
 
 
-def keys(video, out):
+def keys(video, out, bounces=False):
     """Звуковые метки из самого видео (ролик не из кита, запись, чужой монтаж): склейка — swoosh, начало движения после
     покоя — whoosh, приземление — pop (крупное — hit, решается в plan по размеру). Имена — метки кита, звуки — из набора
     brief.py apply. Агент сверяет их по листам кадров и правит в intent.json."""
     import sync as Q
     ks, dur = Q.video_keys(video)
-    cues = [dict(name=KEY_NAMES[k['name']], at=k['t'], gain=0.6, key=k['name']) for k in ks if k['name'] in KEY_NAMES]
+    use = [k for k in ks if k['name'] in KEY_NAMES and k['name'] != 'peak']
+    if bounces:                                                   # подпрыгивания, сжатия, вздохи — пики местного движения
+        fps, _ = _probe(video); gl = []; prev = None
+        for f_ in _frames(video):
+            g = f_.reshape(H//2, 2, W//2, 2, 3).mean((1, 3), dtype=np.float32) @ LW
+            if prev is not None:
+                d_ = np.abs(g - prev); d_ = d_[_CONTENT[1]:_CONTENT[3], _CONTENT[0]:_CONTENT[2]] if _CONTENT else d_
+                gl.append(float(np.percentile(d_, 99)))
+            else: gl.append(0.0)
+            prev = g
+        m = np.convolve(np.asarray(gl), np.ones(3)/3, 'same')
+        pk, _ = find_peaks(m, prominence=max(2.0, 0.6*float(np.median(m))), distance=max(1, int(0.12*fps)))
+        for p_ in pk:
+            t_ = round(p_/fps, 3)
+            if all(abs(t_ - k['t']) > 0.12 for k in use): use.append(dict(t=t_, name='peak'))
+        use.sort(key=lambda k: k['t'])
+    cues = [dict(name=KEY_NAMES[k['name']], at=k['t'], gain=0.6 if k['name'] != 'peak' else 0.45, key=k['name']) for k in use]
     json.dump(cues, open(out, 'w'), ensure_ascii=False, indent=1)
     return cues
 
@@ -848,7 +867,8 @@ def ref(video, out_dir=None):
             if e2['t'] - e['t'] > 8: break
             n_ = min(len(waves[i]), len(waves[j])); c = correlate(waves[i][:n_], waves[j][:n_], 'full', 'fft')
             if np.max(np.abs(c[n_ - 1 - lag:n_ + lag])) > 0.9 and abs(e2['peak'] - e['peak']) <= 1.5: same.append((e['t'], e2['t'])); break
-    r = dict(video=os.path.abspath(video), dur=round(dur, 2), master=X.report(x), lufs=round(float(S.lufs(x)), 1),
+    r_bal = balance_of(x, [e['t'] for e in ev])
+    r = dict(video=os.path.abspath(video), dur=round(dur, 2), balance=r_bal, master=X.report(x), lufs=round(float(S.lufs(x)), 1),
              stereo=dict(low_corr=lr(None, 80), high_corr=lr(300, None)), bed=bed, drops=drops, swells=swells, events=ev,
              identical_repeats=same, over_bed_median=round(float(np.median([e['over_bed'] for e in ev])), 1) if ev else None)
     if out_dir:
@@ -858,6 +878,21 @@ def ref(video, out_dir=None):
                             'showspectrumpic=s=1600x420:legend=1:fscale=log:scale=log:color=intensity:drange=90:start=20:stop=20000',
                             os.path.join(out_dir, f'spec_{int(s0):03d}.png')], check=True)
     return r
+
+
+def balance_of(x, onsets, win=0.4):
+    """Баланс фона и событий по воспринимаемой громкости (окна 0,4 с, K-взвешивание): события — максимум за 0,4 с
+    после атаки; фон — окна, где событий нет (±0,3 с). → насколько фон тише событий: в среднем и на пике (нарастания)."""
+    import sfx as S
+    hop = 0.05; e = S._L(S._blocks(x, win, hop)); t = np.arange(len(e))*hop + win/2
+    ev = [float(e[(t >= a) & (t <= a + win)].max()) for a in onsets if ((t >= a) & (t <= a + win)).any()]
+    free = np.ones(len(e), bool)
+    for a in onsets: free &= ~((t > a - 0.3) & (t < a + win + 0.3))
+    bed = e[free & (e > -70)]
+    if not ev or len(bed) < 3: return None
+    E = float(np.median(ev))
+    return dict(events_lu=round(E, 1), bed_lu=round(float(np.median(bed)), 1), bed_peak_lu=round(float(np.percentile(bed, 95)), 1),
+                gap=round(E - float(np.median(bed)), 1), gap_peak=round(E - float(np.percentile(bed, 95)), 1))
 
 
 def ref_text(r):
@@ -871,6 +906,9 @@ def ref_text(r):
     out.append('Вакуумы: ' + ('; '.join(f"{_num(d['t'])} с — уход {d['fade_ms']} мс, тишина {_num(d['silence_s'])} с" for d in r['drops']) or 'нет'))
     out.append('Нарастания в событие: ' + ('; '.join(f"{_num(s_['t'])} с +{_num(s_['rise_db'], 1)} дБ" for s_ in r['swells']) or 'нет'))
     out.append(f"Событий: {len(r['events'])}; над подложкой в среднем {_num(r['over_bed_median'] or 0, 1)} дБ.")
+    if r.get('balance'):
+        bl = r['balance']; out.append(f"Баланс по громкости: события {_num(bl['events_lu'], 1)} LUFS, фон без событий {_num(bl['bed_lu'], 1)}, "
+                                      f"его пики {_num(bl['bed_peak_lu'], 1)} — фон тише событий на {_num(bl['gap'], 1)} LU, пики — на {_num(bl['gap_peak'], 1)} LU.")
     out.append('Одинаковые повторы (та же атака и громкость): ' + (', '.join(f"{_num(a)} и {_num(b_)} с" for a, b_ in r['identical_repeats']) or 'нет'))
     hint = []
     if r['lufs'] < -18: hint.append(f"тише площадок: −14 LUFS для соцсетей (сейчас {_num(r['lufs'], 1)})")
@@ -899,7 +937,8 @@ def render(plan_d, out, video=None, music=None, music_gain=-6.0, lufs=None):
             for t0 in drops: pts += [(t0 - 0.45, 0.0), (t0 - 0.2, -18.0), (t0 - 0.01, -18.0), (t0 + 0.05, 0.0)]
             s.auto('music', 'gain', sorted(pts))
     lufs = lufs if lufs is not None else (-14.0 if music else -16.0)
-    y, rep = s.render(lufs=lufs)
+    bal = balance_tracks(s, plan_d)                              # фон и свиши — по громкости относительно событий
+    y, rep = s.render(lufs=lufs); rep['balance'] = bal
     s.save(out, video=video)
     fr = 1/plan_d['session']['fps']; rows = []
     placed = {(c['track'], round(c['at'], 4)): c for c in rep['clips']}
@@ -913,6 +952,43 @@ def render(plan_d, out, video=None, music=None, music_gain=-6.0, lufs=None):
         rows.append(dict(i=cl['i'], name=cl['name'], at=cl['at'], sync=cl['sync'], visual=cl['visual'], delta_ms=d, flag=flag,
                          clipped=lg.get('clipped_start', False)))
     return rep, rows
+
+
+BED_GAP, BED_PEAK, FX_GAP = 8.0, 2.0, 2.0   # фон тише событий ≥ 8 LU в среднем, пики фона не громче событий +2 LU, свиши ≤ событий −2 LU
+
+
+def balance_tracks(s, plan_d, rounds=2):
+    """Баланс по воспринимаемой громкости (окна 0,4 с): сначала сведение без мастера, замер событий (ui, hero, хвосты)
+    в моменты атак и фона (подложка, проходы) там, где событий нет; если фон громче правил — его дорожки тише.
+    Свиши (fx) — не громче событий −2 LU. Уровни событий не трогаются. → отчёт поправок."""
+    import sfx as S
+    on = [c['at'] for c in plan_d['clips'] if c['track'] in ('ui', 'hero')]
+    if not on: return None
+    out = {}
+    for _ in range(rounds):
+        y, _r = s.render(master_on=False); st = s.stems
+        evm = sum((st[k] for k in ('ui', 'hero', 'tail') if k in st), np.zeros_like(y))
+        win, hop = 0.4, 0.05
+        Lev = S._L(S._blocks(evm, win, hop)); t = np.arange(len(Lev))*hop + win/2
+        E = float(np.median([Lev[(t >= a) & (t <= a + win)].max() for a in on if ((t >= a) & (t <= a + win)).any()]))
+        adj = {}
+        bg = sum((st[k] for k in ('bed', 'pass') if k in st), np.zeros_like(y))
+        if np.abs(bg).max() > 0:
+            Lb = S._L(S._blocks(bg, win, hop)); act = Lb[Lb > -70]
+            if len(act) > 3:
+                d = min(0.0, (E - BED_GAP) - float(np.median(act)), (E + BED_PEAK) - float(np.percentile(act, 95)))
+                if d < -0.5:
+                    for k in ('bed', 'pass'):
+                        if k in s.tracks: s.tracks[k]['gain'] += d; adj[k] = round(adj.get(k, 0) + d, 1)
+        if 'fx' in st and np.abs(st['fx']).max() > 0:
+            Lf = S._L(S._blocks(st['fx'], win, hop)); act = Lf[Lf > -70]
+            if len(act):
+                d = min(0.0, (E - FX_GAP) - float(np.percentile(act, 95)))
+                if d < -0.5: s.tracks['fx']['gain'] += d; adj['fx'] = round(adj.get('fx', 0) + d, 1)
+        for k, v in adj.items(): out[k] = round(out.get(k, 0) + v, 1)
+        if not adj: break
+    out['events_lu'] = round(E, 1)
+    return out
 
 
 def timing_table(rows):
@@ -965,9 +1041,9 @@ if __name__ == '__main__':
         P = json.load(open(a[1]))
         rep, rows = render(P, a[2], opt('--video'), opt('--music'), float(opt('--music-gain', -6)),
                            float(opt('--lufs')) if opt('--lufs') else None)
-        print(timing_table(rows)); print('мастер:', rep['master']); print('→', a[2])
+        print(timing_table(rows)); print('баланс (поправки дорожек, дБ):', rep.get('balance')); print('мастер:', rep['master']); print('→', a[2])
     elif a and a[0] == 'keys' and len(a) >= 3:
-        cs = keys(a[1], a[2]); print(f"{len(cs)} меток:", ', '.join(f"{c['name']} {c['at']:.2f}" for c in cs), '→', a[2])
+        cs = keys(a[1], a[2], '--bounces' in a); print(f"{len(cs)} меток:", ', '.join(f"{c['name']} {c['at']:.2f}" for c in cs), '→', a[2])
     elif a and a[0] == 'ref' and len(a) >= 2:
         r = ref(a[1], a[2] if len(a) > 2 else None); print(ref_text(r))
     elif a and a[0] == 'sheet' and len(a) >= 2:

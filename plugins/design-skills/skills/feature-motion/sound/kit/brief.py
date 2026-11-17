@@ -54,8 +54,9 @@ GENRES = {
         mockup='flat', phone_color='orange',
         name='Игривый, мультяшный', about='детское, игры, весёлые бренды: пружины, бульки, преувеличенные удары',
         character='fun', pace='fast', bpm=(110, 140), transitions=True,
-        space_ui='small_room', space_hero='spring_vintage', hit='recipe:imp_toon_bonk', success='toon_success_low_01',
-        music='укулеле, свист, весёлый поп, чиптюн', whoosh='synth:whoosh(dur=0.7, peak=0.6, f_lo=500.0, f_hi=6500.0)', swoosh='toon_whoosh_warm_02', lufs=-14),
+        space_ui='small_room', space_hero='small_room', hit='synth:soft("hit")', success='synth:soft("success")',
+        overrides=dict(tap='synth:soft("tap")', pop='synth:soft("pop")', type='synth:soft("type")', coins='synth:soft("coins")', riser='synth:soft("riser")'),
+        music='укулеле, свист, весёлый поп, чиптюн', whoosh='synth:soft("whoosh")', swoosh='synth:soft("swoosh")', lufs=-14),
     'luxury': dict(
         mockup='3d', phone_color='silver',
         name='Люкс, фэшн', about='медленно, стекло и колокольчики, длинные светлые хвосты',
