@@ -119,6 +119,7 @@ def shape(x, sp):
     """Применить описание слоя или клипа (словарь) к звуку. Ключи, в порядке применения:
     start, end (с) · hpss ('tone' | 'hit') · reverse · speed (вариспид, полутоны) · stretch (×) · pitch (полутоны,
     длина та же) · formant (bool) · tune (нота) · smear (×) · eq [[тип, f, дБ, Q], …] · hp, lp (Гц) ·
+    tilt (дБ: + ярче, − темнее; полка 2,5 кГц на дБ и 300 Гц на −дБ/2) · air (дБ, полка 9 кГц) ·
     transient [атака дБ, хвост дБ] · sat (дБ) · width · fade [in мс, out мс]."""
     if 'start' in sp or 'end' in sp: x = S.cut(x, sp.get('start', 0), sp.get('end'))
     if sp.get('hpss'): tone, hit = M.hpss(x); x = tone if sp['hpss'] == 'tone' else hit
@@ -130,6 +131,8 @@ def shape(x, sp):
     if sp.get('smear'): x = M.smear(x, sp['smear'])
     if sp.get('eq'): x = S.eq(x, *[tuple(b) for b in sp['eq']])
     if sp.get('hp') or sp.get('lp'): x = band(x, sp.get('hp'), sp.get('lp'))
+    if sp.get('tilt'): x = S.eq(x, ('low', 300, -sp['tilt']/2), ('high', 2500, sp['tilt']))
+    if sp.get('air'): x = S.eq(x, ('high', 9000, sp['air']))
     if sp.get('transient'): x = S.transient(x, *sp['transient'])
     if sp.get('sat'): x = S.saturate(x, sp['sat'], sp.get('sat_kind', 'tube'))
     if 'width' in sp and x.ndim == 2: x = S.width(x, sp['width'])
@@ -339,12 +342,13 @@ class Session:
         или 'ir:<место>' (тогда rt60, pre, damp не нужны), opts — его параметры, например {'decay_scale': 0.7}."""
         self.buses[name] = dict(rt60=rt60, pre=pre, damp=damp, hp=hp, lp=lp, gain=gain, preset=preset, opts=opts or {}); return self
 
-    def clip(self, track, src, at, gain=0.0, pan=None, anchor='hit', vary=0.0, seed=None, **shape_keys):
+    def clip(self, track, src, at, gain=0.0, pan=None, anchor='hit', vary=0.0, seed=None, send=None, **shape_keys):
         """Клип. at — момент, в который должна прийтись точка привязки anchor: hit (точка удара из stack, иначе атака),
         onset (атака), peak (пик), end (конец), start (начало) или число секунд от начала файла.
-        vary — случайная вариация высоты (± полутоны) и громкости для повторяющихся звуков."""
+        vary — случайная вариация высоты (± полутоны) и громкости для повторяющихся звуков.
+        send — {'шина': дБ}: поправка посыла этого клипа к посылу дорожки (повтор глубже или суше в пространстве)."""
         self.tracks[track]['clips'].append(dict(src=src, at=self.t(at), gain=gain, pan=pan, anchor=anchor,
-                                                vary=vary, seed=seed, shape=shape_keys)); return self
+                                                vary=vary, seed=seed, send=send or {}, shape=shape_keys)); return self
 
     def auto(self, track, param, points):
         """Автоматизация дорожки: param — gain (дБ), pan (−1…1), lp, hp (Гц). points — [(время, значение), …]."""
@@ -369,6 +373,8 @@ class Session:
 
     def _render_track(self, name):
         tr = self.tracks[name]; n = S.N(self.dur); y = np.zeros((n, 2)); log = []
+        own = sorted({b for c in tr['clips'] for b in c.get('send', {}) if b in tr['send']})   # шины с посылом по клипам
+        ys = {b: np.zeros((n, 2)) for b in own}
         for c in tr['clips']:
             x = shape(load(c['src']), c['shape'])
             if c['vary']: x = S.vary(x, c['vary'], 1.0, c['seed'])
@@ -376,35 +382,43 @@ class Session:
             x = S.pan(x, c['pan']) if c['pan'] is not None else S.stereo(x)
             x = x*S.amp(c['gain'])
             a, b = max(0, i), min(n, i + len(x))
-            if b > a: y[a:b] += x[a - i:b - i]
+            if b > a:
+                y[a:b] += x[a - i:b - i]
+                for bus in own: ys[bus][a:b] += x[a - i:b - i]*S.amp(c.get('send', {}).get(bus, 0.0))
             log.append(dict(track=name, src=c['src'] if isinstance(c['src'], str) else 'array', at=round(c['at'], 4),
                             frame=round(c['at']*self.fps, 2), clipped_start=i < 0))
-        if tr['fx']: y = shape(y, tr['fx'])[:n]
         au = tr['auto']
-        if 'hp' in au: y = D.svf(y, self._curve(au['hp'], n), 0.1, 'hp')
-        if 'lp' in au: y = D.svf(y, self._curve(au['lp'], n), 0.1, 'lp')
-        g = self._curve(au['gain'], n) if 'gain' in au else 0.0
-        y = y*S.amp(g + tr['gain'])[:, None] if 'gain' in au else y*S.amp(tr['gain'])
-        if 'pan' in au or tr['pan']:
-            p = self._curve(au['pan'], n) if 'pan' in au else np.full(n, tr['pan'])
-            th = (np.clip(p, -1, 1) + 1)*np.pi/4
-            y = np.stack([y[:, 0]*np.cos(th), y[:, 1]*np.sin(th)], 1)*np.sqrt(2)
-        return y, log
+        def chain(y):
+            if tr['fx']: y = shape(y, tr['fx'])[:n]
+            if 'hp' in au: y = D.svf(y, self._curve(au['hp'], n), 0.1, 'hp')
+            if 'lp' in au: y = D.svf(y, self._curve(au['lp'], n), 0.1, 'lp')
+            g = self._curve(au['gain'], n) if 'gain' in au else 0.0
+            y = y*S.amp(g + tr['gain'])[:, None] if 'gain' in au else y*S.amp(tr['gain'])
+            if 'pan' in au or tr['pan']:
+                p = self._curve(au['pan'], n) if 'pan' in au else np.full(n, tr['pan'])
+                th = (np.clip(p, -1, 1) + 1)*np.pi/4
+                y = np.stack([y[:, 0]*np.cos(th), y[:, 1]*np.sin(th)], 1)*np.sqrt(2)
+            return y
+        self._sends[name] = {bus: chain(v) for bus, v in ys.items()}
+        return chain(y), log
 
     def render(self, master_on=True, lufs=-14.0, tp=-1.0, **mk):
         """Свести. → (стерео, отчёт): отчёт содержит мастер-замеры, уровни дорожек и список клипов с кадрами."""
-        n = S.N(self.dur); stems = {}; log = []
+        n = S.N(self.dur); stems = {}; log = []; self._sends = {}
         for name in self.order:
             if self.tracks[name]['mute']: continue
             stems[name], lg = self._render_track(name); log += lg
         for name, tr in self.tracks.items():
             for d in tr['duck']:
                 if name in stems and d['by'] in stems:
-                    stems[name] = S.duck(stems[name], stems[d['by']], d['depth'], d['attack'], d['release'])
+                    key = stems[d['by']]
+                    stems[name] = S.duck(stems[name], key, d['depth'], d['attack'], d['release'])
+                    for bus, v in self._sends.get(name, {}).items():
+                        self._sends[name][bus] = S.duck(v, key, d['depth'], d['attack'], d['release'])
         mix = sum(stems.values()) if stems else np.zeros((n, 2))
         for bname, b in self.buses.items():
-            feed = sum((stems[t]*S.amp(tr['send'][bname]) for t, tr in self.tracks.items() if t in stems and bname in tr['send']),
-                       np.zeros((n, 2)))
+            feed = sum((self._sends.get(t, {}).get(bname, stems[t])*S.amp(tr['send'][bname])
+                        for t, tr in self.tracks.items() if t in stems and bname in tr['send']), np.zeros((n, 2)))
             if S.peak(feed) > 0:
                 if b.get('preset'): w = S.pad(room(feed, [b['preset'], b['gain'], b.get('opts', {})]), n)
                 else: w = S.reverb(feed, b['rt60'], b['gain'], b['pre'], b['damp'], b['hp'], b['lp'], dry=False)

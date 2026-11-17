@@ -22,6 +22,16 @@ def _src(v, tmp):
     return L.path(v)
 
 
+FONTS = ('/System/Library/Fonts/Supplemental/Arial.ttf', '/Library/Fonts/Arial.ttf', '/System/Library/Fonts/Helvetica.ttc',
+         '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/dejavu/DejaVuSans.ttf', '/usr/share/fonts/TTF/DejaVuSans.ttf')
+
+
+def font_opt():
+    """Шрифт для подписей ffmpeg drawtext явным путём: без него ffmpeg без fontconfig молча не пишет текст."""
+    f = next((f for f in FONTS if os.path.exists(f)), None)
+    return f":fontfile='{f}'" if f else ''
+
+
 def _run(*a):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], capture_output=True, text=True)
     if r.returncode: raise RuntimeError(r.stderr[-800:])
@@ -40,7 +50,7 @@ def sheet(items, out, labels=None, w=1400, h_spec=300, h_wave=90, fmax=20000, dr
             txt = lab.replace(':', r'\:').replace("'", '')
             _run('-i', sp, '-i', wv, '-filter_complex',
                  f"[0]scale={w}:-1[s];[1][s]vstack,pad=iw:ih+34:0:34:color=0x111111,"
-                 f"drawtext=text='{txt}':x=12:y=8:fontsize=20:fontcolor=white", row)
+                 f"drawtext=text='{txt}':x=12:y=8:fontsize=20:fontcolor=white{font_opt()}", row)
             rows.append(row)
         if len(rows) == 1: os.replace(rows[0], out)
         else: _run(*sum((['-i', r] for r in rows), []), '-filter_complex', f'vstack=inputs={len(rows)}', out)

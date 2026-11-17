@@ -9,7 +9,7 @@ import os, sys, tempfile
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'kit'))
-import sfx as S, dsp as D, morph as M, mixer as X, library as L, resynth as R, space as P, brief as B, sync as Q  # noqa: E402
+import sfx as S, dsp as D, morph as M, mixer as X, library as L, resynth as R, space as P, brief as B, sync as Q, spot as T  # noqa: E402
 
 SR = S.SR
 
@@ -204,6 +204,64 @@ def test_video_keys_and_retime():
         sy = {'warp': [[0, 0], [2.0, 2.4], [3.0, 3.4]]}; out = os.path.join(d, 'b.mp4'); Q.retime_video(src, sy, out)
         k2, d2 = Q.video_keys(out)
         assert abs(d2 - 3.4) < 0.05 and any(k['name'] == 'cut' and abs(k['t'] - 2.4) < 0.05 for k in k2)
+
+
+def test_saturation_adds_no_low_rumble():
+    n = S.N(0.12); x = D.osc(888, 0.12, 'sine')*np.exp(-np.arange(n)/S.N(0.03))*0.8
+    low = lambda z: S.db(S.rms(S.eq(S.mono(z), ('lp24', 150)))/S.rms(S.mono(z)))
+    for kind in ('tube', 'tanh'):
+        assert low(S.saturate(x, 6, kind)) < low(x) + 2           # до исправления tube давал гул на +40 дБ
+
+
+def test_session_clip_send_and_tilt():
+    x = D.osc(1000, 0.1, 'sine')*0.3
+    def wet(send):
+        s = X.Session(1.0); s.track('a', send={'r': 0}); s.bus('r', rt60=0.8)
+        s.clip('a', x, 0.1, anchor='start', send={'r': send} if send else None)
+        y, _ = s.render(master_on=False); return S.rms(y[S.N(0.3):])
+    assert S.db(wet(6)/wet(0)) > 4 and S.db(wet(-12)/wet(0)) < -8
+    nz = np.random.default_rng(3).standard_normal(SR); hl = lambda z: S.db(S.rms(S.eq(z, ('hp24', 4000)))/S.rms(S.eq(z, ('lp24', 200))))
+    assert hl(X.shape(nz, {'tilt': 3})) - hl(nz) > 3
+
+
+def test_series_develop_and_never_repeat():
+    b = [T.recipe('build', k, 4) for k in range(4)]; f = [T.recipe('fall', k, 3) for k in range(3)]
+    assert all(b[i + 1]['st'] > b[i]['st'] and b[i + 1]['tilt'] > b[i]['tilt'] for i in range(3))
+    assert all(f[i + 1]['st'] < f[i]['st'] and f[i + 1]['tilt'] < f[i]['tilt'] for i in range(2))
+    assert T.recipe('build', 2, 3, rng=1.0)['st'] == 1.0 and T.recipe('answer', 1, 2)['st'] < 0
+    cues = [dict(i=i, name='tap', at=0.5*i, gain=1, conf=0.0, cls='press', gap_prev=0.5, gap_next=0.5, density=2) for i in range(10)]
+    spot = dict(fps=60, dur=6.0, vibe=T.vibe(cues, 6.0), cues=cues)
+    with tempfile.TemporaryDirectory() as d:
+        S.save(os.path.join(d, 'tap.wav'), D.osc(1000, 0.05, 'sine')*np.exp(-np.arange(S.N(0.05))/200))
+        pl = T.plan(spot, d)
+    assert len(pl['clips']) == 10 and len({(c['st'], c['gain'], c['tilt'], c['attack'], c['send']) for c in pl['clips']}) == 10
+
+
+def test_spot_measures_motion_and_timing():
+    import json, subprocess
+    with tempfile.TemporaryDirectory() as d:
+        src = os.path.join(d, 'v.mp4'); W_, H_, fps = 320, 180, 60
+        p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W_}x{H_}', '-r', str(fps),
+                              '-i', '-', '-c:v', 'libx264', '-crf', '12', '-pix_fmt', 'yuv420p', src], stdin=subprocess.PIPE)
+        for f in range(120):
+            t = f/fps; img = np.full((H_, W_, 3), 30, np.uint8)
+            u = min(1.0, max(0.0, (t - 0.5)/0.3)); x = int(20 + 180*u*u); img[70:110, x:x + 40] = 230   # разгон до упора: стоп в 0,8 с
+            if t >= 1.4 - 1e-9: img[20:40, 270:290] = (240, 200, 60)                                    # появление в 1,4 с справа
+            p.stdin.write(img.tobytes())
+        p.stdin.close(); p.wait()
+        mo = dict(how='start', target='#box', ease='power2.in', start=0.5, dur=0.3, peak=0.8, arrive=0.79, end=0.8, hard=0.95,
+                  over=0, cross=0, box0=[0.06, 0.39, 0.19, 0.61], box1=[0.62, 0.39, 0.75, 0.61])
+        cf = os.path.join(d, 'cues.json')
+        json.dump([{'name': 'hit', 'at': 0.5, 'gain': 1}, {'name': 'tap', 'at': 1.4, 'gain': 1}, {'name': 'slam', 'at': 0.5, 'gain': 1, 'motion': mo}], open(cf, 'w'))
+        spot, pages = T.read(src, cf, os.path.join(d, 'spot'))
+        hit, kit = [c for c in spot['cues'] if c['at'] == 0.5]; tap = next(c for c in spot['cues'] if c['name'] == 'tap')
+        if hit['name'] != 'hit': hit, kit = kit, hit
+        assert abs(hit['stop'] - 0.8) <= 1/fps + 1e-6 and hit['stop_kind'] == 'hard' and 0.5 <= hit['onset'] <= 0.6   # разгон с места виден не сразу
+        assert abs(tap['onset'] - 1.4) <= 1/fps + 1e-6 and tap['cx'] > 0.8
+        assert kit['source'] == 'kit' and kit['stop'] == 0.79 and abs(kit['cx'] - 0.685) < 0.01 and os.path.exists(pages[0])
+        for n in ('hit', 'tap', 'slam'): S.save(os.path.join(d, n + '.wav'), D.osc(200, 0.1, 'sine')*0.5)
+        pl = T.plan(spot, d, {'cues': {'2': {'retime': True}}})
+        assert any(c['name'] == 'slam' and c['at'] == 0.79 for c in pl['clips'])      # удар — в кадр приземления по просьбе
 
 
 if __name__ == '__main__':
