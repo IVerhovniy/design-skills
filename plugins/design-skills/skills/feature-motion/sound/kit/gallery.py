@@ -64,17 +64,24 @@ def gallery(src, out):
     put(g, 'реверс_хвоста_плюс_сухой_удар', S.mix([(sw, 0, -4), (x, len(sw)/S.SR - 0.005, 0)]))
 
     g = '05_пространство'
-    put(g, 'сухо', x)
-    put(g, 'комната_0,4с', S.reverb(x, 0.4, -12, damp=0.6))
-    put(g, 'зал_2,5с', S.reverb(x, 2.5, -10, pre=0.025))
-    put(g, 'собор_6с_длинный_хвост', S.reverb(x, 6.0, -8, pre=0.04, damp=0.5))
-    put(g, 'хвост_тёмный', S.reverb(x, 3.0, -8, damp=0.85, lp=3500))
-    put(g, 'хвост_светлый', S.reverb(x, 3.0, -10, damp=0.15, hp=600, lp=14000))
-    put(g, 'преддилей_80мс_звук_впереди', S.reverb(x, 2.0, -9, pre=0.08))
-    put(g, 'только_хвост_без_звука', S.reverb(x, 3.0, 0, dry=False))
+    import space as P
+    for nm, label in (('dry', 'сухо'), ('ui_air', 'воздух_интерфейса'), ('small_room', 'маленькая_комната'), ('studio_room', 'студия'),
+                      ('chamber_70s', 'камера_70е'), ('hall_80s', 'зал_80е'), ('concert_hall', 'концертный_зал'), ('cathedral', 'собор_5с'),
+                      ('sanctuary', 'святилище_6,5с'), ('plate_bright', 'пластина_светлая'), ('plate_dark_70s', 'пластина_тёмная_70е'),
+                      ('chorus_space', 'хорус_пространство'), ('random_space', 'случайное_пространство'), ('dirty_hall', 'грязный_зал'),
+                      ('shimmer_octave', 'шиммер_октава'), ('shimmer_fifth', 'шиммер_квинта'), ('shimmer_down', 'шиммер_вниз'),
+                      ('spring_vintage', 'пружина'), ('gated_80s', 'гейт_80е')):
+        put(g, label, P.space(x, nm))
+    cat = P.ir_catalog() if P.ir_ready() else {}
+    if not cat: print('импульсы реальных мест не скачаны — в галерее их нет (python3 kit/space.py ir-fetch)')
+    for q, label in (('bath', 'реальная_ванная'), ('stair', 'реальная_лестница'), ('tunnel long', 'реальный_тоннель'),
+                     ('hall 2s', 'реальный_зал'), ('vehicle', 'реальная_машина'), ('home', 'реальная_комната'), ('outdoor', 'реальная_улица')):
+        r = P.ir_find(q, 1, cat)
+        if r: put(g, f'{label}_{r[0]}', P.space(x, 'ir:' + r[0]))
+    put(g, 'преддилей_80мс_звук_впереди', P.space(x, 'hall_80s', pre=0.08))
+    put(g, 'только_хвост_без_звука', P.space(x, 'hall_80s', wet=0, dry=False))
     put(g, 'эхо_пингпонг', S.delay(x, 0.22, 0.45, -8))
     put(g, 'слэпбэк_90мс', S.delay(x, 0.09, 0.15, -10, pingpong=False))
-    put(g, 'шире_хаас', S.haas(x, 14))
 
     g = '06_динамика'
     put(g, 'компрессия_склейка_2к1', S.comp(x, -22, 2, 30, 150, makeup=3))
@@ -93,7 +100,7 @@ def gallery(src, out):
     put(g, 'ближе', S.transient(S.eq(x, ('peak', 3000, 3, 1), ('low', 150, 2)), 4, -2))
     put(g, 'из_другой_комнаты', S.reverb(S.eq(x, ('lp24', 800), ('hp', 120)), 0.6, -6))
     put(g, 'по_рации', S.lofi(S.stereo(x), 'radio'))
-    put(g, 'призрачный_реверс_и_зал', S.reverb(S.swell(M.pitch(x, -5), 2.5, -2)[0], 3.0, -10))
+    put(g, 'призрачный_реверс_и_шиммер', P.space(S.swell(M.pitch(x, -5), 2.5, -2)[0], 'shimmer_octave'))
     return groups
 
 

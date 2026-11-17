@@ -2,6 +2,22 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 17.11.2026 — feature-motion: жанр первым, пространство и реальные помещения
+
+Добавлено
+- feature-motion §1.0: жанр ролика — первый и отдельный вопрос; 8 жанров и «свой», у каждого значения по умолчанию для подачи, темпа, звука на переходах, пространства, главного удара, музыки
+- feature-motion §1.3: уточнения звука и подачи после жанра с ответами по умолчанию; ответы → brief.json → `brief.py apply`
+- sound/kit/brief.py: жанры, вопросы, применение брифа к набору звуков и шинам пространства, длина хвостов по темпу
+- sound/kit/space.py: свёртка с импульсами реальных мест (385: MIT IR Survey и EchoThief), алгоритмическая реверберация — сеть из 8 задержек с модуляцией, 11 режимов (room, chamber, hall, concert_hall, cathedral, sanctuary, plate, ambience, random_space, chorus_space, dirty_hall), эпохи 1970s, 1980s, now; шиммер с транспозицией в петле, пружина, гейт 80-х, 19 пресетов
+- sound/kit/SOUND_SPACE.md: что выбрать под задачу и жанр, правила пространства
+- sfx-library/ir: каталог импульсов с замерами (RT60 по полосам, EDT, C80, яркость). Сами импульсы не раздаются: `space.py ir-fetch` скачивает их у авторов, коды совпадают с каталогом
+- тесты: точность RT60, шиммер поднимает октаву, вырезание прямого звука, пресеты, бриф — 18/18
+
+Изменено
+- stack и Session: пространство задаётся пресетом или настоящим местом (`"space": "plate_bright"`, `"ir:лестница"`), шины — из sound_config.json
+- gallery: раздел пространства — 30 вариантов, 7 из них реальные места
+- §6.1, §7, §7.1: порядок брифа, `brief.py apply`, `ir-fetch`
+
 ## 17.11.2026 — feature-motion: звук
 
 Добавлено

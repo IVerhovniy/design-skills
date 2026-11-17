@@ -194,6 +194,20 @@ def _align_low(ref, x, fc=160, max_ms=8.0):
     return lag, pol, float(S.db(after) - S.db(before))
 
 
+def room(x, spec):
+    """Эффект пространства (только «мокрый» сигнал) по описанию: (RT60, дБ) | 'пресет' | 'ir:…' | ['пресет', дБ]
+    | ['пресет', дБ, {параметры}] — например {'decay_scale': 0.7} или {'pre': 0.03}.
+    Низ возврата срезан на 220 Гц: реверберация на басу мутит микс."""
+    import space as P
+    if isinstance(spec, (list, tuple)) and len(spec) in (2, 3) and isinstance(spec[0], str):
+        w = P.space(x, spec[0], wet=spec[1], dry=False, **(spec[2] if len(spec) == 3 else {}))
+    elif isinstance(spec, str):
+        w = P.space(x, spec, dry=False)
+    else:
+        w = S.reverb(x, spec[0], spec[1], damp=0.6, hp=220, lp=8000, dry=False)
+    return S.eq(w, ('hp', 220))
+
+
 def stack(layers, key=None, drive=3.0, glue_db=2.0, space=(1.6, -15.0), mono_below=120.0, peak=-1.0, lufs=None,
           tail_fade=None, info=False):
     """Собрать один звук из слоёв. layers — список словарей:
@@ -205,7 +219,9 @@ def stack(layers, key=None, drive=3.0, glue_db=2.0, space=(1.6, -15.0), mono_bel
         lo, hi — своя полоса вместо полосы роли
     key — нота (например 'A'): тональные слои с tune подтягиваются к ней, чтобы не было биений.
     drive — общая ламповая сатурация (дБ), склеивает гармониками; glue_db — компрессия шины;
-    space — (RT60, уровень) общей реверберации для всех слоёв, кроме сухих; None — без неё.
+    space — общее пространство для всех слоёв, кроме сухих: (RT60, уровень дБ) — простая синтетическая реверберация;
+    имя пресета space.py ('hall_80s', 'plate_bright', 'shimmer_octave', 'spring_vintage', …) или 'ir:<код или слова>' —
+    настоящее помещение; [пресет, уровень дБ] — то же с уровнем; None — без пространства.
     Возвращает звук (стерео), при info=True — ещё и отчёт: слои, замеры и hit — точка общей атаки в файле (с)."""
     prepared = []; rows = []
     for sp in layers:
@@ -246,7 +262,7 @@ def stack(layers, key=None, drive=3.0, glue_db=2.0, space=(1.6, -15.0), mono_bel
     if drive: y = S.saturate(y, drive, 'tube', mix=0.6)
     y = glue(y, glue_db)
     if space:
-        w = S.reverb(wetsrc, space[0], space[1], damp=0.6, hp=220, lp=8000, dry=False)
+        w = room(wetsrc, space)
         y = S.pad(y, len(w)) + w
     y = low_control(y, mono_below)
     y = S.fade(y, 0, tail_fade if tail_fade is not None else min(400, len(y)/SR*200))
@@ -318,9 +334,10 @@ class Session:
         self.tracks[name] = dict(gain=gain, pan=pan, send=send or {}, fx=fx or {}, clips=[], auto={}, duck=[], mute=mute)
         self.order.append(name); return self
 
-    def bus(self, name, rt60=0.4, pre=0.01, damp=0.55, hp=250, lp=8000, gain=0.0):
-        """Общая шина реверберации: одна комната на все звуки, которые в неё посланы."""
-        self.buses[name] = dict(rt60=rt60, pre=pre, damp=damp, hp=hp, lp=lp, gain=gain); return self
+    def bus(self, name, rt60=0.4, pre=0.01, damp=0.55, hp=250, lp=8000, gain=0.0, preset=None, opts=None):
+        """Общая шина реверберации: одна комната на все звуки, которые в неё посланы. preset — пресет space.py
+        или 'ir:<место>' (тогда rt60, pre, damp не нужны), opts — его параметры, например {'decay_scale': 0.7}."""
+        self.buses[name] = dict(rt60=rt60, pre=pre, damp=damp, hp=hp, lp=lp, gain=gain, preset=preset, opts=opts or {}); return self
 
     def clip(self, track, src, at, gain=0.0, pan=None, anchor='hit', vary=0.0, seed=None, **shape_keys):
         """Клип. at — момент, в который должна прийтись точка привязки anchor: hit (точка удара из stack, иначе атака),
@@ -389,7 +406,9 @@ class Session:
             feed = sum((stems[t]*S.amp(tr['send'][bname]) for t, tr in self.tracks.items() if t in stems and bname in tr['send']),
                        np.zeros((n, 2)))
             if S.peak(feed) > 0:
-                mix = mix + S.reverb(feed, b['rt60'], b['gain'], b['pre'], b['damp'], b['hp'], b['lp'], dry=False)[:n]
+                if b.get('preset'): w = S.pad(room(feed, [b['preset'], b['gain'], b.get('opts', {})]), n)
+                else: w = S.reverb(feed, b['rt60'], b['gain'], b['pre'], b['damp'], b['hp'], b['lp'], dry=False)
+                mix = mix + w[:n]
         rep = dict(tracks={k: dict(lufs_i=round(S.lufs(v), 1), peak=round(float(S.db(S.peak(v))), 1)) for k, v in stems.items()}, clips=log)
         if master_on: mix, rep['master'] = master(mix, lufs, tp, **mk)
         else: rep['master'] = report(mix)
@@ -403,6 +422,11 @@ class Session:
             for k, v in self.stems.items(): S.save(os.path.join(stems_dir, k + '.wav'), v)
         if video: mux(video, path, mux_out or os.path.splitext(video)[0] + '_sound.mp4')
         return path
+
+    def from_config(self, cfg):
+        """Шины 'ui' и 'hero' из sound_config.json (brief.py apply): пространство и длина хвоста по жанру и темпу."""
+        for name, (preset, gain, opts) in cfg['buses'].items(): self.bus(name, preset=preset, gain=gain, opts=opts)
+        return self
 
     @classmethod
     def from_json(cls, d):

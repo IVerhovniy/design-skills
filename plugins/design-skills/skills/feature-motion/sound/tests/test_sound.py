@@ -9,7 +9,7 @@ import os, sys, tempfile
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'kit'))
-import sfx as S, dsp as D, morph as M, mixer as X, library as L, resynth as R  # noqa: E402
+import sfx as S, dsp as D, morph as M, mixer as X, library as L, resynth as R, space as P, brief as B  # noqa: E402
 
 SR = S.SR
 
@@ -106,6 +106,44 @@ def test_pack_puts_attack_at_start():
         for cue in (c for c, v in done.items() if v != 'none'):
             x = S.load(os.path.join(d, cue + '.wav'))
             assert S.onset(x) < 0.006 and S.true_peak(x) <= -0.9, cue
+
+
+
+def test_algorithmic_reverb_decay_is_accurate():
+    imp = np.zeros(S.N(0.05)); imp[0] = 1
+    for mode, dec in (('room', 0.6), ('hall', 2.0), ('cathedral', 5.0)):
+        rt = P.analyze(P.algo(imp, mode, 'now', dec, pre=0, wet=0, dry=False))['rt_500']
+        assert abs(rt - dec)/dec < 0.08, (mode, rt)
+
+
+def test_shimmer_raises_octave():
+    bell = D.osc(698.5, 1.5, 'sine')*np.exp(-np.arange(S.N(1.5))/SR/0.6)*0.5
+    y = P.space(bell, 'shimmer_octave', dry=False); m = S.mono(y)[S.N(1.5):S.N(3.5)]
+    X_ = np.abs(np.fft.rfft(m*np.hanning(len(m)))); f = np.fft.rfftfreq(len(m), 1/SR)
+    def e(fr): return X_[(f > fr*0.97) & (f < fr*1.03)].max()
+    assert S.db(e(1397)/e(698.5)) > -12                              # октава вверх выросла в хвосте
+
+
+def test_prepare_ir_removes_direct_sound():
+    h = np.zeros(S.N(1.0)); h[S.N(0.01)] = 1.0
+    r = np.random.default_rng(0); tail = r.standard_normal(S.N(0.9))*np.exp(-np.arange(S.N(0.9))/SR/0.15)*0.05
+    h[S.N(0.03):S.N(0.03) + len(tail)] += tail
+    p = P.prepare_ir(h)
+    assert p.ndim == 2 and abs(np.sqrt((p**2).sum()/2) - 1) < 1e-6
+    assert np.abs(p[:S.N(0.005)]).max() < 0.05*np.abs(p).max()      # пика прямого звука в начале нет
+
+
+def test_space_presets_run_and_stay_finite():
+    x = clicks_on_saw()[:S.N(0.6)]
+    for name in ('ui_air', 'plate_dark_70s', 'spring_vintage', 'gated_80s'):
+        y = P.space(x, name); assert np.isfinite(y).all() and len(y) >= len(x), name
+
+
+def test_brief_genre_defaults_and_overrides():
+    cfg = B.resolve({'genre': 'product_calm', 'pace': 'fast', 'overrides': {'tap': 'ui_click_warm_01'}})
+    assert cfg['overrides']['whoosh'] == 'none' and cfg['overrides']['tap'] == 'ui_click_warm_01'
+    assert cfg['buses']['hero'][2]['decay_scale'] == 0.7
+    assert B.resolve({'genre': 'promo_energetic'})['overrides']['whoosh'] != 'none'
 
 
 if __name__ == '__main__':
