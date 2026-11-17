@@ -1,0 +1,10 @@
+{
+ "_about": "Мультяшный удар: кик как низ, боинг на квинту ниже как тело, кулак как атака, короткая комната",
+ "drive": 2, "glue_db": 1.5, "space": [0.45, -16],
+ "layers": [
+  {"src": "synth:kick('G1', 0.6, 6, 0.02, 0.3, 0.3)", "role": "sub", "hi": 160, "gain": -2},
+  {"src": "toon_spring_warm_01", "role": "body", "pitch": -7, "anchor": "peak", "hi": 4000, "gain": 0},
+  {"src": "toon_hit_sub_01", "role": "full", "lo": 180, "anchor": "peak", "gain": -3},
+  {"src": "ui_snap_bright_01", "role": "attack", "anchor": "peak", "gain": -10}
+ ]
+}

@@ -10,7 +10,7 @@
 - **verstak** — верстка по макету Figma пиксель в пиксель
 - **knowledge-base** — общая база знаний 2025–2026 для brain, clean-code и verstak
 - **god-writer** — русский текст для интерфейсов, маркетинга и документации: принципы, компоненты, ошибки, типографика, линтер
-- **feature-motion** — моушен-ролик про фичу для любого бренда: бриф бренда, раскадровка, HTML + GSAP, рендер в 4K
+- **feature-motion** — моушен-ролик про фичу для любого бренда: бриф бренда, раскадровка, HTML + GSAP, рендер в 4K. Звук: библиотека из 164 записей, импакты из слоёв, синтез из сэмплов, сведение по кадрам
 - **showtime** — демо живого iOS-приложения: запись в симуляторе, рамка iPhone, тапы, MP4 1920×1920. Нужен Mac с Xcode. Из mishanaer/showtime
 - **telegram-style-video** — промо из готовой записи экрана iPhone: макет телефона, плавные зумы камеры, круги тапов, квадрат 1080. Работает прямо в чате. Из moondiel/telegram-style-video
 
@@ -60,7 +60,7 @@ plugins/design-skills/
     verstak/          SKILL.md, references/
     knowledge-base/   SKILL.md — оглавление и правила, references/ — разделы
     god-writer/       SKILL.md, references/ — правила и примеры, scripts/ — сбор строк и линтер, tests/
-    feature-motion/   SKILL.md — правила, процесс и код кита
+    feature-motion/   SKILL.md — правила, процесс и код кита; sound/ — звуковой кит на Python, библиотека SFX во FLAC, рецепты, тесты
     skill-router/     SKILL.md — какие скиллы брать и в каком порядке
     showtime/         SKILL.md, docs/, scripts/, assets/ — рамки iPhone, фоны, кольцо тапа; из mishanaer/showtime
     telegram-style-video/ SKILL.md, scripts/ — рендер и поиск тапов, example/; из moondiel/telegram-style-video

@@ -1,0 +1,123 @@
+{
+ "_about": "Пример таймлайна: три тапа по кадрам, райзер заканчивается на ударе, второй удар, фон с дакингом",
+ "dur": 12,
+ "fps": 60,
+ "buses": {
+  "room": {
+   "rt60": 0.35
+  },
+  "hall": {
+   "rt60": 2.4,
+   "pre": 0.03
+  }
+ },
+ "tracks": [
+  {
+   "name": "ui",
+   "gain": -6,
+   "send": {
+    "room": -16
+   },
+   "clips": [
+    {
+     "src": "ui_tap_bright_01",
+     "at": "f60",
+     "vary": 1,
+     "seed": 1
+    },
+    {
+     "src": "ui_tap_bright_01",
+     "at": "f96",
+     "vary": 1,
+     "seed": 2
+    },
+    {
+     "src": "ui_tap_bright_01",
+     "at": "f132",
+     "vary": 1,
+     "seed": 3
+    }
+   ]
+  },
+  {
+   "name": "hits",
+   "gain": 0,
+   "send": {
+    "hall": -14
+   },
+   "clips": [
+    {
+     "src": "cine_riser_sub_01",
+     "at": "f300",
+     "anchor": "end",
+     "gain": -8,
+     "fade": [
+      200,
+      4
+     ]
+    },
+    {
+     "src": "recipe:imp_steel_slam",
+     "at": "f300"
+    },
+    {
+     "src": "recipe:imp_toon_bonk",
+     "at": "f540",
+     "gain": -4
+    }
+   ]
+  },
+  {
+   "name": "bed",
+   "gain": -14,
+   "clips": [
+    {
+     "src": "dark_drone_low_01",
+     "at": 0,
+     "anchor": "start",
+     "end": 12
+    }
+   ],
+   "auto": {
+    "gain": [
+     [
+      0,
+      -40
+     ],
+     [
+      1.5,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      12,
+      -40
+     ]
+    ],
+    "lp": [
+     [
+      0,
+      400
+     ],
+     [
+      5,
+      3000
+     ],
+     [
+      12,
+      800
+     ]
+    ]
+   },
+   "duck": [
+    {
+     "by": "hits",
+     "depth": 6
+    }
+   ]
+  }
+ ]
+}

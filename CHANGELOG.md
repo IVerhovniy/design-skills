@@ -2,6 +2,20 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 17.11.2026 — feature-motion: звук
+
+Добавлено
+- feature-motion/sound/sfx-library: 164 звука во FLAC (54 МБ) с кодовыми именами `<жанр>_<роль>_<тембр>_<NN>`, жанры `ui`, `toon`, `cine`, `dark`, `mech`; теги по замерам (длина, тембр, атака, хвост, тон или шум, нота); каталог и рецепты импактов
+- feature-motion/sound/kit: звуковой кит на Python — библиотека и поиск (`library.py`), обработка и громкость по LUFS (`sfx.py`), осцилляторы, фазовые искажения, FM, фильтры с модуляцией (`dsp.py`), инструменты (`synth.py`), тон, темп, гранулы и спектр (`morph.py`), синтез из записей (`resynth.py`), импакты из слоёв, таймлайн по кадрам и мастер (`mixer.py`), спектрограммы (`see.py`), галерея обработок (`gallery.py`)
+- `mixer.py pack`: звуки под метки кита (`tap`, `pop`, `type`, `whoosh`, `swoosh`, `coins`, `riser`, `success`, `hit`) из записей по характеру бренда `calm`, `fun`, `strict`
+- Документация: карта кита SOUND_KIT.md, обработка с цифрами SOUND_DESIGN.md, подача из кино, трейлеров, моушена и интерфейсов SOUND_DIRECTION.md
+- sound/tests/test_sound.py: 13 проверок — громкость, фильтры, алиасинг, растяжение и сдвиг тона, Доплер, гранулы, фаза низа, библиотека, наборы
+
+Изменено
+- feature-motion: §6.1 «Звук: библиотека и кит»; правила по умолчанию — звук только на действия пользователя, переходы молчат, записи вместо синтеза; в §7.1 после `make_sfx.py` идёт `pack`; в самопроверке и ограничениях — пункты про звук; в описании — ключевые слова звука
+- skill-router: строка feature-motion и описание — звук и саунд-дизайн для ролика
+- README, NOTICE
+
 ## 14.11.2026 — telegram-style-video и три видеоскилла без пересечений
 
 Добавлено

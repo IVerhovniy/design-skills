@@ -1,0 +1,11 @@
+{
+ "_about": "Тёмный удар для хоррора: саб из кино-бума, тело хоррор-барабана, щелчок механизма, колокол задом наперёд втягивается в удар, рог тянет хвост на полтона ниже",
+ "drive": 4, "glue_db": 2, "space": [3.0, -12],
+ "layers": [
+  {"src": "cine_boom_sub_02", "role": "sub", "gain": -1},
+  {"src": "dark_hit_sub_02", "role": "body", "gain": 0},
+  {"src": "mech_assembly_bright_24", "role": "attack", "gain": -6},
+  {"src": "dark_bell_warm_01", "role": "air", "lo": 1200, "reverse": true, "anchor": "end", "at": -0.01, "gain": -9, "fade": [500, 5]},
+  {"src": "dark_horn_warm_01", "role": "tail", "pitch": -1, "start": 0.4, "end": 4.0, "at": 0.05, "gain": -11, "fade": [150, 900]}
+ ]
+}
