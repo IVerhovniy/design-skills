@@ -2,6 +2,13 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 25.11.2026 — feature-motion: Telegram — 4:3 2880×2160, 120 к/с, MOV
+
+- формат спрашивается всегда, вариантами, первым — 4:3 2880×2160; подтверждение — размер, ориентация, частота и контейнер: «2880×2160, горизонтальный 4:3, 120 к/с, MOV — так?»
+- Telegram: финал 2880×2160 (сцена 1440×1080, `--scale 2`) вместо 1440×1080 и «1080-класса»
+- `motion.css`: сцена `data-format="4x3"` 1440×1080 — раньше 4:3 в ките не было
+- вступление: финал — MOV 120 к/с, а не MP4
+
 ## 24.11.2026 — feature-motion: эталон мягкого интерфейса — сила нажатия и шаг повторов
 
 - `soft.py`: у сигналов cuelume — сила нажатия (`subtle`, `normal`, `strong`) и шаг серии повторов (`walk`, у 12 сигналов три ноты вверх); источник `soft:cuelume.press.tap/strong/1`. Все 180 вариантов совпали по отсчётам с рендером cuelume (5,7·10⁻⁸ от пика)
