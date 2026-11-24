@@ -2,6 +2,12 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 25.11.2026 — feature-motion: только MOV, без MP4 в выдаче
+
+- §7.2а: MP4 пользователю не отдаётся вообще — ни финал, ни черновик, ни куски: в QuickTime MP4 на 120 к/с идёт как слоу-мо, ролик примерно вдвое длиннее
+- `fullrate.py`: после записи MOV удаляет исходный MP4; `--keep-mp4` — оставить для отладки; тесты `test_cli_leaves_no_mp4`, `test_cli_keeps_mp4_on_request` (6 из 6)
+- §7: куски на проверку — тоже MOV
+
 ## 25.11.2026 — feature-motion: углы экрана 3D-телефона и свет `backlit`
 
 - `phone3d.js`: `supersample` — корпус с запасом разрешения, по умолчанию ×2: блик на тонком скосе рамки больше не рассыпается в пунктир по углам экрана; цена — 5,12 → 5,18 с на 20 кадров 2880×2160

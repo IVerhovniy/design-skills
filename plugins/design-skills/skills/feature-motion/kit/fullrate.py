@@ -7,7 +7,10 @@ QuickTime reads that key only in a MOV, as an integer in moov/meta. ffmpeg write
 QuickTime ignores them there. So: remux to MOV without re-encoding, then add that meta and move the media offsets by its size.
 Frames and sound stay bit for bit the same. Works anywhere Python and ffmpeg run, no macOS needed.
 
-usage: python3 kit/fullrate.py out/final.mp4 [out/final.mov]"""
+MP4 is never handed out: in QuickTime it plays 120 fps as slow motion (the clip runs about twice as long). So after the MOV
+is written the source MP4 is removed; --keep-mp4 keeps it for debugging.
+
+usage: python3 kit/fullrate.py out/final.mp4 [out/final.mov] [--keep-mp4]"""
 import os, shutil, struct, subprocess, sys, tempfile
 
 KEY = b'com.apple.quicktime.full-frame-rate-playback-intent'
@@ -76,6 +79,11 @@ def fullrate(src, dst):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 2: sys.exit(__doc__)
-    src = sys.argv[1]; dst = sys.argv[2] if len(sys.argv) > 2 else os.path.splitext(src)[0] + '.mov'
-    print('→', fullrate(src, dst))
+    keep = '--keep-mp4' in sys.argv
+    args = [a for a in sys.argv[1:] if a != '--keep-mp4']
+    if not args: sys.exit(__doc__)
+    src = args[0]; dst = args[1] if len(args) > 1 else os.path.splitext(src)[0] + '.mov'
+    fullrate(src, dst)
+    if not keep and src.lower().endswith('.mp4') and os.path.abspath(src) != os.path.abspath(dst) and os.path.getsize(dst) > 0:
+        os.remove(src)
+    print('→', dst)

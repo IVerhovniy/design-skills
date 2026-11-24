@@ -65,6 +65,25 @@ def test_twice_adds_nothing():
         assert open(a, 'rb').read() == open(b, 'rb').read()
 
 
+
+def cli(*args): subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fullrate.py'), *args], check=True)
+
+
+def test_cli_leaves_no_mp4():
+    """MP4 не выдаётся: QuickTime играет 120 к/с в MP4 как слоу-мо. После MOV исходный MP4 убран, кадры и звук те же."""
+    with tempfile.TemporaryDirectory() as d:
+        src = clip(d); before = streams_hash(src)
+        cli(src)
+        mov = os.path.splitext(src)[0] + '.mov'
+        assert not os.path.exists(src) and os.path.exists(mov)
+        assert streams_hash(mov) == before
+
+
+def test_cli_keeps_mp4_on_request():
+    with tempfile.TemporaryDirectory() as d:
+        src = clip(d); cli(src, '--keep-mp4')
+        assert os.path.exists(src) and os.path.exists(os.path.splitext(src)[0] + '.mov')
+
 if __name__ == '__main__':
     tests = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
     for t in tests: t(); print('ok ', t.__name__)
