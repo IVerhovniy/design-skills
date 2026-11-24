@@ -32,7 +32,8 @@ def _module_call(mod, expr):
 
 def load(src):
     """Источник: массив; путь к файлу; код из библиотеки; 'recipe:имя' — рецепт stack из sfx-library/recipes;
-    'synth:boom(note="A0")' — инструмент synth.py; 'resynth:grain_riser("ui_ding_bright_02", 2)' — синтез из записи."""
+    'synth:boom(note="A0")' — инструмент synth.py; 'resynth:grain_riser("ui_ding_bright_02", 2)' — синтез из записи;
+    'soft:cuelume.default.tap' — эталон мягкого интерфейса из soft.py (bencho.<имя> или cuelume.<тема>.<сигнал>)."""
     if isinstance(src, np.ndarray): return src
     if src not in _cache:
         if src.startswith('synth:'):
@@ -41,6 +42,9 @@ def load(src):
         elif src.startswith('resynth:'):
             import resynth
             _cache[src] = _module_call(resynth, src[8:])
+        elif src.startswith('soft:'):
+            import soft
+            _cache[src] = soft.render(src[5:])
         elif src.startswith('recipe:'):
             import library as L
             d = json.load(open(os.path.join(L.ROOT, 'recipes', src[7:] + '.json'))); layers = d.pop('layers')

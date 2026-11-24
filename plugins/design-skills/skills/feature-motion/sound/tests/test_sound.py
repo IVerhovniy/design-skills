@@ -354,6 +354,51 @@ def test_balance_keeps_bed_under_events():
     assert rep['balance'].get('bed', 0) < -6                                                         # скилл сам увёл фон вниз
 
 
+
+# ── эталон мягкого интерфейса: soft.py против оригиналов ─────────────────────
+import json as _json, soft as Z  # noqa: E402
+_REF = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'soft_ref.json')))
+
+
+def test_soft_random_numbers_match_cuelume_js():
+    r = Z._seeded(3110)
+    assert [r(), r(), r()] == _REF['seeded3110']                       # те же числа, что в JS, бит в бит
+    assert Z._seed_of(_REF['seedOf']['text']) == _REF['seedOf']['value']
+    assert np.array_equal(Z._assets()['noise'][:4], _REF['noise4'])
+
+
+def test_soft_cuelume_matches_its_own_renderer():
+    for key, ref in _REF['cuelume'].items():
+        theme, cue = key.split('.')
+        for ch, side in ((0, 'left'), (1, 'right')):
+            y = Z.cue(theme, cue, ch)
+            assert len(y) == ref['length']
+            assert np.max(np.abs(y[ref['index']] - ref[side])) < 1e-6 * ref['peak'] + 1e-9   # float32 у оригинала
+
+
+def test_soft_bencho_tones_match_the_engine_in_chrome():
+    for name, ref in _REF['bencho'].items():
+        y = Z.voices(Z.BENCHO['sounds'][name], ref['sr'])
+        assert abs(len(y) - ref['length']) <= 1
+        assert np.max(np.abs(y[ref['index']] - ref['value'])) < 2e-4 + 0.005 * ref['peak']    # 16 бит у оригинала
+
+
+def test_soft_names_and_library_entries():
+    import library as L
+    assert len(Z.names()) == 86
+    cat = L.load_catalog(); soft = {k: e for k, e in cat.items() if e['genre'] == 'soft'}
+    assert len(soft) == 86 and all(e['license'] == 'free' and 'MIT' in e['license_note'] for e in soft.values())
+    assert all(os.path.exists(os.path.join(L.ROOT, e['file'])) for e in soft.values())
+
+
+def test_soft_source_in_mixer_and_calm_genre():
+    import brief as B
+    x = X.load('soft:cuelume.default.tap')
+    assert x.ndim == 2 and x.shape[1] == 2 and 0 < S.peak(x) < 1
+    ov = B.resolve({'genre': 'product_calm'})['overrides']
+    assert ov['tap'] == 'soft:cuelume.default.tap' and ov['success'] == 'soft:cuelume.default.success'
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_')]
     bad = 0
