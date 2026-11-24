@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8"><title>fx — demo</title>
+<!-- All the effects in one scene, on a shape drawn here (no assets): a voice note is recorded, the shape answers it
+     with a wave and fills up; a line rises letter by letter, glides into the feed, the shape answers again.
+     From the project folder: node kit/render.cjs kit/fx/demo.html out/fx-demo.mp4 --scale 0.5 -->
+<link rel="stylesheet" href="../motion.css">
+<script src="../vendor/gsap.min.js"></script><script src="../vendor/CustomEase.min.js"></script><script src="../motion.js"></script>
+<script src="vendor/distortion-waves.bundle.js"></script>
+<script src="fx.js"></script><script src="fx-wave.js"></script><script src="fx-liquid.js"></script>
+<script src="fx-rise.js"></script><script src="fx-glide.js"></script><script src="fx-voice.js"></script>
+<style>
+#stage{background:#120c22; color:#F2F1FF; font:500 34px/44px system-ui, sans-serif}
+#shape{position:absolute; left:120px; top:220px; width:360px; height:315px}
+.view{position:absolute; inset:0; background:#C887EC}               /* the shape's edge colour: no dark fringe under the lens */
+.liquid{position:absolute; left:0; top:0; width:360px; height:315px; display:block}
+#line{position:absolute; left:560px; top:250px; white-space:nowrap}
+.bubble{position:absolute; left:560px; top:520px; padding:14px 22px; border-radius:26px; background:#2a2045}
+#msg{display:inline-block; white-space:nowrap}
+.emoji{font-size:30px}
+#rec{position:absolute; left:560px; top:760px; width:300px; height:64px; border-radius:32px; background:#2a2045}
+#wave{position:absolute; left:28px; top:22px; width:244px; height:20px; color:#fff}
+</style></head>
+<body data-format="1x1"><div id="stage">
+  <div id="shape"></div>
+  <div id="line">Буквы встают волной <span class="emoji">✨</span></div>
+  <div class="bubble" id="row"><span id="msg">Буквы встают волной <span class="emoji">✨</span></span></div>
+  <div id="rec"><div id="wave"></div></div>
+  <div id="fly"></div>
+</div>
+<script>
+const PALETTE = {colors: [[239, 17, 199], [255, 95, 168], [246, 184, 234], [201, 184, 255], [138, 99, 230], [180, 75, 240]],
+  ahead: [255, 170, 225], behind: [138, 99, 230]};
+const STYLES = {soft: {...FX.wave.CALM, travel: 1.8, particleLife: 1.6}, full: {...FX.wave.CALM}};
+const SLOSH = {soft: 0.4, full: 1};                                  // how much the surface moves with each wave
+
+// A heart, drawn here: the shape and its colours for the liquid, and the mask that keeps the wave inside it.
+function heart(w, h) {
+  const c = document.createElement('canvas'), k = 3; c.width = w * k; c.height = h * k;
+  const g = c.getContext('2d'); g.scale(k, k);
+  const grad = g.createLinearGradient(0, 0, w, h); grad.addColorStop(0, '#F6B8EA'); grad.addColorStop(0.5, '#C887EC'); grad.addColorStop(1, '#8A63E6');
+  g.fillStyle = grad; g.beginPath(); g.moveTo(w / 2, h * 0.97);
+  g.bezierCurveTo(w * 0.15, h * 0.72, 0, h * 0.5, 0, h * 0.3); g.bezierCurveTo(0, h * 0.12, w * 0.14, 0, w * 0.28, 0);
+  g.bezierCurveTo(w * 0.4, 0, w * 0.47, h * 0.07, w / 2, h * 0.16); g.bezierCurveTo(w * 0.53, h * 0.07, w * 0.6, 0, w * 0.72, 0);
+  g.bezierCurveTo(w * 0.86, 0, w, h * 0.12, w, h * 0.3); g.bezierCurveTo(w, h * 0.5, w * 0.85, h * 0.72, w / 2, h * 0.97);
+  g.fill(); return c.toDataURL();
+}
+
+(async () => {
+  const {tl, E, $, el} = M;
+  const src = heart(360, 315), host = $('#shape');
+  host.style.webkitMask = host.style.mask = `url(${src}) 0 0 / 100% 100% no-repeat`;
+  const view = el('<div class="view"></div>'), canvas = el('<canvas class="liquid" data-dw-live></canvas>');
+  view.appendChild(canvas); host.appendChild(view);
+  const liquid = await FX.liquid(canvas, {src, tint: [1, 0.72, 1.02]});
+  const wave = await FX.wave(host, view, {palette: PALETTE, source: {x: 170, y: 270, w: 20, h: 12}, styles: STYLES});
+  liquid.state.fill = 0.35;
+  FX.onFrame(t => {                                                  // after the wave: the surface answers the wave on now
+    const on = wave.at(t);
+    liquid.state.pulse = on ? SLOSH[on.kind] * Math.sin(Math.PI * on.u) : 0;
+    liquid.render(t);
+  });
+
+  // a voice note: the waveform runs while the phrase is said, then the pill leaves and the shape answers
+  const voice = FX.voice($('#wave'), {dots: 44, head: 30});
+  gsap.set('#rec', {autoAlpha: 0});
+  tl.to('#rec', {autoAlpha: 1, duration: 0.25, ease: E.soft}, 0.3);
+  const said = voice.say('Расскажи, как прошёл день', 0.4);
+  tl.to('#rec', {autoAlpha: 0, duration: 0.3, ease: E.soft}, said + 0.1);
+  wave.pulse(said + 0.2, 'soft');
+  tl.to(liquid.state, {fill: 0.55, duration: 1.0, ease: E.move}, said + 0.4);
+
+  // a line rises, hangs a moment, glides into the feed; the shape answers it with the whole wave
+  const shown = FX.rise($('#line'), said + 0.6);
+  const go = shown + 0.6;
+  tl.set('#line', {autoAlpha: 0}, go);
+  const lands = FX.glide($('#msg'), go, {dur: 0.85, lift: 1, reveal: $('#row'),
+    from: () => { const r = M.rectAt('#line', go); return {x: r.x + r.w / 2, y: r.y + r.h / 2, s: 1, o: 1}; },
+    bend: (a, b) => ({x: (a.x + b.x) / 2 - 120, y: (a.y + b.y) / 2})});
+  const settled = wave.pulse(lands + 0.1, 'full');
+  tl.to(liquid.state, {fill: 0.8, duration: 1.2, ease: E.arrive}, lands + 0.15);
+  window.__plan = {said, shown, go, lands, settled}; window.__fx = {wave, liquid};   // for the check
+  M.done(settled + 0.5 - tl.duration());
+})();
+</script></body></html>

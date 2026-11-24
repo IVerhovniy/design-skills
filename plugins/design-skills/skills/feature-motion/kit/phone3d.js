@@ -11,16 +11,64 @@
 
    Состояние P3.s: x, y — центр телефона в px сцены; h — высота телефона в px; rx, ry, rz — наклон, поворот, крен (°).
    Свет студийный и постоянный: ничего не включается и не мигает, живость дают повороты (правила разбора AKMN).
+   Свет — до P3.init: P3.useLight('turning') — телефон поворачивается (по умолчанию), P3.useLight('frontal') — стоит анфас.
+   Экран вписан в модель по замеру (kit/fit-check.cjs): чёрная рамка ровная со всех сторон и на углах.
    Модель: «iPhone 17 Pro Max» — Taufiq K, Sketchfab, CC BY 4.0: при публикации ролика указать автора в описании. */
 (function () {
-  const PT_W = 440, PT_H = 956, RADIUS = 62;          // экран iPhone 17 Pro Max в точках и скругление углов
+  const PT_W = 440, PT_H = 956;                        // экран iPhone 17 Pro Max в точках
   const COLORS = { orange: 0xc9662a, silver: 0xd8d8dc, deepblue: 0x2c3a52, black: 0x1d1d20, white: 0xf2f2f2 };
   const LIGHT = { exposure: 1.0, env: 0.75,
     key: { color: 0xffffff, i: 1.6, dir: [-0.6, 0.9, 1.0] }, top: { color: 0xffffff, i: 0.5, dir: [0.1, 1.0, 0.2] },
-    rim: { color: 0xdfe6ff, i: 1.4, dir: [0.8, 0.3, -0.9] } };
+    rim: { color: 0xdfe6ff, i: 1.4, dir: [0.8, 0.3, -0.9] },
+    bounce: { color: 0xe6e8ff, i: 0.25, dir: [0.1, -1.0, 0.5] } };          // слабый отскок снизу, от пола студии
+  // Студия для отражений в металле: софтбоксы в тёмной комнате. Карта окружения — на бесконечности, важны только направления.
+  const STUDIO = [
+    { pos: [-2.2, 2.0, 2.6], size: [2.6, 1.8], i: 7, color: 0xffffff },      // ключевой софтбокс сверху слева спереди
+    { pos: [2.8, 0.4, -1.2], size: [0.5, 4.5], i: 9, color: 0xdfe8ff },      // холодная полоса сзади справа: контур правой грани
+    { pos: [-2.9, -0.2, -0.6], size: [0.35, 4.5], i: 4, color: 0xe8ecff },   // полоса сзади слева
+    { pos: [0.0, 3.2, 0.4], size: [3.2, 0.8], i: 2.5, color: 0xffffff },     // верх
+    { pos: [0.0, -3.0, 1.2], size: [5.0, 1.6], i: 0.35, color: 0xd9d4ff },   // отскок от пола
+  ];
+  const FINISH = { metalness: 0.65, roughness: 0.32 };                       // анодированный алюминий рамки
+  /* Экран в проёме стекла, в точках экрана: FIT сдвигает каждый край внутрь (+) или наружу (−), RADIUS — радиус углов
+     (pt или строка CSS border-radius по углам), SHAPE — CSS corner-shape. Значения — замер kit/fit-check.cjs на этой модели:
+     рамка 11 px в кадре 2880×2160 по сторонам и 10–13 px на углах; углы модели — суперэллипс, снизу круглее. */
+  const SCREEN = { FIT: { top: -0.4, right: 0.3, bottom: 0, left: 0.5 }, RADIUS: '75px 75px 73px 73px', SHAPE: 'superellipse(1.4)',
+    ENV_BLUR: 0.02, ROOM: 0x060608 };
+  /* Свет по подаче. turning — телефон поворачивается: видны грани, блики бегут по ним сами. frontal — телефон стоит анфас:
+     видна только кромка рамки, и если свет ровный, она светится одной полосой и выглядит плоской. Поэтому для анфаса —
+     почти чёрная комната, большой ключ сверху слева спереди, узкие полосы по бокам и тусклый заполняющий справа снизу:
+     дуга бликов в одном углу, полутень в противоположном. Проверка — кропы рамки 1:1 (§8.1). */
+  const PRESETS = {
+    turning: {},
+    frontal: { env: 1.3, roughness: 0.22, metalness: 0.94, direct: 0.2, blur: 0.04, room: 0x070709, studio: [
+      { pos: [-1.8, 1.8, 2.8], size: [3.0, 2.2], i: 11 }, { pos: [2.6, 0.2, 0.6], size: [0.4, 4.2], i: 4, color: 0xdfe8ff },
+      { pos: [-2.8, -0.4, 0.4], size: [0.5, 4.2], i: 6 }, { pos: [0.0, 3.0, 1.0], size: [3.0, 0.8], i: 3 },
+      { pos: [0.8, -0.8, 3.0], size: [3.0, 3.0], i: 0.5, color: 0xe6e4ff }] },
+  };
+  function useLight(name) {                                        // до P3.init: карта окружения строится при инициализации
+    const L = PRESETS[name]; if (!L) throw new Error('P3.useLight: ' + name);
+    if (L.env != null) LIGHT.env = L.env;
+    if (L.direct != null) for (const k of ['key', 'top', 'rim', 'bounce']) LIGHT[k].i *= L.direct;
+    if (L.roughness != null) FINISH.roughness = L.roughness;
+    if (L.metalness != null) FINISH.metalness = L.metalness;
+    if (L.blur != null) SCREEN.ENV_BLUR = L.blur;
+    if (L.room != null) SCREEN.ROOM = L.room;
+    (L.studio || []).forEach((b, i) => Object.assign(STUDIO[i], b));
+  }
   const S = { x: 960, y: 540, h: 820, rx: 0, ry: 0, rz: 0 };
-  const P3 = window.P3 = { s: S, LIGHT, COLORS };
-  let T, renderer, scene, cam, pivot, canvas, screenEl, layerEl, corners = [], normalLocal, stageW, stageH;
+  const P3 = window.P3 = { s: S, LIGHT, COLORS, STUDIO, FINISH, SCREEN, useLight };
+
+  function studioRoom(T) {
+    const room = new T.Scene(); room.background = new T.Color(SCREEN.ROOM);
+    for (const b of STUDIO) {
+      const box = new T.Mesh(new T.PlaneGeometry(...b.size),
+        new T.MeshBasicMaterial({ color: new T.Color(b.color).multiplyScalar(b.i), side: T.DoubleSide }));
+      box.position.set(...b.pos); box.lookAt(0, 0, 0); room.add(box);
+    }
+    return room;
+  }
+  let T, renderer, scene, cam, pivot, canvas, screenEl, layerEl, corners = [], normalLocal, stageW, stageH, rasterH = S.h;
 
   const xhr = url => new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer';
     x.onload = () => (x.status === 0 || x.status === 200) ? res(x.response) : rej(new Error('GLB ' + x.status)); x.onerror = () => rej(new Error('GLB load')); x.send(); });
@@ -32,7 +80,8 @@
     Object.assign(canvas.style, { position: 'absolute', left: 0, top: 0, width: stageW + 'px', height: stageH + 'px' });
     layer.insertBefore(canvas, layer.firstChild);
     Object.assign(screen.style, { position: 'absolute', left: 0, top: 0, width: PT_W + 'px', height: PT_H + 'px',
-      transformOrigin: '0 0', borderRadius: RADIUS + 'px', overflow: 'hidden', backfaceVisibility: 'hidden' });
+      transformOrigin: '0 0', borderRadius: typeof SCREEN.RADIUS === 'number' ? SCREEN.RADIUS + 'px' : SCREEN.RADIUS, overflow: 'hidden', backfaceVisibility: 'hidden' });
+    screen.style.setProperty('corner-shape', SCREEN.SHAPE);
     if (!screen.querySelector('.p3-island')) {                     // Dynamic Island поверх интерфейса
       const isl = document.createElement('div'); isl.className = 'p3-island';
       Object.assign(isl.style, { position: 'absolute', left: (PT_W - 126) / 2 + 'px', top: '11px', width: '126px', height: '37px',
@@ -43,9 +92,9 @@
     renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(stageW, stageH, false); renderer.setClearColor(0, 0);
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = LIGHT.exposure;
     scene = new T.Scene();
-    const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture;
+    const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(studioRoom(T), SCREEN.ENV_BLUR).texture;
     scene.environmentIntensity = LIGHT.env;
-    for (const k of ['key', 'top', 'rim']) { const L = LIGHT[k], d = new T.DirectionalLight(L.color, L.i); d.position.set(...L.dir); scene.add(d); }
+    for (const L of Object.values(LIGHT)) if (L && L.dir) { const d = new T.DirectionalLight(L.color, L.i); d.position.set(...L.dir); scene.add(d); }
     cam = new T.PerspectiveCamera(fov, stageW / stageH, 0.01, 50); cam.position.set(0, 0, 2); cam.lookAt(0, 0, 0);
 
     const gltf = await new Promise(async (res, rej) => new T.GLTFLoader().parse(await xhr(glb), '', res, rej));
@@ -61,14 +110,16 @@
       if (!o.isMesh) return; const n = o.material && o.material.name || '';
       if (/Screen|2112|Lens2/.test(n)) { if (/Screen/.test(n)) screenMesh = o; o.visible = false; }   // экран и остров рисует HTML
       if (/^17ProMax_color$|^17ProMax_color3$/.test(n)) { o.material = o.material.clone(); o.material.color = tint.clone();
-        o.material.metalness = 0.65; o.material.roughness = 0.32; }                  // рамка и плато камер — анодированный металл
+        o.material.metalness = FINISH.metalness; o.material.roughness = FINISH.roughness; }   // рамка и плато камер — анодированный металл
       if (/^17ProMax_color2$/.test(n)) { o.material = o.material.clone(); o.material.color = tint.clone().lerp(new T.Color(0xffffff), 0.12);
         o.material.metalness = 0.2; o.material.roughness = 0.55; }                    // матовая стеклянная вставка — в тон корпусу
     });
     pivot.updateMatrixWorld(true);
     const sb = new T.Box3().setFromObject(screenMesh);             // углы экрана в мире → в системе pivot
     const inv = new T.Matrix4().copy(pivot.matrixWorld).invert(), zf = sb.max.z;
-    corners = [[sb.min.x, sb.max.y], [sb.max.x, sb.max.y], [sb.min.x, sb.min.y], [sb.max.x, sb.min.y]]
+    const ux = (sb.max.x - sb.min.x) / PT_W, uy = (sb.max.y - sb.min.y) / PT_H, F = SCREEN.FIT;   // единиц модели на точку экрана
+    const x0 = sb.min.x + F.left * ux, x1 = sb.max.x - F.right * ux, y0 = sb.min.y + F.bottom * uy, y1 = sb.max.y - F.top * uy;
+    corners = [[x0, y1], [x1, y1], [x0, y0], [x1, y0]]
       .map(([x, y]) => new T.Vector3(x, y, zf).applyMatrix4(inv));
     normalLocal = new T.Vector3(0, 0, 1);
     P3.render();
@@ -97,8 +148,14 @@
     const n = normalLocal.clone().transformDirection(pivot.matrixWorld), center = new T.Vector3().setFromMatrixPosition(pivot.matrixWorld);
     const facing = n.dot(cam.position.clone().sub(center)) > 0;
     const h = homography([[0, 0], [PT_W, 0], [0, PT_H], [PT_W, PT_H]], pts);
-    screenEl.style.transform = `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
+    const flat = Math.abs(h[6]) < 1e-6 && Math.abs(h[7]) < 1e-6;   // без перспективы: 2D-матрица оставляет текст резким
+    screenEl.style.transform = flat ? `matrix(${h[0]},${h[3]},${h[1]},${h[4]},${h[2]},${h[5]})`
+      : `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
     screenEl.style.visibility = facing ? 'visible' : 'hidden';
+    if (Math.abs(Math.log(S.h / rasterH)) > 0.15) {                // Chromium замораживает масштаб растра у слоя, который всё время
+      rasterH = S.h; screenEl.style.display = 'none';               // масштабируется → мыльный текст на наездах; новый слой растрируется заново
+      void screenEl.offsetHeight; screenEl.style.display = '';
+    }
   };
 
   P3.attach = () => { const seek0 = window.__seek; window.__seek = t => { seek0(t); P3.render(); }; window.__seek(0); };
