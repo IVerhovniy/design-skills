@@ -4,7 +4,7 @@
 // Also writes <out>.cues.json — the sound cues, in the video's time. Rules for fps, blur and speed: §7.2а.
 //   screen page: window.__seek(t), window.__ready, window.__duration, window.__cues (motion.js gives them); reads ?speed=
 //   scene page:  window.__frame(src) — lays the screen picture onto the phone (an <img> in #p3screen), and window.__ready
-// usage: GPU=metal node kit/render2pass.cjs out/master.mp4 [--fps 60] [--speed 1] [--mblur 2] [--workers 3] [--scale 2]
+// usage: GPU=metal node kit/render2pass.cjs out/master.mp4 [--fps 120] [--speed 1] [--mblur 1] [--workers 3] [--scale 2]
 //          [--screen work/screen.html] [--scene work/scene.html] [--screen-size 375x815] [--screen-dsf 1.725]
 //          [--stage 1440x1080] [--lead 1.2] [--crf 14]
 //   --fps     frames per second of the video: smoothness comes from here, never from speeding up a finished file
@@ -17,7 +17,7 @@ const {spawn, execFileSync} = require('child_process');
 const path = require('path'), fs = require('fs');
 
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf('--' + k); return i >= 0 ? a.splice(i, 2)[1] : d; };
-const fps = +opt('fps', 60), speed = +opt('speed', 1), mblur = Math.max(1, +opt('mblur', 1)), workers = Math.max(1, +opt('workers', 1));
+const fps = +opt('fps', 120), speed = +opt('speed', 1), mblur = Math.max(1, +opt('mblur', 1)), workers = Math.max(1, +opt('workers', 1));
 const scale = +opt('scale', 1), lead = +opt('lead', 1.2), crf = opt('crf', '14');
 const SCREEN_PAGE = path.resolve(opt('screen', 'work/screen.html')), SCENE_PAGE = path.resolve(opt('scene', 'work/scene.html'));
 const [sw, sh] = opt('screen-size', '375x815').split('x').map(Number), SCREEN = {w: sw, h: sh};
@@ -58,7 +58,9 @@ const total = dur => Math.round((dur / speed + lead) * fps);                    
 const timeline = f => Math.max(0, f / fps - lead) * speed;                      // the animation's time at frame f
 
 async function renderChunk(f0, f1, file) {
-  const browser = await chromium.launch({args: ['--force-color-profile=srgb', '--disable-lcd-text', '--allow-file-access-from-files', ...GPU]});
+  // rAF unthrottled: the 3-frame settle after each seek takes milliseconds instead of ~50 ms; frames stay bit-identical
+  const browser = await chromium.launch({args: ['--force-color-profile=srgb', '--disable-lcd-text', '--allow-file-access-from-files',
+    '--disable-gpu-vsync', '--disable-frame-rate-limit', ...GPU]});
   const screen = await open(browser, screenUrl(), {width: SCREEN.w, height: SCREEN.h}, SCREEN_DSF);
   const scene = await open(browser, `file://${SCENE_PAGE}?format=${W > H * 1.5 ? '16x9' : '4x3'}`, {width: W, height: H}, scale);
   const shootScreen = await capturer(screen, SCREEN.w, SCREEN.h, SCREEN_DSF), shootScene = await capturer(scene, W, H, scale);

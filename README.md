@@ -61,7 +61,7 @@ plugins/design-skills/
     verstak/          SKILL.md, references/
     knowledge-base/   SKILL.md — оглавление и правила, references/ — разделы
     god-writer/       SKILL.md, references/ — правила и примеры, scripts/ — сбор строк и линтер, tests/
-    feature-motion/   SKILL.md — правила, процесс и код кита; GUIDE.md — что умеет и как решает, для пользователя; kit/ — 3D-телефон iPhone 17 Pro Max и выдача под площадки; sound/ — звуковой кит на Python, библиотека SFX во FLAC, рецепты, тесты
+    feature-motion/   SKILL.md — правила, процесс и код кита; GUIDE.md — что умеет и как решает, для пользователя; kit/ — 3D-телефон iPhone 17 Pro Max, финальный MOV 120 к/с и выдача под площадки; sound/ — звуковой кит на Python, библиотека SFX во FLAC, рецепты, тесты
     fx/               SKILL.md — каталог эффектов и правила; lib/ — эффекты, демо и проверка в браузере, lib/vendor/ — Distortion Waves (MIT); tests/ — тесты логики
     skill-router/     SKILL.md — какие скиллы брать и в каком порядке
     showtime/         SKILL.md, docs/, scripts/, assets/ — рамки iPhone, фоны, кольцо тапа; из mishanaer/showtime

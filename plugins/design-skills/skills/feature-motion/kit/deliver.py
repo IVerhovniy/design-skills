@@ -83,13 +83,16 @@ def encode(src, out, prof, anti=6):
     return out, (w, h)
 
 
+THREADS = os.cpu_count() or 4   # libvmaf runs on one core by default: 5× slower, same numbers
+
+
 def _metric(dist, ref, feature=None, ss=0.0, t=10.0):
     with tempfile.NamedTemporaryFile(suffix='.json', delete=False) as tf: log = tf.name
     if feature:   # CAMBI — без эталона: файл сравнивается сам с собой
-        graph = f"[0:v]format=yuv420p[d];[1:v]format=yuv420p[r];[d][r]libvmaf=feature=name={feature}:log_fmt=json:log_path={log}"
+        graph = f"[0:v]format=yuv420p[d];[1:v]format=yuv420p[r];[d][r]libvmaf=feature=name={feature}:log_fmt=json:log_path={log}:n_threads={THREADS}"
     else:         # VMAF к мастеру: мастер уменьшается до размера файла
         graph = (f"[1:v][0:v]scale2ref=flags=lanczos[r][d];[d]format=yuv420p[d2];[r]format=yuv420p[r2];"
-                 f"[d2][r2]libvmaf=log_fmt=json:log_path={log}")
+                 f"[d2][r2]libvmaf=log_fmt=json:log_path={log}:n_threads={THREADS}")
     subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(ss), '-t', str(t), '-i', dist, '-ss', str(ss), '-t', str(t), '-i', ref,
                     '-lavfi', graph, '-f', 'null', '-'], check=True)
     d = json.load(open(log))['pooled_metrics']; os.remove(log)
