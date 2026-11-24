@@ -361,9 +361,9 @@ _REF = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def test_soft_random_numbers_match_cuelume_js():
-    r = Z._seeded(3110)
+    r = D.seeded(3110)
     assert [r(), r(), r()] == _REF['seeded3110']                       # те же числа, что в JS, бит в бит
-    assert Z._seed_of(_REF['seedOf']['text']) == _REF['seedOf']['value']
+    assert D.seed_of(_REF['seedOf']['text']) == _REF['seedOf']['value']
     assert np.array_equal(Z._assets()['noise'][:4], _REF['noise4'])
 
 
@@ -374,6 +374,18 @@ def test_soft_cuelume_matches_its_own_renderer():
             y = Z.cue(theme, cue, ch)
             assert len(y) == ref['length']
             assert np.max(np.abs(y[ref['index']] - ref[side])) < 1e-6 * ref['peak'] + 1e-9   # float32 у оригинала
+
+
+def test_shared_ring_ramp_and_soft_clip():
+    t = np.arange(48000) / 48000
+    g = D.ring(t, 1.0, 0.01, 0.3)
+    assert abs(g[480] - 1) < 1e-3 and abs(20 * np.log10(g[int(0.31 * 48000)]) + 60) < 0.2   # −60 дБ через decay после атаки
+    f = D.ramp_exp(400, 100, 0, 1, np.array([0, 0.5, 1]))
+    assert np.allclose(f, [400, 200, 100])                              # середина — среднее геометрическое
+    y = S.soft_clip(np.linspace(-2, 2, 4001))
+    assert np.max(np.abs(y)) <= 1 and np.allclose(S.soft_clip(np.array([0.5])), 0.5)
+    w = D.fourier('square', np.cumsum(np.full(4800, 2 * np.pi * 5000 / 48000)), 5000)
+    assert np.abs(np.fft.rfft(w))[np.fft.rfftfreq(4800, 1 / 48000) > 24000 - 100].max() < 1e-6 * np.abs(np.fft.rfft(w)).max() + 1e-9
 
 
 def test_soft_cuelume_emphasis_and_walk_match_its_renderer():
