@@ -6,26 +6,30 @@
 //   scene page:  window.__frame(src) — lays the screen picture onto the phone (an <img> in #p3screen), and window.__ready
 // usage: GPU=metal node kit/render2pass.cjs out/master.mp4 [--fps 120] [--speed 1] [--mblur 1] [--workers 3] [--scale 2]
 //          [--screen work/screen.html] [--scene work/scene.html] [--screen-size 375x815] [--screen-dsf 1.725]
-//          [--stage 1440x1080] [--lead 1.2] [--crf 14]
+//          [--stage 1440x1080] [--lead 1.2] [--crf 14] [--from 0] [--to <s>]
 //   --fps     frames per second of the video: smoothness comes from here, never from speeding up a finished file
 //   --speed   how fast the timeline plays (1.75 — 1.75× faster): every frame is still a real moment of the animation
 //   --mblur   moments blended into each frame (motion blur, shutter 180°); at 120 fps 1 is enough, at 30–60 fps 2–4
-//   --workers parallel renders of consecutive chunks, joined without re-encoding (Apple Silicon: 3 is a good start)
+//   --workers parallel renders of consecutive pieces, joined without re-encoding (Apple Silicon: 3)
 //   --lead    holds the first frame for that long: Telegram may cut the very start of a video
+//   --from/--to  a span of the video, s: to review fixes render only the pieces around them (§7); the whole video — only the final
+// The scene is not seeked: the phone stands still and only the screen changes. A frame whose screen is the same as the last one
+// is therefore the same frame, and it is reused instead of shot again.
 const {chromium} = require('playwright');
 const {spawn, execFileSync} = require('child_process');
 const path = require('path'), fs = require('fs');
 
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf('--' + k); return i >= 0 ? a.splice(i, 2)[1] : d; };
-const fps = +opt('fps', 120), speed = +opt('speed', 1), mblur = Math.max(1, +opt('mblur', 1)), workers = Math.max(1, +opt('workers', 1));
+const fps = +opt('fps', 120), speed = +opt('speed', 1), mblur = Math.max(1, +opt('mblur', 1)), workers = Math.max(1, +opt('workers', 3));
 const scale = +opt('scale', 1), lead = +opt('lead', 1.2), crf = opt('crf', '14');
 const SCREEN_PAGE = path.resolve(opt('screen', 'work/screen.html')), SCENE_PAGE = path.resolve(opt('scene', 'work/scene.html'));
 const [sw, sh] = opt('screen-size', '375x815').split('x').map(Number), SCREEN = {w: sw, h: sh};
 const [W, H] = opt('stage', '1440x1080').split('x').map(Number);
 // screen px per design px: about its on-screen size, ×1.5 more for supersampling (the 3D phone shows the screen ×1.15)
 const SCREEN_DSF = +opt('screen-dsf', 1.15 * 1.5) * scale;
-const part = opt('frames', null), out = path.resolve(a[0]);                     // --frames a:b — a chunk, set by the parent
-const ROOT = process.cwd();
+const from = +opt('from', 0), to = opt('to', null);
+const chunk = opt('chunk', null), out = path.resolve(a[0]);                     // --chunk k/K — the k-th of K pieces, set by the parent
+const ROOT = process.cwd(), BOOT = +process.env.BOOT || Date.now(), CUES = path.resolve(opt('cues', out.replace(/\.mp4$/, '') + '.cues.json'));
 const GPU = process.env.GPU === 'metal' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--enable-unsafe-swiftshader'];
 const ENCODE = ['-c:v', 'libx264', '-preset', 'medium', '-crf', crf, '-movflags', '+faststart',
   // RGB → YUV with the BT.709 matrix and tagged as such: players read HD as BT.709, the default BT.601 washes out pinks
@@ -53,22 +57,33 @@ async function open(browser, url, viewport, dsf) {
   p.on('pageerror', e => { console.error('[pageerror]', e.message); process.exit(2); });
   await p.goto(url); await p.waitForFunction('window.__ready === true', null, {timeout: 90000}); return p;
 }
-const screenUrl = () => 'file://' + SCREEN_PAGE + `?speed=${speed}`;
+const screenUrl = () => 'file://' + SCREEN_PAGE + `?speed=${speed}`, sceneUrl = () => `file://${SCENE_PAGE}?format=${W > H * 1.5 ? '16x9' : '4x3'}`;
 const total = dur => Math.round((dur / speed + lead) * fps);                    // frames of the whole video
 const timeline = f => Math.max(0, f / fps - lead) * speed;                      // the animation's time at frame f
 
-async function renderChunk(f0, f1, file) {
+async function renderChunk(k, K, file) {
   // rAF unthrottled: the 3-frame settle after each seek takes milliseconds instead of ~50 ms; frames stay bit-identical
   const browser = await chromium.launch({args: ['--force-color-profile=srgb', '--disable-lcd-text', '--allow-file-access-from-files',
     '--disable-gpu-vsync', '--disable-frame-rate-limit', ...GPU]});
+  // one page after the other: loaded at once, the screen page now and then settled into slightly different frames (measured)
   const screen = await open(browser, screenUrl(), {width: SCREEN.w, height: SCREEN.h}, SCREEN_DSF);
-  const scene = await open(browser, `file://${SCENE_PAGE}?format=${W > H * 1.5 ? '16x9' : '4x3'}`, {width: W, height: H}, scale);
+  const scene = await open(browser, sceneUrl(), {width: W, height: H}, scale);
+  // every process reads the length itself, so none waits for another; they all get the same pieces of the same span
+  const n = total(await screen.evaluate('window.__duration')), F0 = Math.min(n, Math.round(from * fps)), F1 = to == null ? n : Math.min(n, Math.round(+to * fps));
+  const f0 = F0 + Math.round((F1 - F0) * k / K), f1 = F0 + Math.round((F1 - F0) * (k + 1) / K);
+  if (k === 0) {                                                                // the sound cues, in the time of the video (or of the span)
+    const cues = await screen.evaluate('window.__cues || []');
+    fs.writeFileSync(CUES, JSON.stringify(cues.map(c => ({...c, at: +(c.at / speed + lead - F0 / fps).toFixed(3)}))
+      .filter(c => c.at >= 0 && c.at <= (F1 - F0) / fps), null, 1));
+    console.log(`${F1 - F0} frames at ${fps} fps (${((F1 - F0) / fps).toFixed(2)} s from ${(F0 / fps).toFixed(2)} s), speed ×${speed}, motion blur ${mblur}, ${K} worker(s)`);
+  }
   const shootScreen = await capturer(screen, SCREEN.w, SCREEN.h, SCREEN_DSF), shootScene = await capturer(scene, W, H, scale);
   const blend = mblur > 1 ? `tmix=frames=${mblur},select='not(mod(n+1\\,${mblur}))',setpts=N/${fps}/TB,` : '';
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps * mblur), '-i', '-',
     '-vf', `${blend}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-r', String(fps), ...ENCODE, file], {stdio: ['pipe', 'inherit', 'inherit']});
-  const t0 = Date.now(); let last = {t: null, png: null};
+  const t0 = Date.now(); let last = {t: null, screen: null, png: null}, reused = 0;
   const T = {seek: 0, screen: 0, frame: 0, scene: 0, write: 0}, lap = (k, t) => { T[k] += Date.now() - t; return Date.now(); };   // PROFILE=1
+  if (process.env.PROFILE) console.error(`\n[${k}] ready to shoot after ${((t0 - BOOT) / 1000).toFixed(1)} s`);
   for (let f = f0; f < f1; f++) {
     for (let s = 0; s < mblur; s++) {
       const t = mblur > 1 ? Math.max(0, timeline(f) + (s / (mblur - 1) - 0.5) * 0.5 * speed / fps) : timeline(f);
@@ -76,8 +91,11 @@ async function renderChunk(f0, f1, file) {
       if (t !== last.t) {                                                       // the lead repeats one moment: shoot it once
         await screen.evaluate(t => window.__seek(t), t); await screen.evaluate(settle); c = lap('seek', c);
         const b64 = await shootScreen(); c = lap('screen', c);
-        await scene.evaluate(b => window.__frame('data:image/png;base64,' + b), b64); await scene.evaluate(settle); c = lap('frame', c);
-        last = {t, png: Buffer.from(await shootScene(), 'base64')}; c = lap('scene', c);
+        if (b64 === last.screen) { last.t = t; reused++; }                      // the same screen on a still phone: the same frame
+        else {
+          await scene.evaluate(b => window.__frame('data:image/png;base64,' + b), b64); await scene.evaluate(settle); c = lap('frame', c);
+          last = {t, screen: b64, png: Buffer.from(await shootScene(), 'base64')}; c = lap('scene', c);
+        }
       }
       if (!ff.stdin.write(last.png)) await new Promise(r => ff.stdin.once('drain', r));
       lap('write', c);
@@ -86,36 +104,32 @@ async function renderChunk(f0, f1, file) {
   }
   ff.stdin.end(); await new Promise(r => ff.on('close', r));
   if (process.env.PROFILE) console.error('\nms per frame:', Object.entries(T).map(([k, v]) => `${k} ${(v / (f1 - f0) / mblur).toFixed(0)}`).join(', '),
-    `| total ${((Date.now() - t0) / (f1 - f0)).toFixed(0)}`);
+    `| total ${((Date.now() - t0) / (f1 - f0)).toFixed(0)} | reused ${reused} of ${f1 - f0}`);
   await browser.close();
 }
 
+/* K processes render K consecutive pieces of [from, to) at once, each with its own browser; the pieces are joined without
+   re-encoding. Every process reads the video's length itself, so they all start right away. */
+async function renderPieces(K, file, from, to, cues) {
+  const t0 = Date.now(), parts = [...Array(K)].map((_, k) => file.replace(/\.mp4$/, `.part${k}.mp4`));
+  await Promise.all(parts.map((piece, k) => new Promise((ok, fail) => {
+    const args = [__filename, piece, '--chunk', `${k}/${K}`, '--fps', fps, '--speed', speed, '--mblur', mblur, '--scale', scale,
+      '--screen', SCREEN_PAGE, '--scene', SCENE_PAGE, '--screen-size', `${SCREEN.w}x${SCREEN.h}`, '--screen-dsf', SCREEN_DSF / scale,
+      '--stage', `${W}x${H}`, '--lead', lead, '--crf', crf, '--from', from, ...(to == null ? [] : ['--to', to]), '--cues', cues].map(String);
+    spawn(process.execPath, args, {stdio: 'inherit', env: {...process.env, BOOT: String(t0)}})
+      .on('close', code => code ? fail(new Error(`piece ${k}: exit ${code}`)) : ok());
+  })));
+  const list = file.replace(/\.mp4$/, '.parts.txt');
+  fs.writeFileSync(list, parts.map(p => `file '${p}'`).join('\n'));
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', file]);
+  for (const p of [...parts, list]) fs.unlinkSync(p);
+}
+
 (async () => {
-  if (part) { const [f0, f1] = part.split(':').map(Number); await renderChunk(f0, f1, out); return; }
-  const t0 = Date.now();
-  // the timeline's length and its sound cues come from the screen page
-  const browser = await chromium.launch({args: ['--allow-file-access-from-files', ...GPU]});
-  const page = await open(browser, screenUrl(), {width: SCREEN.w, height: SCREEN.h}, 1);
-  const duration = await page.evaluate('window.__duration'), cues = await page.evaluate('window.__cues || []');
-  await browser.close();
-  const n = total(duration);
+  if (chunk) { const [k, K] = chunk.split('/').map(Number); await renderChunk(k, K, out); return; }
   fs.mkdirSync(path.dirname(out), {recursive: true});
-  fs.writeFileSync(out.replace(/\.mp4$/, '') + '.cues.json',
-    JSON.stringify(cues.map(c => ({...c, at: +(c.at / speed + lead).toFixed(3)})), null, 1));
-  console.log(`${n} frames at ${fps} fps (${(n / fps).toFixed(2)} s), speed ×${speed}, motion blur ${mblur}, ${workers} worker(s)`);
-  if (workers === 1) await renderChunk(0, n, out);
-  else {                                                                        // consecutive chunks, each its own process
-    const cut = k => Math.round(n * k / workers), parts = [...Array(workers)].map((_, k) => out.replace(/\.mp4$/, `.part${k}.mp4`));
-    await Promise.all(parts.map((file, k) => new Promise((ok, fail) => {
-      const args = [__filename, file, '--frames', `${cut(k)}:${cut(k + 1)}`, '--fps', fps, '--speed', speed, '--mblur', mblur, '--scale', scale,
-        '--screen', SCREEN_PAGE, '--scene', SCENE_PAGE, '--screen-size', `${SCREEN.w}x${SCREEN.h}`, '--screen-dsf', SCREEN_DSF / scale,
-        '--stage', `${W}x${H}`, '--lead', lead, '--crf', crf].map(String);
-      spawn(process.execPath, args, {stdio: 'inherit', env: process.env}).on('close', code => code ? fail(new Error(`chunk ${k}: exit ${code}`)) : ok());
-    })));
-    const list = out.replace(/\.mp4$/, '.parts.txt');
-    fs.writeFileSync(list, parts.map(p => `file '${p}'`).join('\n'));
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', out]);
-    for (const p of [...parts, list]) fs.unlinkSync(p);
-  }
-  console.log(`\n→ ${path.relative(ROOT, out)}  ${n} frames, ${cues.length} cues, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  const t0 = Date.now();
+  if (workers === 1) await renderChunk(0, 1, out);
+  else await renderPieces(workers, out, from, to, CUES);
+  console.log(`\n→ ${path.relative(ROOT, out)}  ${JSON.parse(fs.readFileSync(CUES)).length} cues, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 })();
