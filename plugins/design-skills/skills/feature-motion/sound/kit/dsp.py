@@ -101,6 +101,63 @@ def phasor(f, n, phase0=0.0):
     return (np.cumsum(dt) - dt[0] + phase0) % 1, dt
 
 
+def ramp_exp(v0, v1, t0, t1, t):
+    """Экспоненциальная рампа Web Audio: v0·(v1/v0)^((t−t0)/(t1−t0)) на [t0, t1], до — v0, после — v1. Частота и громкость
+    идут по ней ровно для слуха: равные доли времени — равные интервалы и децибелы."""
+    k = np.clip((np.asarray(t, float) - t0)/max(t1 - t0, 1e-12), 0, 1)
+    return v0*(v1/v0)**k
+
+
+def ring(t, peak, attack, decay):
+    """Огибающая мягкого звука: линейная атака до peak за attack с, затем экспонентой −60 дБ за decay с (как у cuelume).
+    decay — «время до тишины», понятнее кривизны сегмента."""
+    t = np.asarray(t, float)
+    return np.where(t < 0, 0.0, np.where(t < attack, peak*t/max(attack, 1e-12), peak*np.exp((attack - t)*3*np.log(10)/decay)))
+
+
+def _fourier_coef(kind, n):
+    if kind == 'tri': return 8*np.sin(n*np.pi/2)/(np.pi*n)**2
+    if kind == 'square': return 2/(n*np.pi)*(1 - (-1)**n)
+    return (-1)**(n + 1)*2/(n*np.pi)                                    # saw
+
+
+_FOURIER_NORM = {}
+def fourier(kind, phase, f, sr=None):
+    """Форма по точному ряду Фурье (как встроенные формы Web Audio): гармоники только ниже Найквиста по мгновенной частоте,
+    пик нормирован по полному ряду (2048 гармоник). Чище polyBLEP для коротких звуков; phase — радианы, f — Гц по отсчётам."""
+    sr = sr or SR; f = np.broadcast_to(np.asarray(f, float), np.shape(phase))
+    if kind == 'sine': return np.sin(phase)
+    if kind not in _FOURIER_NORM:
+        ph = np.linspace(0, TAU, 8192, endpoint=False)
+        _FOURIER_NORM[kind] = float(np.abs(sum(_fourier_coef(kind, n)*np.sin(n*ph) for n in range(1, 2049) if _fourier_coef(kind, n))).max())
+    out = np.zeros(np.shape(phase))
+    for n in range(1, int(sr/2/max(float(np.min(f)), 1)) + 1):
+        b = _fourier_coef(kind, n)
+        if b: out += b*np.sin(n*phase)*(n*f < sr/2)
+    return out/_FOURIER_NORM[kind]
+
+
+def seeded(seed):
+    """Генератор чисел с зерном (mulberry32, как у cuelume): одно зерно — одни числа в Python и в JS."""
+    i32 = lambda v: ((v & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000
+    imul = lambda a, b: i32((a & 0xFFFFFFFF)*(b & 0xFFFFFFFF))
+    state = seed & 0xFFFFFFFF
+    def rand():
+        nonlocal state
+        state = (state + 0x6D2B79F5) & 0xFFFFFFFF
+        m = imul(i32(state ^ (state >> 15)), i32(1 | state))
+        m = i32((m + imul(i32(m ^ ((m & 0xFFFFFFFF) >> 7)), i32(61 | m))) ^ m)
+        return ((m ^ ((m & 0xFFFFFFFF) >> 14)) & 0xFFFFFFFF)/2**32
+    return rand
+
+
+def seed_of(text):
+    """Зерно из строки (FNV-1a, как у cuelume)."""
+    h = 2166136261
+    for ch in text: h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+    return h - (1 << 32) if h & 0x80000000 else h
+
+
 def _blep(t, dt):
     y = np.zeros_like(t); a = t < dt; b = t > 1 - dt
     x = t[a]/dt[a]; y[a] = x + x - x*x - 1

@@ -281,6 +281,31 @@ def gated(x, mode='plate', decay=1.8, hold=0.28, release=0.015, wet=-6.0, dry=Tr
 
 
 # ── библиотека импульсов ────────────────────────────────────────────────────
+def small_room_ir(seed=3110, sr=None, seconds=0.25, predelay=0.008, lowpass=3500, decay_db=60):
+    """Маленькая общая комната мягкого интерфейса (как у cuelume): плотная россыпь отражений из шума с зерном, первое через
+    predelay, спад decay_db за seconds, глухие стены lowpass. Энергия импульса — 1. Каналы стерео — разные seed (3110, 5639)."""
+    import dsp as D
+    sr = sr or S.SR; r = D.seeded(seed); fall = (decay_db/20)*np.log(10); n = int(seconds*48000)
+    refl = np.zeros(n, np.float32)
+    for i in range(n):
+        t = i/48000
+        refl[i] = 0 if t < predelay else (2*r() - 1)*np.exp(-fall*t/seconds)
+    refl = refl.astype(np.float64); scale = 1/np.sqrt(np.sum(refl**2)); imp = np.zeros(int(seconds*sr), np.float32)
+    at = np.arange(n)/48000*sr; k = np.floor(at).astype(int); late = at - k
+    for i in range(n):                                                  # отражения на сетку sr (при 48 кГц — по отсчёту)
+        if k[i] < len(imp): imp[k[i]] += np.float32(refl[i]*scale*(1 - late[i]))
+        if late[i] and k[i] + 1 < len(imp): imp[k[i] + 1] += np.float32(refl[i]*scale*late[i])
+    return S.biquad_sweep(imp.astype(np.float64), 'lp', lowpass, q=S.q_db(-3), sr=sr)
+
+
+def small_room(x, send=0.08, sr=None):
+    """Посыл в маленькую общую комнату: стерео, −22 дБ по умолчанию. Результатам (успех, готово) — send вдвое больше."""
+    from scipy.signal import fftconvolve
+    m = S.mono(x) if np.ndim(x) == 2 else x
+    wet = np.stack([fftconvolve(m, small_room_ir(s, sr))[:len(m)] for s in (3110, 5639)], 1)
+    return (np.stack([m, m], 1) if np.ndim(x) == 1 else x) + wet*send
+
+
 def _lib_root():
     import library as L
     return os.path.join(L.ROOT, 'ir')

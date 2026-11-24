@@ -174,9 +174,10 @@ def vary(x, st=1.0, gain_db=1.5, seed=None):
 
 
 # ── эквалайзер (биквады RBJ) ────────────────────────────────────────────────
-def biquad(kind, f, g=0.0, q=0.707):
-    """Одна секция SOS. kind: lp, hp, bp, notch, peak, low (шельф), high (шельф). g в дБ."""
-    A = 10**(g/40); w = 2*np.pi*f/SR; c, s = np.cos(w), np.sin(w); al = s/(2*q)
+def biquad(kind, f, g=0.0, q=0.707, sr=None):
+    """Одна секция SOS (RBJ, те же формулы, что у Web Audio). kind: lp, hp, bp, notch, peak, low (шельф), high (шельф). g в дБ.
+    Частота выше Найквиста прижимается к нему."""
+    sr = sr or SR; A = 10**(g/40); w = 2*np.pi*min(f, sr/2 - 1)/sr; c, s = np.cos(w), np.sin(w); al = s/(2*q)
     if kind == 'lp':    b = [(1-c)/2, 1-c, (1-c)/2]; a = [1+al, -2*c, 1-al]
     elif kind == 'hp':  b = [(1+c)/2, -(1+c), (1+c)/2]; a = [1+al, -2*c, 1-al]
     elif kind == 'bp':  b = [al, 0, -al]; a = [1+al, -2*c, 1-al]
@@ -192,6 +193,31 @@ def biquad(kind, f, g=0.0, q=0.707):
         a = [(A+1)-(A-1)*c+k, 2*((A-1)-(A+1)*c), (A+1)-(A-1)*c-k]
     else: raise ValueError(kind)
     return np.r_[np.array(b)/a[0], np.array(a)/a[0]]
+
+
+def q_db(q):
+    """Добротность Web Audio у lowpass и highpass задана в дБ: −3 дБ ≈ 0,707 (Баттерворт)."""
+    return 10**(q/20)
+
+
+def biquad_sweep(x, kind, f, q=0.707, sr=None, block=32):
+    """Биквад с частотой, меняющейся во времени (f — массив по отсчётам): коэффициенты в начале каждого блока, прошлые
+    вход и выход переходят в следующий блок (прямая форма I, как у Web Audio и cuelume). f числом — обычный фильтр."""
+    if np.ndim(f) == 0:
+        s = biquad(kind, float(f), q=q, sr=sr); return sg.lfilter(s[:3], s[3:], x)
+    y = np.zeros(len(x)); xs, ys = [0.0, 0.0], [0.0, 0.0]
+    for i in range(0, len(x), block):
+        s = biquad(kind, float(f[i]), q=q, sr=sr); b, a = s[:3], s[3:]
+        yb, _ = sg.lfilter(b, a, x[i:i + block], zi=sg.lfiltic(b, a, ys, xs)); y[i:i + block] = yb
+        seg = np.concatenate([[xs[1], xs[0]], x[i:i + block]]); out = np.concatenate([[ys[1], ys[0]], yb])
+        xs, ys = [seg[-1], seg[-2]], [out[-1], out[-2]]
+    return y
+
+
+def soft_clip(x, knee=0.7):
+    """Мягкий клип выхода (как у cuelume): до колена — без изменений, выше — плавное плечо к 1, без жёсткого среза."""
+    over = np.abs(x) - knee; shoulder = 1 - knee
+    return np.where(over <= 0, x, np.sign(x)*(knee + over - over**2/(2*shoulder)))
 
 
 def eq(x, *bands):
