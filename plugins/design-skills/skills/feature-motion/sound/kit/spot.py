@@ -60,7 +60,7 @@ AUTO_MODE = [('build', r'coin|add|plus|collect|level|step|success|count|score|st
              ('fall', r'minus|remove|delete|off|down|lose|empty'),
              ('neutral', r'.')]
 TARGET = {'press': -12.0, 'appear': -11.0, 'impact': -9.0, 'pass': -16.0, 'rise': -14.0, 'other': -10.0}
-TARGET_HERO, TARGET_TICK, TICK = -7.0, -22.0, r'type|key|tick'   # пик клипа до мастера, дБFS; набор текста — тихо
+TARGET_HERO, TARGET_TICK, TICK = -7.0, -22.0, r'^(type|key|tick)(?![a-z])'   # пик клипа до мастера, дБФС; набор текста — тихо (имя начинается с type/key/tick: «stick» — не набор)
 BED_RMS = -27.0                                                   # подложка при полном движении, дБFS RMS (эталон: −26…−28)
 DEFAULT_BUSES = {'ui': ['small_room', -16, {}], 'hero': ['hall_80s', -12, {}]}
 MODES_RU = {'lead': 'главное первое', 'neutral': 'живые дубли', 'build': 'нарастание', 'fall': 'убывание', 'answer': 'вопрос и ответ',
@@ -415,6 +415,7 @@ def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
         o = {**names.get(c['name'], {}), **per.get(c['i'], {})}
         c['cls'] = o.get('cls', c['cls']); c['role'] = o.get('role', ROLE_OF[c['cls']]); c['sync'] = o.get('sync', SYNC[c['cls']])
         c['glide_set'] = o.get('glide'); c['silent'] = o.get('silent', c.get('auto_quiet', False)); c['weight'] = o.get('weight', 0); c['distance'] = o.get('distance', 'mid')
+        c['detune'] = o.get('detune', True)                    # false — тональный звук: дубли меняют громкость и тембр, но не высоту
         if o.get('detached'): c['conf'] = 0.0                  # звук не про DOM-элемент (3D, фон, общий акцент) — замеры не применять
         c['src'] = o.get('src') or (names.get(c['name'], {}).get('src')) or os.path.join(sfx_dir, c['name'] + '.wav')
     series = _series(cues, it.get('series', []))
@@ -438,10 +439,12 @@ def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
         s = c['series']; r = recipe(s['mode'], s['k'], s['n'], s.get('range'))
         if s['mode'] == 'neutral' or s['mode'] == 'single':
             st, ga, ti, at_ = TAKES[g % len(TAKES)]; extra = 0.07*(g//len(TAKES))
+            if not c['detune']: st = extra = 0.0
             r.update(st=r['st'] + st + extra, gain=r['gain'] + ga, tilt=r['tilt'] + ti, attack=r['attack'] + at_)
             if g: why.append(f"{'повтор' if s['mode'] == 'single' else 'дубль'} {g + 1}: {_fmt(st + extra, ' пт')}, {_fmt(ga, ' дБ')}, тембр {_fmt(ti, ' дБ')}")
         else:
             st, ga, ti, at_ = (0.4*v for v in TAKES[g % len(TAKES)])
+            if not c['detune']: st = 0.0
             r.update(st=r['st'] + st, gain=r['gain'] + ga, tilt=r['tilt'] + ti, attack=r['attack'] + at_)
             why.append(f"серия «{MODES_RU[s['mode']]}» {s['k'] + 1}/{s['n']}: {_fmt(r['st'], ' пт')}, громкость {_fmt(r['gain'], ' дБ')}, "
                        f"тембр {_fmt(r['tilt'], ' дБ')}" + (f", сатурация {_fmt(r['sat'], ' дБ')}" if r['sat'] else '')
@@ -598,8 +601,8 @@ STYLES = {  # звуковой профиль жанра (brief.py GENRES): из
     # tight — предел длины звука по классам, с (отрывистые жанры: звук не тянется в следующее событие)
     '_dark':            dict(bed=['dark_drone_low_01'], band=(28, 700), harm=True, bed_level=0, floor=-30, swell=30, drops='final', music='under',
                              glide=0, passes='auto', pass_src='cine_whoosh_low_01', pass_band=(120, 1000), tails='hero', level={}, wet=0, decay=1.0, appear_send=2, tight=None),
-    'product_calm':     dict(bed=['synth:room_tone(dur={d}, kind="air")'], band=(150, None), harm=False, bed_level=-8, floor=-30, swell=16,
-                             drops='final', music='off', glide=0, passes='off', pass_src='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)', pass_band=(300, None), tails='hero',
+    'product_calm':     dict(bed=[], band=(150, None), harm=False, bed_level=-8, floor=-30, swell=0,   # почти тишина: без подложки (§6.1)
+                             drops='none', music='off', glide=0, passes='off', pass_src='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)', pass_band=(300, None), tails='off',
                              level={'press': -1}, wet=-2, decay=0.9, appear_send=1, tight=None),
     'promo_energetic':  dict(bed=['cine_swell_low_01'], band=(28, 900), harm=True, bed_level=-2, floor=-30, swell=26, drops='hero', music='off',
                              glide=3, passes='auto', pass_src='cine_whoosh_low_01', pass_band=(120, 1500), tails='off',

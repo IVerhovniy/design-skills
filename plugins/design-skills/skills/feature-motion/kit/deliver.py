@@ -74,11 +74,12 @@ def encode(src, out, prof, anti=6):
                '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1', *audio, '-movflags', '+faststart']
     else:
         rate = ['-maxrate', P['maxrate'], '-bufsize', str(int(P['maxrate'][:-1])*2) + 'M'] if P['maxrate'] else []
-        level = '5.1' if max(w, h) > 1920 else '4.2'
+        level = '5.2' if fps > 60 else '5.1' if max(w, h) > 1920 else '4.2'       # 120 к/с — уровень 5.2, иначе часть плееров не откроет файл
         cmd = ['-vf', vf_chain(w, h, anti), '-c:v', 'libx264', '-preset', 'slow', '-crf', str(P['crf']), *rate,
                '-profile:v', 'high', '-level', level, '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15',
                '-pix_fmt', 'yuv420p', *audio, '-movflags', '+faststart']
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, *cmd, *C709, out], check=True)
+    # время кадров не трогать: ролик с разной скоростью участков сохраняет все кадры, а не приводится к одной частоте
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, *cmd, '-fps_mode', 'passthrough', *C709, out], check=True)
     return out, (w, h)
 
 
