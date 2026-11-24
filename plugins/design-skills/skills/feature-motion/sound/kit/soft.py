@@ -5,12 +5,14 @@
 экспоненциальным спадом, в одной общей маленькой комнате. По ним учимся микшировать мягкий интерфейс
 (SOUND_DIRECTION.md, раздел «Эталон мягкого интерфейса»). Рецепты — данные в soft/, синтез — здесь, на numpy:
   bencho.json  — 30 звуков бесплатного плана Bencho (MIT, © 2026 Lorenzo Cabra), голоса Web Audio;
-  cuelume.json — 4 темы × 14 сигналов cuelume 0.2.9 (MIT, © 2026 Daniel Belyi), слои при обычной силе нажатия.
+  cuelume.json — 4 темы × 14 сигналов cuelume 0.2.9 (MIT, © 2026 Daniel Belyi), слои для каждой силы нажатия
+                 (subtle, normal, strong) и шага повторов (у 12 сигналов три шага вверх по нотам).
 Повторяют исходные движки: Bencho — правила Web Audio (рампы, биквады, генераторы без наложения частот);
 cuelume — построчно его эталонный рендер scripts/sound.mjs (тот же шум с зерном, та же комната, тот же выход).
 
     python3 soft.py list                       все звуки: имя, длительность, уровень
-    python3 soft.py render <имя> out.wav       один звук, 48 кГц (имя: bencho.paid, cuelume.bubble.tap …)
+    python3 soft.py render <имя> out.wav       один звук, 48 кГц (имя: bencho.paid, cuelume.bubble.tap,
+                                               cuelume.press.tap/strong/1 — сила нажатия и шаг повтора)
     python3 soft.py all <папка>                все 86 в WAV
 
 Модуль:  import soft;  x = soft.render('cuelume.default.success')   # стерео, 48 кГц, исходный уровень
@@ -159,12 +161,14 @@ def _assets():
     return _CACHE
 
 
-def cue(theme, name, channel=0):
-    """Сигнал cuelume при обычной силе нажатия, нажатие и отпускание, один канал — как scripts/sound.mjs: render()."""
-    c = CUELUME['cues'][f'{theme}.{name}']; A = _assets(); layers = c['layers']
+def cue(theme, name, channel=0, emphasis='normal', step=0):
+    """Сигнал cuelume, нажатие и отпускание, один канал — как scripts/sound.mjs: render(). emphasis — сила нажатия:
+    subtle (тише, без верхних слоёв), normal, strong; step — шаг серии быстрых повторов (ноты идут вверх по walk)."""
+    c = CUELUME['cues'][f'{theme}.{name}']; A = _assets()
+    layers = c['variants'][f'{emphasis}.{step % len(c["walk"]) if c["walk"] else 0}']
     fall = lambda d: d / ((60 / 20) * math.log(10))
     end = max(l.get('offset', 0) + l['attack'] + l['decay'] + _PAD for l in layers) + _K['ROOM_SECONDS'] + 0.05
-    dry = np.zeros(int(math.ceil(end * _SR))); rand = _seeded(_seed_of(f'{theme}.{name}.normal.both.0'))
+    dry = np.zeros(int(math.ceil(end * _SR))); rand = _seeded(_seed_of(f'{theme}.{name}.{emphasis}.both.0'))
     for l in layers:
         start, n = int(round(l.get('offset', 0) * _SR)), int(round((l['attack'] + l['decay'] + _PAD) * _SR))
         n = min(n, len(dry) - start); t = np.arange(n) / _SR
@@ -197,8 +201,9 @@ def render(name, sr=S.SR):
     kind, rest = name.split('.', 1)
     if kind == 'bencho':
         m = voices(BENCHO['sounds'][rest], sr); return np.stack([m, m], 1)
+    rest, emphasis, step = (rest.split('/') + ['normal', '0'])[:3]                   # cuelume.press.tap/strong/1
     theme, cue_name = rest.split('.')
-    x = np.stack([cue(theme, cue_name, ch) for ch in (0, 1)], 1)
+    x = np.stack([cue(theme, cue_name, ch, emphasis, int(step)) for ch in (0, 1)], 1)
     return x if sr == _SR else sg.resample_poly(x, sr, _SR, axis=0)
 
 

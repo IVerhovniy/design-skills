@@ -2,6 +2,12 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 24.11.2026 — feature-motion: эталон мягкого интерфейса — сила нажатия и шаг повторов
+
+- `soft.py`: у сигналов cuelume — сила нажатия (`subtle`, `normal`, `strong`) и шаг серии повторов (`walk`, у 12 сигналов три ноты вверх); источник `soft:cuelume.press.tap/strong/1`. Все 180 вариантов совпали по отсчётам с рендером cuelume (5,7·10⁻⁸ от пика)
+- SOUND_DIRECTION.md §7: в мягком жанре синтез эталонов вмешивается слоем, серии повторов ведутся шагами эталона, сила — по весу события
+- тест: варианты силы и шага против опорных значений оригинала
+
 ## 24.11.2026 — feature-motion: эталон мягкого интерфейса — Bencho и cuelume
 
 Флагманские звуки мягкого интерфейсного жанра: по ним сводим, их берёт спокойный продуктовый жанр.

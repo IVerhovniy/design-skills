@@ -376,6 +376,15 @@ def test_soft_cuelume_matches_its_own_renderer():
             assert np.max(np.abs(y[ref['index']] - ref[side])) < 1e-6 * ref['peak'] + 1e-9   # float32 у оригинала
 
 
+def test_soft_cuelume_emphasis_and_walk_match_its_renderer():
+    for key, ref in _REF['variants'].items():
+        theme, cue, emphasis, step = key.split('.')
+        y = Z.cue(theme, cue, 0, emphasis, int(step))
+        assert len(y) == ref['length'] and np.max(np.abs(y[ref['index']] - ref['left'])) < 1e-6 * ref['peak'] + 1e-9
+    a, b = Z.render('cuelume.default.tap/subtle/0'), Z.render('cuelume.default.tap/strong/0')
+    assert S.peak(a) < S.peak(b)                                        # сильнее — громче
+
+
 def test_soft_bencho_tones_match_the_engine_in_chrome():
     for name, ref in _REF['bencho'].items():
         y = Z.voices(Z.BENCHO['sounds'][name], ref['sr'])
