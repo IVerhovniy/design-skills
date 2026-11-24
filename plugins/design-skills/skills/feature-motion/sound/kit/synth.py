@@ -251,44 +251,32 @@ def pd_voice(note='A2', dur=1.5, shape='reso_saw', dcw_from=0.9, dcw_to=0.1, dcw
     return _fin(x)
 
 
+SOFT_REFERENCE = {'tap': 'cuelume.bubble.tap', 'pop': 'cuelume.bubble.open', 'type': 'cuelume.bubble.type',
+                  'success': 'cuelume.bubble.success', 'coins': 'bencho.till', 'hit': 'bencho.whisk'}
+
+
 def soft(name='pop', seed=3):
-    """Мягкая интерфейсная палитра кита (как make_sfx.py): чистые тональные звуки — основа игрового и «милого» жанров.
-    tap — стеклянный щелчок с крошечным телом; pop — «блуп» 520→680 Гц; type — тик; whoosh — воздушный свиш 0,5 с;
-    swoosh — короткий; coins — россыпь колокольчиков 2,6–4,6 кГц; riser — тональный подъём 400→900 Гц;
-    success — две ноты маримбы (A5, E6); hit — мягкий низкий тук 130→70 Гц; tear — бумажный разрыв."""
+    """Мягкая палитра кита — одна, на эталоне мягкого интерфейса (soft.py, SOUND_DIRECTION.md §7). Где у эталона есть звук
+    той же роли, берётся он, в стерео и с его уровнем: tap, pop, type, success — cuelume (тема bubble: мягко и «мило»),
+    coins — Bencho till (звон с хвостом 3–5 кГц), hit — Bencho whisk (мягкий низкий тук 124→65 Гц). Своим кодом — только
+    то, чего в эталоне нет: whoosh — воздушный свиш 0,5 с, swoosh — короткий, riser — тональный подъём 400→900 Гц,
+    tear — бумажный разрыв. Их звучание пользователь принял на ролике с маскотом, поэтому они оставлены как были."""
+    if name in SOFT_REFERENCE:
+        import soft as Z
+        return Z.render(SOFT_REFERENCE[name])
     r = np.random.default_rng(seed + sum(map(ord, name))); tt = lambda d: np.arange(int(SR*d))/SR
     def e_(n, a, d):
         e = np.exp(-np.arange(n)/SR/d); k = max(1, int(SR*a)); e[:k] *= np.linspace(0, 1, k); return e
     bp = lambda x, lo, hi: S.eq(x, ('hp', lo), ('lp', hi))
-    if name == 'tap':
-        T = tt(0.06); n = len(T); y = bp(r.normal(size=n), 2500, 7000)*e_(n, .0003, .0025)*.9 + np.sin(2*np.pi*190*T)*e_(n, .001, .012)*.5; pk = .45
-    elif name == 'pop':
-        T = tt(0.12); n = len(T); ph = 2*np.pi*np.cumsum(520 + 160*(1 - np.exp(-T/0.02)))/SR
-        y = S.eq((np.sin(ph) + .18*np.sin(2*ph))*e_(n, .004, .035), ('lp', 3500)); pk = .38
-    elif name == 'type':
-        T = tt(0.03); n = len(T); y = bp(r.normal(size=n), 3000, 8000)*e_(n, .0002, .003); pk = .25
-    elif name == 'whoosh':
+    if name == 'whoosh':
         T = tt(0.5); n = len(T); y = np.zeros(n); seg = 2048
         for i in range(0, n, seg):
             fc = 500 + 2200*(i/n); m = min(seg, n - i); y[i:i + m] = bp(r.normal(size=m), fc*.6, fc*1.6)
         y = S.eq(y*np.sin(np.pi*T/T[-1])**2, ('lp', 6000)); pk = .35
     elif name == 'swoosh':
         T = tt(0.26); y = bp(r.normal(size=len(T)), 1200, 6000)*np.sin(np.pi*T/T[-1])**2; pk = .22
-    elif name == 'coins':
-        y = np.zeros(SR)
-        for _ in range(18):
-            st = int(r.uniform(0, .75)*SR); T = tt(.18); fr = r.uniform(2600, 4600)
-            seg = (np.sin(2*np.pi*fr*T) + .35*np.sin(2*np.pi*fr*2.41*T))*e_(len(T), .001, .05)*r.uniform(.3, 1); y[st:st + len(seg)] += seg[:SR - st]
-        pk = .35
     elif name == 'riser':
         T = tt(0.7); y = np.sin(2*np.pi*np.cumsum(400 + 500*T/T[-1])/SR)*(T/T[-1])**2; pk = .2
-    elif name == 'success':
-        T = tt(0.6); y = np.zeros(len(T))
-        for fr, d in ((880, 0), (1318.5, .09)):
-            k = int(d*SR); T2 = T[:len(T) - k]; y[k:] += (np.sin(2*np.pi*fr*T2) + .25*np.sin(2*np.pi*fr*4*T2))*e_(len(T2), .002, .12)
-        pk = .35
-    elif name == 'hit':
-        T = tt(0.35); y = S.eq(np.sin(2*np.pi*np.cumsum(70 + 60*np.exp(-T/0.03))/SR)*e_(len(T), .002, .09), ('lp', 800)); pk = .5
     elif name == 'tear':
         T = tt(0.24); n = len(T); y = np.zeros(n)
         for g in np.sort(r.uniform(0, .19, 70)):
