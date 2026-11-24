@@ -30,7 +30,9 @@ GENRES = {
         mockup='3d', phone_color='silver',
         name='Продуктовый, спокойный', about='интерфейс крупно, премиальная подача, мало событий, как презентации продуктов',
         character='calm', pace='medium', bpm=(80, 100), transitions=False,
-        space_ui='ui_air', space_hero='plate_bright', hit='cine_hit_warm_02', success='recipe:ui_success_chime',
+        space_ui='ui_air', space_hero='plate_bright', hit='cine_hit_warm_02', success='soft:cuelume.default.success',
+        # эталон мягкого интерфейса (soft.py, SOUND_DIRECTION.md §7): cuelume и бесплатные звуки Bencho
+        overrides=dict(tap='soft:cuelume.default.tap', pop='soft:cuelume.default.open', type='soft:cuelume.default.type', coins='soft:bencho.paid'),
         music='эмбиент, мягкая электроника, без ударных или с лёгким битом', whoosh='synth:whoosh(dur=1.0, peak=0.55, f_lo=400.0, f_hi=5000.0)', swoosh='ui_swipe_bright_01', lufs=-14),
     'promo_energetic': dict(
         mockup='flat', phone_color='orange',

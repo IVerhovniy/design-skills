@@ -432,7 +432,7 @@ def plan(spot, sfx_dir, intent=None, config=None, keep_times=False):
         buses[k] = [v[0], v[1] + style['wet'], opts]
     occ, clips, warn = {}, [], []
     for c in sorted(live, key=lambda c: c['at']):
-        if not os.path.exists(c['src']) and not str(c['src']).startswith(('lib:', 'recipe:', 'synth:', 'resynth:')) and not _in_library(c['src']):
+        if not os.path.exists(c['src']) and not str(c['src']).startswith(('lib:', 'recipe:', 'synth:', 'resynth:', 'soft:')) and not _in_library(c['src']):
             warn.append(f"#{c['i']} {c['name']}: нет файла {c['src']}"); continue
         why = []; g = occ.get(c['src'], 0); occ[c['src']] = g + 1
         base = _target(c) - _peak_db(c['src']) + float(np.clip(0.5*_db(c.get('gain', 0.6)/0.6), -4, 3)) + _style_level(c, style)

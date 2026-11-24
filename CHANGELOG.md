@@ -2,6 +2,21 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 24.11.2026 — feature-motion: эталон мягкого интерфейса — Bencho и cuelume
+
+Флагманские звуки мягкого интерфейсного жанра: по ним сводим, их берёт спокойный продуктовый жанр.
+
+Добавлено
+- `sound/kit/soft.py`: синтез 86 звуков — 30 бесплатных Bencho (голоса Web Audio) и 56 сигналов cuelume (4 темы × 14). cuelume — по отсчётам как его `scripts/sound.mjs` (6·10⁻⁸ от пика); Bencho — 21 тональный звук совпал с рендером его движка в Chrome (корреляция 1,000, ±0,01 дБ), с шумом — по среднему спектру
+- `sound/kit/soft/`: рецепты (`bencho.json`, `cuelume.json`) и лицензии MIT
+- библиотека: 86 эталонов в `lib/soft/` с исходным уровнем (уровень — часть урока), каталог 250 звуков
+- источник `soft:<имя>` в `mixer.load` и `spot.py`
+- SOUND_DIRECTION.md §7: замеры эталонов и правила мягкого интерфейса — чистый тон, мало слоёв, коротко, мягкая атака и экспоненциальный спад, тёплый верх, скольжение по смыслу, тихо, одна маленькая комната
+
+Изменено
+- `brief.py`: спокойный продуктовый жанр по умолчанию — тап, появление, набор, успех из cuelume, оплата — Bencho paid
+- SKILL.md §6.1: мягкий интерфейс мерится эталоном
+
 ## 24.11.2026 — feature-motion: 120 к/с по умолчанию, финал в MOV, выдача под площадки по просьбе
 
 Решения пользователя после проверки 60 и 120 к/с на экране 120 Гц и разбора, где уходит время вывода.

@@ -11,6 +11,7 @@
 | `cine` | кино и трейлер: удары, бумы, взрывы, райзеры, свеллы, пролёты | 66 |
 | `dark` | хоррор и саспенс: тёмные удары, фоны, сердцебиение | 8 |
 | `mech` | механика и оружие: затворы, сборка, металл | 37 |
+| `soft` | эталон мягкого интерфейса: Bencho и cuelume, синтез, исходный уровень (SOUND_DIRECTION.md §7) | 86 |
 
 Теги: `micro` до 0,15 с, `short` до 0,6 с, `medium` до 2 с, `long` до 6 с, `xlong` длиннее 6 с, `sub` саб, `low` низкий, `warm` тёплый, `bright` яркий, `air` воздух, `sharp` резкая атака, `swell` плавный вход, `tail` длинный хвост, `dry` сухой, `tonal` тональный, `noisy` шумовой, `multi` несколько ударов, `wide` широкое стерео, `metal` металл, `fire` огонь, `water` вода, `magic` волшебство, `game` игровой, `scifi` фантастика, `crash` разрушение, `punch` кулак, `soft` мягкий, `bird` птичка, `electric` электрический, `slice` нарезка, `glass` стекло, `hit` с ударом, `cut` хвост обрезан в исходнике.
 
@@ -202,3 +203,94 @@
 | `mech_assembly_mid_01` | 1.94 | сборка, механизм; сухой, до 2 с, металл, шумовой, резкая атака, нарезка | Сборка разборка оружия м_28.wav |
 | `mech_bolt_bright_01` | 0.13 | затвор; воздух, яркий, сухой, металл, до 0,15 с, шумовой | Звук затвора автомата Калашникова.mp3 |
 | `mech_bolt_bright_02` | 0.39 | затвор; воздух, яркий, хвост обрезан в исходнике, сухой, металл, шумовой, до 0,6 с, плавный вход | Оружие готово к бою.mp3 |
+
+## soft — эталон мягкого интерфейса: Bencho и cuelume, синтез, исходный уровень (SOUND_DIRECTION.md §7)
+
+| Код | Сек | Описание | Исходник |
+|---|---|---|---|
+| `soft_bencho_attention` | 0.65 | notifications; beacon, bencho, notifications, мягкий, эталон | bencho.dev/sounds/attention — «Beacon», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_boot` | 0.41 | system; bencho, boot, мягкий, system, эталон | bencho.dev/sounds/boot — «Boot», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_bubbletap` | 0.11 | actions; actions, bencho, plop, мягкий, эталон | bencho.dev/sounds/bubbleTap — «Plop», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_buzz` | 0.07 | feedback; bencho, buzz, feedback, мягкий, эталон | bencho.dev/sounds/buzz — «Buzz», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_clack` | 0.21 | selection; bencho, clack, selection, мягкий, эталон | bencho.dev/sounds/clack — «Clack», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_click` | 0.20 | selection; bencho, selection, мягкий, tick, эталон | bencho.dev/sounds/click — «Tick», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_crinkle` | 0.17 | actions; actions, bencho, crinkle, мягкий, эталон | bencho.dev/sounds/crinkle — «Crinkle», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_deny` | 0.17 | feedback; bencho, bump, feedback, мягкий, эталон | bencho.dev/sounds/deny — «Bump», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_drag` | 0.30 | movement; bencho, drift, movement, мягкий, эталон | bencho.dev/sounds/drag — «Drift», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_drape` | 0.27 | movement; bencho, drape, movement, мягкий, эталон | bencho.dev/sounds/drape — «Drape», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_drone` | 0.34 | system; bencho, drone, мягкий, system, эталон | bencho.dev/sounds/drone — «Drone», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_float` | 0.37 | movement; bencho, float, movement, мягкий, эталон | bencho.dev/sounds/float — «Float», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_glide` | 0.26 | navigation; bencho, glide, navigation, мягкий, эталон | bencho.dev/sounds/glide — «Glide», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_glint` | 0.08 | selection; bencho, glint, selection, мягкий, эталон | bencho.dev/sounds/glint — «Glint», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_hail` | 0.41 | notifications; bencho, hail, notifications, мягкий, эталон | bencho.dev/sounds/hail — «Hail», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_landed` | 0.78 | feedback; bencho, feedback, landed, мягкий, эталон | bencho.dev/sounds/landed — «Landed», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_latch` | 0.14 | selection; bencho, latch, selection, мягкий, эталон | bencho.dev/sounds/latch — «Latch», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_lift` | 0.09 | movement; bencho, movement, мягкий, wisp, эталон | bencho.dev/sounds/lift — «Wisp», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_lull` | 0.26 | movement; bencho, lull, movement, мягкий, эталон | bencho.dev/sounds/lull — «Lull», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_off` | 0.14 | system; bencho, hush, мягкий, system, эталон | bencho.dev/sounds/off — «Hush», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_paid` | 0.60 | feedback; bencho, feedback, paid, мягкий, эталон | bencho.dev/sounds/paid — «Paid», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_perk` | 0.41 | notifications; bencho, notifications, perk, мягкий, эталон | bencho.dev/sounds/perk — «Perk», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_presscount` | 0.79 | progress; bencho, dial, progress, мягкий, эталон | bencho.dev/sounds/pressCount — «Dial», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_purr` | 0.40 | system; bencho, purr, мягкий, system, эталон | bencho.dev/sounds/purr — «Purr», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_sigh` | 0.08 | feedback; bencho, feedback, sigh, мягкий, эталон | bencho.dev/sounds/sigh — «Sigh», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_step` | 0.36 | navigation; bencho, navigation, мягкий, step, эталон | bencho.dev/sounds/step — «Step», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_till` | 1.67 | feedback; bencho, feedback, мягкий, till, эталон | bencho.dev/sounds/till — «Till», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_toss` | 0.22 | movement; bencho, movement, мягкий, toss, эталон | bencho.dev/sounds/toss — «Toss», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_wander` | 0.38 | movement; bencho, movement, мягкий, wander, эталон | bencho.dev/sounds/wander — «Wander», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_bencho_whisk` | 0.18 | navigation; bencho, navigation, мягкий, whisk, эталон | bencho.dev/sounds/whisk — «Whisk», бесплатный план; рендер движка Bencho (K), 44,1 → 48 кГц |
+| `soft_cuelume_bubble_attention` | 0.65 | attention; attention, bubble, cuelume, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал attention, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_close` | 0.45 | close; bubble, close, cuelume, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал close, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_count` | 1.22 | count; bubble, count, cuelume, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал count, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_error` | 0.58 | error; bubble, cuelume, error, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал error, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_loading` | 1.65 | loading; bubble, cuelume, loading, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал loading, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_navigate` | 0.45 | navigate; bubble, cuelume, navigate, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал navigate, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_open` | 0.54 | open; bubble, cuelume, open, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал open, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_ready` | 0.65 | ready; bubble, cuelume, ready, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал ready, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_select` | 0.38 | select; bubble, cuelume, select, мягкий, эталон | cuelume 0.2.9 — тема bubble, сигнал select, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_success` | 0.68 | успех; bubble, cuelume, мягкий, success, эталон | cuelume 0.2.9 — тема bubble, сигнал success, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_tap` | 0.41 | тап; bubble, cuelume, мягкий, tap, эталон | cuelume 0.2.9 — тема bubble, сигнал tap, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_toggle` | 0.43 | toggle; bubble, cuelume, мягкий, toggle, эталон | cuelume 0.2.9 — тема bubble, сигнал toggle, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_type` | 0.37 | type; bubble, cuelume, мягкий, type, эталон | cuelume 0.2.9 — тема bubble, сигнал type, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_bubble_warning` | 0.53 | warning; bubble, cuelume, мягкий, warning, эталон | cuelume 0.2.9 — тема bubble, сигнал warning, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_attention` | 0.95 | attention; attention, cuelume, default, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал attention, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_close` | 0.46 | close; close, cuelume, default, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал close, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_count` | 1.22 | count; count, cuelume, default, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал count, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_error` | 0.49 | error; cuelume, default, error, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал error, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_loading` | 1.67 | loading; cuelume, default, loading, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал loading, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_navigate` | 0.58 | navigate; cuelume, default, navigate, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал navigate, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_open` | 0.56 | open; cuelume, default, open, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал open, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_ready` | 0.85 | ready; cuelume, default, ready, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал ready, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_select` | 0.37 | select; cuelume, default, select, мягкий, эталон | cuelume 0.2.9 — тема default, сигнал select, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_success` | 0.74 | успех; cuelume, default, мягкий, success, эталон | cuelume 0.2.9 — тема default, сигнал success, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_tap` | 0.53 | тап; cuelume, default, мягкий, tap, эталон | cuelume 0.2.9 — тема default, сигнал tap, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_toggle` | 0.39 | toggle; cuelume, default, мягкий, toggle, эталон | cuelume 0.2.9 — тема default, сигнал toggle, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_type` | 0.38 | type; cuelume, default, мягкий, type, эталон | cuelume 0.2.9 — тема default, сигнал type, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_default_warning` | 0.52 | warning; cuelume, default, мягкий, warning, эталон | cuelume 0.2.9 — тема default, сигнал warning, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_attention` | 0.59 | attention; attention, cuelume, mech, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал attention, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_close` | 0.39 | close; close, cuelume, mech, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал close, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_count` | 1.10 | count; count, cuelume, mech, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал count, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_error` | 0.42 | error; cuelume, error, mech, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал error, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_loading` | 1.67 | loading; cuelume, loading, mech, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал loading, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_navigate` | 0.50 | navigate; cuelume, mech, navigate, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал navigate, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_open` | 0.40 | open; cuelume, mech, open, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал open, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_ready` | 0.53 | ready; cuelume, mech, ready, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал ready, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_select` | 0.39 | select; cuelume, mech, select, мягкий, эталон | cuelume 0.2.9 — тема mech, сигнал select, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_success` | 0.50 | успех; cuelume, mech, мягкий, success, эталон | cuelume 0.2.9 — тема mech, сигнал success, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_tap` | 0.37 | тап; cuelume, mech, мягкий, tap, эталон | cuelume 0.2.9 — тема mech, сигнал tap, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_toggle` | 0.38 | toggle; cuelume, mech, мягкий, toggle, эталон | cuelume 0.2.9 — тема mech, сигнал toggle, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_type` | 0.36 | type; cuelume, mech, мягкий, type, эталон | cuelume 0.2.9 — тема mech, сигнал type, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_mech_warning` | 0.45 | warning; cuelume, mech, мягкий, warning, эталон | cuelume 0.2.9 — тема mech, сигнал warning, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_attention` | 2.80 | attention; attention, cuelume, press, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал attention, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_close` | 0.72 | close; close, cuelume, press, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал close, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_count` | 1.09 | count; count, cuelume, press, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал count, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_error` | 0.95 | error; cuelume, error, press, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал error, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_loading` | 1.60 | loading; cuelume, loading, press, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал loading, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_navigate` | 0.45 | navigate; cuelume, navigate, press, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал navigate, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_open` | 1.29 | open; cuelume, open, press, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал open, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_ready` | 2.24 | ready; cuelume, press, ready, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал ready, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_select` | 0.45 | select; cuelume, press, select, мягкий, эталон | cuelume 0.2.9 — тема press, сигнал select, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_success` | 1.97 | успех; cuelume, press, мягкий, success, эталон | cuelume 0.2.9 — тема press, сигнал success, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_tap` | 1.82 | тап; cuelume, press, мягкий, tap, эталон | cuelume 0.2.9 — тема press, сигнал tap, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_toggle` | 0.78 | toggle; cuelume, press, мягкий, toggle, эталон | cuelume 0.2.9 — тема press, сигнал toggle, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_type` | 0.46 | type; cuelume, press, мягкий, type, эталон | cuelume 0.2.9 — тема press, сигнал type, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
+| `soft_cuelume_press_warning` | 1.36 | warning; cuelume, press, мягкий, warning, эталон | cuelume 0.2.9 — тема press, сигнал warning, обычная сила, нажатие и отпускание; soft.py (по отсчётам как scripts/sound.mjs) |
