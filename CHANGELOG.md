@@ -1,6 +1,20 @@
 # Журнал изменений
 
-Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
+Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
+
+## 24.11.2026 — fx: библиотека готовых эффектов для моушена
+
+Эффекты из ролика «Чат с сердцем» обобщены и вынесены в отдельный скилл. Следующий ролик берёт их готовыми и сочетает, удачный эффект из нового ролика добавляется в библиотеку.
+
+Добавлено
+- Скилл fx: каталог эффектов, правила для каждого эффекта (только время сцены, ничего от конкретного ролика, моменты наружу), порядок добавления нового эффекта
+- `FX.wave` — реакция-волна Distortion Waves (Jakub Antalik, MIT) по таймлайну: перемотка на каждый кадр, очередь волн без наложений, `FX.wave.CALM` без каймы по краю
+- `FX.liquid` — жидкость в форме из картинки: уровень по объёму, а не по высоте; волны поверхности отвечают на волну
+- `FX.rise` — текст волной снизу по графемам, слова не рвутся по строкам, элементы внутри текста — в той же волне
+- `FX.glide` — перенос элемента целиком по дуге, смаз по скорости, посадка точно в слот (замер: расхождение меньше 0,2 px)
+- `FX.voice` — волна записи голоса, длина записи по словам фразы
+- `demo.html` — все эффекты в одной сцене на форме, нарисованной в коде; `check-demo.cjs` — 16 проверок в браузере; `tests/fx.test.cjs` — 10 тестов логики
+- skill-router, README, NOTICE: fx в таблице, списках и источниках; feature-motion: ссылки на fx в §2.5 и §7.1
 
 ## 23.11.2026 — feature-motion: плавность и скорость рендера, 3D-телефон по замеру, тихий звук спокойного жанра
 

@@ -39,6 +39,7 @@ No skill matches (small talk, a question outside the plugin): answer without ski
 | create-canvas | build | A freeform canvas to compare variants side by side. «разложи варианты рядом», «холст» |
 | component-canvas | build | A canvas of the project's existing components and variants. «витрина компонентов» |
 | feature-motion | build | A promo or motion video about a feature, assembled in code from mockups, Figma screens and assets: transitions, micro-animations, music, final title. Also sound for such a video: SFX from the skill's library of recordings, layered impacts, synthesis from samples, mixing to frames. «моушен», «промо», «ролик про фичу», «шоурил», «звук для ролика», «саунд-дизайн», «SFX», «импакт», «реверберация», «шиммер», «под трек», «под бит», «синхрон с музыкой», «мокап», «3D-айфон», «полосы на градиенте», «экспорт под площадки» |
+| fx | build | A ready effect for a motion scene on the GSAP timeline: the Distortion Waves reaction wave, liquid inside a shape, text rising letter by letter, an element gliding whole with motion blur, a voice-recording waveform. Also saving an accepted effect from a video into the library and combining effects. «эффект», «fx», «библиотека эффектов», «волна», «реакция», «искажение», «жидкость», «заливка формы», «текст волной», «перелёт», «смаз», «запись голоса», «сохрани эффект» |
 | showtime | build | A demo video of a real working iOS app recorded in iOS Simulator: real taps, an iPhone frame, no captions. «запиши демо», «демо приложения», «запись с симулятора». Needs a Mac with Xcode; from a cloud chat only through the shell on the user's Mac |
 | telegram-style-video | build | A ready iPhone screen recording the user attaches, turned into a square promo: phone mockup, calm camera zooms, tap circles, sped-up typing. «сделай видео из записи экрана», «скринкаст», «меньше зумов». Works in the chat |
 
@@ -50,7 +51,7 @@ No skill matches (small talk, a question outside the plugin): answer without ski
 - Bug or review in UI code: clean-code + baseline-ui; + fixing-accessibility or fixing-motion-performance when the bug is about focus or animation.
 - Audit of a live interface: improve-ui + brain for the verdicts + knowledge-base for facts.
 - Video about a feature. Pick by the source, not by the word «видео»:
-  - Mockups, Figma screens or no working build; music, transitions, titles wanted: feature-motion + god-writer for the on-screen text.
+  - Mockups, Figma screens or no working build; music, transitions, titles wanted: feature-motion + god-writer for the on-screen text; + fx when the scene needs a ready effect (a reaction wave, liquid, text rising, a glide, a voice waveform).
   - A working iOS build and the goal is to show how it really behaves: showtime alone. Its on-screen text is the app's own text, so god-writer does not touch it.
   - A ready screen recording is attached: telegram-style-video. The app text is the app's own here too. Needs a moving camera on a showtime video: telegram-style-video takes the showtime capture as its input.
   - Real behavior inside a promo: showtime records the clip, feature-motion places it on the phone screen as footage in its original resolution.
@@ -60,7 +61,7 @@ No skill matches (small talk, a question outside the plugin): answer without ski
 
 1. The user's data and instructions: their mockup, brand, design system, stack.
 2. brain and knowledge-base for design decisions; god-writer for Russian text.
-3. verstak, clean-code, feature-motion.
+3. verstak, clean-code, feature-motion, fx.
 4. baseline-ui, fixing-*, improve-ui and the canvas skills. Their stack rules (Tailwind, motion/react, Base UI) apply only when the project already uses that stack. Their design bans (no gradients, no animation unless asked) do not override a brand brief, a feature-motion task or a showtime or telegram-style-video video.
 
 ## Origin
