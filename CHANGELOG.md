@@ -2,6 +2,12 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 25.11.2026 — feature-motion: выдаётся только то, что играет на телефоне
+
+- §7.2а: проверено — мастер 2880×2160 при 120 к/с (H.264 6.0) на телефоне не играет: пропадает звук, слипаются кадры. Отдаётся файл 1920×1440, 120 к/с, уровень 5.2, пики ≤ 12 Мбит/с, MOV с меткой: `deliver.py --for telegram` → `fullrate.py` → `check_delivery.py`
+- `kit/check_delivery.py`: проверка перед выдачей — контейнер и метка, кодек, уровень ≤ 5.2 и поток пикселей, средний битрейт и пик за секунду ≤ 12 Мбит/с, звук; код выхода 1 — не отдавать. Тесты `kit/test_check_delivery.py` (5 из 5)
+- §1.2, §7, §10: формат «мастер 2880×2160 / выдача 1920×1440», финал через выдачу и проверку, пункт в самопроверке
+
 ## 25.11.2026 — feature-motion: звук без резкости, саба и лишней реверберации
 
 - §6.4: реверберация по умолчанию тише — `ui` −26, `hero` −21 дБ, хвосты ×0,7; проверка хвоста после события
