@@ -420,6 +420,31 @@ def test_soft_source_in_mixer_and_calm_genre():
     assert ov['tap'] == 'soft:cuelume.default.tap' and ov['success'] == 'soft:cuelume.default.success'
 
 
+
+def test_pad_layer_quiet_soft_and_in_place():
+    """Фон под движением: пик как задан, до начала тишина, резкости 2,5–6 кГц почти нет."""
+    import pad_layer as PL
+    from scipy.signal import welch
+    mix = np.zeros((int(4.0 * D.SR), 2))
+    out = PL.layer(mix, PL.pad(2.0, peak_db=-20), at=1.0)
+    assert abs(20 * np.log10(np.abs(out).max()) + 20) < 0.1
+    assert np.abs(out[:int(0.99 * D.SR)]).max() == 0
+    f, P = welch(out.mean(1), D.SR, nperseg=8192)
+    assert 10 * np.log10(P[(f >= 2500) & (f < 6000)].sum() / P[f >= 20].sum()) < -30
+
+
+def test_soft_master_cuts_sub_and_top_keeps_mid():
+    import pad_layer as PL
+    t = np.arange(int(2.0 * D.SR)) / D.SR
+    lvl = lambda x, hz: 20 * np.log10(np.abs(np.fft.rfft(x[D.SR // 2:-D.SR // 2] * np.hanning(len(x) - D.SR)))[int(hz)] + 1e-12)
+    with tempfile.TemporaryDirectory() as d:
+        src, dst = os.path.join(d, 'in.wav'), os.path.join(d, 'out.wav')
+        x = 0.2 * (np.sin(2 * np.pi * 25 * t) + np.sin(2 * np.pi * 1000 * t) + np.sin(2 * np.pi * 12000 * t))
+        S.save(src, np.stack([x, x], 1)); PL.master(src, dst); y = S.load(dst); y = y.mean(1) if y.ndim == 2 else y
+        assert lvl(x, 25) - lvl(y, 25) > 15          # саб убран
+        assert abs(lvl(x, 1000) - lvl(y, 1000)) < 0.5   # середина не тронута
+        assert lvl(x, 12000) - lvl(y, 12000) > 3       # верх приглушён
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_')]
     bad = 0

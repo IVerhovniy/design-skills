@@ -2,6 +2,16 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 25.11.2026 — feature-motion: звук без резкости, саба и лишней реверберации
+
+- §6.4: реверберация по умолчанию тише — `ui` −26, `hero` −21 дБ, хвосты ×0,7; проверка хвоста после события
+- §6.4: резкость 2,5–6 кГц — замер по каждому событию, резкие записи — эквалайзером до сведения
+- `sound/kit/pad_layer.py master` — мягкий мастер на весь микс по умолчанию: high-pass 55 Гц, полка −3 дБ от 6 кГц, срез выше 14 кГц
+- `sound/kit/pad_layer.py pad` — тихий тёплый пэд под долгое плавное движение, ~18 дБ тише событий, дышит со скоростью
+- §6.4: в спокойном и ретро-ролике не звучат свиш на вращениях, «пузырь», шумовая подложка
+- §6.3: финал спотинга — фон, мягкий мастер, потом сборка
+- тесты: `test_pad_layer_quiet_soft_and_in_place`, `test_soft_master_cuts_sub_and_top_keeps_mid`; кит собирает одобренный звук ролика с дискетами один в один
+
 ## 25.11.2026 — feature-motion: только MOV, без MP4 в выдаче
 
 - §7.2а: MP4 пользователю не отдаётся вообще — ни финал, ни черновик, ни куски: в QuickTime MP4 на 120 к/с идёт как слоу-мо, ролик примерно вдвое длиннее
