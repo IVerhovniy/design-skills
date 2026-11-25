@@ -24,9 +24,14 @@ AKMN: CAMBI 9,75 в худшем кадре против 3,83 у обычног�
 """
 import json, os, subprocess, sys, tempfile
 
-PROFILES = {  # long — длинная сторона кадра (без увеличения), crf, maxrate; note — куда и как отдавать
+PROFILES = {  # long — длинная сторона кадра (без увеличения), crf, maxrate; fps — частота выдачи (каждый n-й кадр мастера);
+              # anti — своё зерно против полос вместо --anti; note — куда и как отдавать
     'master':    dict(long=None, crf=14, maxrate=None, note='заказчику и в архив: исходное разрешение, максимум качества'),
-    'telegram':  dict(long=1920, crf=16, maxrate='12M', note='отправлять без сжатия: если клиент предлагает сжать видео — отключить'),
+    # telegram — эталон выдачи (ролик с дискетами, 25.11.2026): MP4 mp42, 1920×1440, 60 к/с — QuickTime, Telegram, Pinterest.
+    # Каждый второй кадр мастера 120 — без перерендера. В чате Telegram 120 к/с с движением во весь кадр тормозит, 60 — плавно.
+    # Защита от полос — штатная (normal): без неё на тёмном CAMBI 4,8 / 7,8, с ней 0,00 / 0,07.
+    'telegram':  dict(long=1920, fps=60, crf=18, maxrate='8M', note='эталон выдачи: Telegram, Pinterest, QuickTime — MP4 60 к/с; в Telegram — с компьютера без сжатия'),
+    'phone120':  dict(long=1920, crf=16, maxrate='12M', note='120 к/с, уровень 5.2: скачать на устройство и смотреть там; не для чата Telegram — там тормозит'),
     'instagram': dict(long=1920, crf=16, maxrate='20M', note='в приложении включить «Загружать в высоком качестве»'),
     'tiktok':    dict(long=1920, crf=16, maxrate='20M', note='вертикаль 1080×1920'),
     'pinterest': dict(long=1920, crf=16, maxrate='15M', note='H.264: с H.265 у Pinterest бывают сбои загрузки'),
@@ -64,6 +69,7 @@ def vf_chain(w, h, anti, ten_bit=False):
 
 def encode(src, out, prof, anti=6):
     P = PROFILES[prof]; w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, P['long'])
+    anti = P.get('anti', anti); fps_out = P.get('fps') or fps
     audio = ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000'] if has_audio(src) else ['-an']
     if P.get('codec') == 'prores':
         cmd = ['-vf', f'zscale=w={w}:h={h}:f=lanczos:min=709:m=709,format=yuv422p10le', '-c:v', 'prores_ks', '-profile:v', '3',
@@ -74,10 +80,12 @@ def encode(src, out, prof, anti=6):
                '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1', *audio, '-movflags', '+faststart']
     else:
         rate = ['-maxrate', P['maxrate'], '-bufsize', str(int(P['maxrate'][:-1])*2) + 'M'] if P['maxrate'] else []
-        level = '5.2' if fps > 60 else '5.1' if max(w, h) > 1920 else '4.2'       # 120 к/с — уровень 5.2, иначе часть плееров не откроет файл
-        cmd = ['-vf', vf_chain(w, h, anti), '-c:v', 'libx264', '-preset', 'slow', '-crf', str(P['crf']), *rate,
+        level = '5.2' if fps_out > 60 else '5.1' if max(w, h) > 1920 else '4.2'   # 120 к/с — уровень 5.2, иначе часть плееров не откроет файл
+        vf = (f'fps={fps_out},' if fps_out < fps else '') + vf_chain(w, h, anti)
+        cmd = ['-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', str(P['crf']), *rate,
                '-profile:v', 'high', '-level', level, '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15',
-               '-pix_fmt', 'yuv420p', *audio, '-movflags', '+faststart']
+               '-pix_fmt', 'yuv420p', *audio, '-movflags', '+faststart',
+               '-map_metadata', '-1', '-brand', 'mp42']                   # эталон MP4: без лишних метаданных, бренд mp42
     # время кадров не трогать: ролик с разной скоростью участков сохраняет все кадры, а не приводится к одной частоте
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, *cmd, '-fps_mode', 'passthrough', *C709, out], check=True)
     return out, (w, h)

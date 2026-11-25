@@ -2,6 +2,13 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 25.11.2026 — feature-motion: эталон выдачи — MP4 на 60 к/с
+
+- §7.2а: эталон выдачи — MP4 `mp42`, 1920×1440, 60 к/с, защита от полос, AAC 48 кГц: его нормально принимают QuickTime, Telegram (в чате 60 к/с плавно) и Pinterest (через сайт только MP4/M4V). MOV с меткой — только для 120 к/с
+- `deliver.py`: профиль `telegram` — эталонный MP4 (каждый второй кадр мастера 120, `-map_metadata -1`, бренд `mp42`, защита от полос); профиль `phone120` — 120 к/с, уровень 5.2, для просмотра скачанным
+- `check_delivery.py`: до 85 к/с — MP4 `mp42`, выше — MOV с меткой; `--telegram` — не больше 60 к/с. Тесты 8 из 8, `test_deliver.py` 2 из 2
+- §1.2, §7, §10: мастер 120 к/с, выдача — эталонный MP4 60 к/с; куски 120 к/с — в MOV
+
 ## 25.11.2026 — feature-motion: выдаётся только то, что играет на телефоне
 
 - §7.2а: проверено — мастер 2880×2160 при 120 к/с (H.264 6.0) на телефоне не играет: пропадает звук, слипаются кадры. Отдаётся файл 1920×1440, 120 к/с, уровень 5.2, пики ≤ 12 Мбит/с, MOV с меткой: `deliver.py --for telegram` → `fullrate.py` → `check_delivery.py`

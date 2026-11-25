@@ -6,10 +6,17 @@
 слипаются, к концу хуже. Работал файл 1920×1440 при 120 к/с, уровень 5.2, пики битрейта ≤ 12 Мбит/с
 (deliver.py --for telegram), MOV с меткой полной частоты (fullrate.py).
 
-Проверяется: контейнер MOV и метка полной частоты; H.264, уровень ≤ 5.2 и поток пикселей в его пределах;
+Эталон выдачи (ролик с дискетами, 25.11.2026): MP4 с брендом mp42, без лишних метаданных, заголовок в начале, H.264 High,
+1920×1440, 60 к/с, защита от полос, AAC 48 кГц — его нормально принимают QuickTime, Telegram и Pinterest (через сайт там
+только MP4/M4V). MOV с меткой полной частоты — только для 120 к/с: MP4 выше 85 к/с QuickTime играет как слоу-мо.
+
+Проверяется: до 85 к/с — MP4 mp42, выше — MOV с меткой; H.264, уровень ≤ 5.2 и поток пикселей в его пределах;
 средний битрейт и пик за любую секунду ≤ 12 Мбит/с; звук AAC есть и не короче видео.
 
-usage: python3 kit/check_delivery.py out/deliver/NAME.mov [ещё файлы…]     — код выхода 1, если хоть один не годится
+Файл для Telegram (--telegram) — ещё и не больше 60 к/с: в чате Telegram на телефоне 120 к/с с движением во весь кадр
+тормозит к концу, а скачанный файл играет плавно; 60 к/с в чате — плавно (проверено 25.11.2026).
+
+usage: python3 kit/check_delivery.py [--telegram] out/deliver/NAME.mov [ещё файлы…]  — код выхода 1, если хоть один не годится
 """
 import collections, json, subprocess, sys
 
@@ -17,6 +24,7 @@ MAX_LEVEL = 52                       # H.264 5.2 — предел аппарат
 MAX_MBPS_L52 = 2_073_600              # макроблоков в секунду на уровне 5.2 (ITU-T H.264, табл. A-1)
 MAX_BITRATE = 12_000_000             # бит/с: средний и пик за секунду — как у профиля telegram, который играет везде
 KEY = 'com.apple.quicktime.full-frame-rate-playback-intent'
+SLOWMO_FPS = 85                       # выше — QuickTime играет MP4 как слоу-мо, нужен MOV с меткой
 
 
 def pixel_rate_ok(w, h, fps):
@@ -40,10 +48,15 @@ def probe(path):
             'acodec': a['codec_name'] if a else None, 'avg': float(v.get('bit_rate', 0)), 'peak': max(per_sec.values(), default=0)}
 
 
-def problems(p):
+def problems(p, telegram=False):
     bad = []
-    if not p['path'].lower().endswith('.mov') or 'mov' not in p['format']: bad.append('контейнер не MOV: MP4 не выдаётся')
-    if str(p['tags'].get(KEY)) != '1': bad.append('нет метки полной частоты: python3 kit/fullrate.py')
+    if telegram and p['fps'] > 61: bad.append(f"{p['fps']:.0f} к/с: для Telegram — 60 к/с, в чате 120 тормозит (deliver.py --for telegram)")
+    is_mov, fast = p['path'].lower().endswith('.mov'), p['fps'] > SLOWMO_FPS
+    if fast and not is_mov: bad.append(f"{p['fps']:.0f} к/с в MP4: QuickTime играет как слоу-мо — 120 к/с только MOV с меткой (fullrate.py)")
+    if fast and is_mov and str(p['tags'].get(KEY)) != '1': bad.append('нет метки полной частоты: python3 kit/fullrate.py')
+    if not fast and is_mov: bad.append('до 85 к/с выдаётся MP4: MOV через сайт Pinterest не принимает (эталон — deliver.py --for telegram)')
+    if not fast and not is_mov and str(p['tags'].get('major_brand', '')).strip() != 'mp42':
+        bad.append(f"MP4 не по эталону: бренд {p['tags'].get('major_brand', '—')}, нужен mp42 (deliver.py --for telegram)")
     if p['codec'] != 'h264': bad.append(f"кодек {p['codec']}, нужен h264")
     if p['level'] > MAX_LEVEL: bad.append(f"уровень {p['level'] / 10:.1f} > 5.2: телефон не тянет — deliver.py --for telegram")
     if not pixel_rate_ok(p['w'], p['h'], round(p['fps'])):
@@ -56,10 +69,12 @@ def problems(p):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 2: sys.exit(__doc__)
+    telegram = '--telegram' in sys.argv
+    paths = [a for a in sys.argv[1:] if a != '--telegram']
+    if not paths: sys.exit(__doc__)
     failed = 0
-    for path in sys.argv[1:]:
-        p = probe(path); bad = problems(p)
+    for path in paths:
+        p = probe(path); bad = problems(p, telegram)
         print(f"{'ОК  ' if not bad else 'НЕТ '} {path}\n     {p['w']}×{p['h']}, {p['fps']:.0f} к/с, уровень {p['level'] / 10:.1f}, "
               f"битрейт средний {p['avg'] / 1e6:.1f} / пик {p['peak'] / 1e6:.1f} Мбит/с, {p['vdur']:.2f} с")
         for b in bad: print('     ✗', b)

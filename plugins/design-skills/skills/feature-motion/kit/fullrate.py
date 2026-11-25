@@ -7,7 +7,7 @@ QuickTime reads that key only in a MOV, as an integer in moov/meta. ffmpeg write
 QuickTime ignores them there. So: remux to MOV without re-encoding, then add that meta and move the media offsets by its size.
 Frames and sound stay bit for bit the same. Works anywhere Python and ffmpeg run, no macOS needed.
 
-MP4 is never handed out: in QuickTime it plays 120 fps as slow motion (the clip runs about twice as long). So after the MOV
+MP4 above 85 fps is never handed out: in QuickTime it plays as slow motion (about twice as long). So after the MOV
 is written the source MP4 is removed; --keep-mp4 keeps it for debugging.
 
 usage: python3 kit/fullrate.py out/final.mp4 [out/final.mov] [--keep-mp4]"""
