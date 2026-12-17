@@ -213,6 +213,17 @@ Each creates its own environment on first run. Mutator needs crapper next to it.
 * No invented facts, no filler, no claim without evidence.
 * End with what you did not check and any risk the user must know.
 
+## Show the Change
+
+The user reviews code in the chat, not in a diff viewer where code, docs and other sessions' work are mixed. Every reply that changed code shows each changed spot:
+
+* A clickable link to the file and line, in the format the host asks for.
+* One line above it: why, in terms of what the user sees or what broke.
+* A short ```diff excerpt: only the changed lines with − and +, and a line of context if needed. Up to about 15 lines per spot; for a longer change, the key lines and "and N more lines of the same kind".
+* Tests, docs and generated files: one line each with the link, no excerpt, unless the user asks.
+* Code from another session or an earlier commit that went into the same commit: name it separately, so the user does not take it for yours.
+* A large change: show the planned diff first, and edit after the user agrees.
+
 ## Guard the Context Window
 
 * Keep the main thread small.

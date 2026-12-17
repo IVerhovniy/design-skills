@@ -2,6 +2,11 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 18.12.2026 — clean-code: правки показываются в чате
+
+- новый раздел Show the Change: в каждом ответе с правкой кода — ссылка на файл и строку, строка «зачем» и короткая выдержка diff (до ~15 строк на место); тесты и документация — одной строкой; чужой код в том же коммите называется отдельно; большая правка — сначала план diff
+- почему: пользователь смотрит правки в чате, а просмотр незакоммиченных изменений в редакторе смешивает код, документацию и работу других сессий
+
 ## 24.11.2026 — feature-motion: эталон мягкого интерфейса — сила нажатия и шаг повторов
 
 - `soft.py`: у сигналов cuelume — сила нажатия (`subtle`, `normal`, `strong`) и шаг серии повторов (`walk`, у 12 сигналов три ноты вверх); источник `soft:cuelume.press.tap/strong/1`. Все 180 вариантов совпали по отсчётам с рендером cuelume (5,7·10⁻⁸ от пика)
