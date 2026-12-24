@@ -25,10 +25,10 @@ AKMN: CAMBI 9,75 в худшем кадре против 3,83 у обычног�
 """
 import json, os, subprocess, sys, tempfile
 
-PROFILES = {  # long — длинная сторона кадра (без увеличения), crf, maxrate; note — куда и как отдавать
+PROFILES = {  # long — длинная сторона кадра (без увеличения), crf, maxrate; fps — предел частоты; note — куда и как отдавать
     'small':     dict(max_mb=5),              # по умолчанию: до 5 МБ, H.264, до 60 к/с; кадр — из брифа (--frame)
     'master':    dict(long=None, crf=14, maxrate=None, note='заказчику и в архив: исходное разрешение, максимум качества'),
-    'telegram':  dict(long=1920, crf=16, maxrate='12M', note='отправлять без сжатия: если клиент предлагает сжать видео — отключить'),
+    'telegram':  dict(long=2048, fps=60, crf=16, maxrate='12M', note='отправлять без сжатия: если клиент предлагает сжать видео — отключить'),
     'instagram': dict(long=1920, crf=16, maxrate='20M', note='в приложении включить «Загружать в высоком качестве»'),
     'tiktok':    dict(long=1920, crf=16, maxrate='20M', note='вертикаль 1080×1920'),
     'pinterest': dict(long=1920, crf=16, maxrate='15M', note='H.264: с H.265 у Pinterest бывают сбои загрузки'),
@@ -111,7 +111,7 @@ def summary(src, out, frame):
 def encode(src, out, prof, anti=6, frame=None):
     P = PROFILES[prof]
     if 'max_mb' in P: return encode_small(src, out, P['max_mb']*1_000_000, min(max(frame), SMALL_SIDE))
-    w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, P['long'])
+    w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, P['long']); fps_out = min(fps, P.get('fps', fps))
     audio = ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000'] if has_audio(src) else ['-an']
     if P.get('codec') == 'prores':
         cmd = ['-vf', f'zscale=w={w}:h={h}:f=lanczos:min=709:m=709,format=yuv422p10le', '-c:v', 'prores_ks', '-profile:v', '3',
@@ -122,8 +122,8 @@ def encode(src, out, prof, anti=6, frame=None):
                '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1', *audio, '-movflags', '+faststart']
     else:
         rate = ['-maxrate', P['maxrate'], '-bufsize', str(int(P['maxrate'][:-1])*2) + 'M'] if P['maxrate'] else []
-        level = '5.2' if fps > 60 else '5.1' if max(w, h) > 1920 else '4.2'       # 120 к/с — уровень 5.2, иначе часть плееров не откроет файл
-        cmd = ['-vf', vf_chain(w, h, anti), *X264, '-crf', str(P['crf']), *rate, '-level', level, *audio, '-movflags', '+faststart']
+        level = '5.2' if fps_out > 60 else '5.1' if max(w, h) > 1920 else '4.2'       # 120 к/с — уровень 5.2, иначе часть плееров не откроет файл
+        cmd = ['-vf', vf_chain(w, h, anti) + (f',fps={fps_out}' if fps_out < fps else ''), *X264, '-crf', str(P['crf']), *rate, '-level', level, *audio, '-movflags', '+faststart']
     # время кадров не трогать: ролик с разной скоростью участков сохраняет все кадры, а не приводится к одной частоте
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, *cmd, '-fps_mode', 'passthrough', *C709, out], check=True)
     return out, (w, h)

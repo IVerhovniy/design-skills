@@ -11,7 +11,8 @@
 
    Состояние P3.s: x, y — центр телефона в px сцены; h — высота телефона в px; rx, ry, rz — наклон, поворот, крен (°).
    Свет студийный и постоянный: ничего не включается и не мигает, живость дают повороты (правила разбора AKMN).
-   Свет — до P3.init: P3.useLight('turning') — телефон поворачивается (по умолчанию), P3.useLight('frontal') — стоит анфас.
+   Свет — до P3.init: P3.useLight('turning') — телефон поворачивается (по умолчанию), P3.useLight('frontal') — стоит анфас,
+   P3.useLight('backlit') — анфас без пересвета: основной еле-еле, контровой сзади сбоку.
    Экран вписан в модель по замеру (kit/fit-check.cjs): чёрная рамка ровная со всех сторон и на углах.
    Модель: «iPhone 17 Pro Max» — Taufiq K, Sketchfab, CC BY 4.0: при публикации ролика указать автора в описании. */
 (function () {
@@ -38,23 +39,32 @@
   /* Свет по подаче. turning — телефон поворачивается: видны грани, блики бегут по ним сами. frontal — телефон стоит анфас:
      видна только кромка рамки, и если свет ровный, она светится одной полосой и выглядит плоской. Поэтому для анфаса —
      почти чёрная комната, большой ключ сверху слева спереди, узкие полосы по бокам и тусклый заполняющий справа снизу:
-     дуга бликов в одном углу, полутень в противоположном. Проверка — кропы рамки 1:1 (§8.1). */
+     дуга бликов в одном углу, полутень в противоположном. Проверка — кропы рамки 1:1 (§8.1).
+     backlit — анфас без пересвета (выбор пользователя, ролик с дискетами 25.11.2026): основной свет еле-еле, форму рамки
+     рисует контровой — полоса сзади справа и слабее сзади слева; все источники белые: холодный оттенок давал
+     сине-фиолетовую кромку в углах экрана. Корпус темнеет до графита с серебряной кромкой — так металл при контровом. */
   const PRESETS = {
     turning: {},
     frontal: { env: 1.3, roughness: 0.22, metalness: 0.94, direct: 0.2, blur: 0.04, room: 0x070709, studio: [
       { pos: [-1.8, 1.8, 2.8], size: [3.0, 2.2], i: 11 }, { pos: [2.6, 0.2, 0.6], size: [0.4, 4.2], i: 4, color: 0xdfe8ff },
       { pos: [-2.8, -0.4, 0.4], size: [0.5, 4.2], i: 6 }, { pos: [0.0, 3.0, 1.0], size: [3.0, 0.8], i: 3 },
       { pos: [0.8, -0.8, 3.0], size: [3.0, 3.0], i: 0.5, color: 0xe6e4ff }] },
+    backlit: { env: 1.0, roughness: 0.24, metalness: 0.94, direct: 0.2, directFront: 0.25, white: true, blur: 0.04, room: 0x070709, studio: [
+      { pos: [-1.8, 1.8, 2.8], size: [3.0, 2.2], i: 0.3 }, { pos: [2.4, 0.4, -1.8], size: [0.5, 4.6], i: 22 },
+      { pos: [-2.4, 0.2, -1.8], size: [0.4, 4.6], i: 6 }, { pos: [0.0, 3.0, 1.0], size: [3.0, 0.8], i: 0.25 },
+      { pos: [0.8, -0.8, 3.0], size: [3.0, 3.0], i: 0.1 }] },
   };
   function useLight(name) {                                        // до P3.init: карта окружения строится при инициализации
     const L = PRESETS[name]; if (!L) throw new Error('P3.useLight: ' + name);
     if (L.env != null) LIGHT.env = L.env;
     if (L.direct != null) for (const k of ['key', 'top', 'rim', 'bounce']) LIGHT[k].i *= L.direct;
+    if (L.directFront != null) for (const k of ['key', 'top', 'bounce']) LIGHT[k].i *= L.directFront;
     if (L.roughness != null) FINISH.roughness = L.roughness;
     if (L.metalness != null) FINISH.metalness = L.metalness;
     if (L.blur != null) SCREEN.ENV_BLUR = L.blur;
     if (L.room != null) SCREEN.ROOM = L.room;
     (L.studio || []).forEach((b, i) => Object.assign(STUDIO[i], b));
+    if (L.white) { for (const b of STUDIO) b.color = 0xffffff; for (const k of ['key', 'top', 'rim', 'bounce']) LIGHT[k].color = 0xffffff; }
   }
   const S = { x: 960, y: 540, h: 820, rx: 0, ry: 0, rz: 0 };
   const P3 = window.P3 = { s: S, LIGHT, COLORS, STUDIO, FINISH, SCREEN, useLight };
@@ -73,7 +83,9 @@
   const xhr = url => new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer';
     x.onload = () => (x.status === 0 || x.status === 200) ? res(x.response) : rej(new Error('GLB ' + x.status)); x.onerror = () => rej(new Error('GLB load')); x.send(); });
 
-  P3.init = async ({ glb, layer, screen, color = 'orange', fov = 18 }) => {
+  // supersample — корпус рисуется с запасом разрешения: блик на тонком внутреннем скосе рамки без запаса рассыпается
+  // в пунктир по углам экрана. ×2 почти бесплатно: 20 кадров 2880×2160 — 5,12 с без запаса и 5,18 с с ним.
+  P3.init = async ({ glb, layer, screen, color = 'orange', fov = 18, supersample = 2 }) => {
     T = window.THREE; layerEl = layer; screenEl = screen;
     const stage = document.getElementById('stage'); stageW = stage.offsetWidth; stageH = stage.offsetHeight;
     canvas = document.createElement('canvas'); canvas.className = 'p3-canvas';
@@ -89,7 +101,7 @@
       screen.appendChild(isl);
     }
     renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(stageW, stageH, false); renderer.setClearColor(0, 0);
+    renderer.setPixelRatio((window.devicePixelRatio || 1) * supersample); renderer.setSize(stageW, stageH, false); renderer.setClearColor(0, 0);
     renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = LIGHT.exposure;
     scene = new T.Scene();
     const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(studioRoom(T), SCREEN.ENV_BLUR).texture;

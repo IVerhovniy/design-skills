@@ -75,6 +75,14 @@ def test_heavy_master_becomes_a_file_phones_can_play():
         assert row['res'] == '2048×1536' and field('level_idc') <= 51 and field('max_num_ref_frames') <= 4, (row, field('level_idc'))
 
 
+def test_telegram_profile_plays_in_the_chat():
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out = clip(tmp, noise=0, fps=120, size='2880x2160', seconds=.2), os.path.join(tmp, 'out.mp4')
+        D.encode(src, out, 'telegram')
+        level = int(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'stream=level', '-of', 'csv=p=0', out]))
+        assert D.probe(out)[:3] == (2048, 1536, 60) and level <= 51, (D.probe(out), level)
+
+
 def test_level_above_51_is_not_delivered():
     with tempfile.TemporaryDirectory() as tmp:
         src = clip(tmp, noise=0, fps=120, size='2880x2160', seconds=.2)      # такой файл сам по себе — уровень 6.0
