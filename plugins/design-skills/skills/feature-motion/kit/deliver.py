@@ -39,7 +39,7 @@ PROFILES = {  # long — длинная сторона кадра (без уве
 ANTI = {'off': 0, 'light': 3, 'normal': 6, 'strong': 10}
 # ref: phones and messengers decode in hardware up to level 5.1; more reference frames stutter there.
 # 2048 px at 60 fps is the largest frame of any shape that fits level 5.1
-SMALL_SIDES, MAX_LEVEL = (2048, 1920, 1440), 51
+SMALL_SIDE, MAX_LEVEL = 2048, 51
 # bframes=0: B-frames shift the first frame by 2 frames and hide it with an edit list; players that ignore the list freeze on every loop
 X264 = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15:ref=3:bframes=0:keyint=120']
@@ -70,25 +70,23 @@ def vf_chain(w, h, anti, ten_bit=False):
     return f
 
 
-def encode_small(src, out, limit, longs):
+def encode_small(src, out, limit, long):
     """Файл не тяжелее limit байт. Первый проход — с постоянным качеством: если он уже влез, файл готов. Иначе второй
-    проход — с битрейтом под порог. Кадр уменьшается, только если порог потребовал бы сжать сильнее CRF 28."""
-    w0, h0, fps, dur = probe(src); sound = 96_000 if has_audio(src) else 0
+    проход — с битрейтом под порог. Кадр под вес не уменьшается."""
+    w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, long); sound = 96_000 if has_audio(src) else 0
     audio = ['-c:a', 'aac', '-b:a', str(sound), '-ar', '48000'] if sound else ['-an']
     with tempfile.TemporaryDirectory() as tmp:
-        def x264(w, h, *rate):
+        def x264(*rate):
             vf = vf_chain(w, h, 0) + (',fps=60' if fps > 60 else '')        # без шума против полос: в малом весе он отнимает данные у картинки
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', vf, *X264, *rate, '-passlogfile', os.path.join(tmp, 'x264'),
                             *audio, '-movflags', '+faststart', '-fps_mode', 'passthrough', *C709, out], check=True)
             return os.path.getsize(out)
-        for w, h in dict.fromkeys(size_for(w0, h0, long) for long in longs):
-            size = x264(w, h, '-pass', '1', '-fastfirstpass', '0', '-crf', '16')
-            if size <= limit*4: break                                       # +6 CRF — вдвое легче: до CRF 28 запас вчетверо
+        size = x264('-pass', '1', '-fastfirstpass', '0', '-crf', '16')
         rate = (limit*8/dur - sound)*.97
         for _ in range(3):
             if size <= limit: return out, (w, h)
             if rate <= 0: break
-            size = x264(w, h, '-pass', '2', '-b:v', str(int(rate))); rate *= limit/size*.97
+            size = x264('-pass', '2', '-b:v', str(int(rate))); rate *= limit/size*.97
         if size <= limit: return out, (w, h)
     raise SystemExit(f'{out}: {size/1e6:.1f} МБ, в {limit/1e6:g} МБ не укладывается — ролик слишком длинный')
 
@@ -112,7 +110,7 @@ def summary(src, out, frame):
 
 def encode(src, out, prof, anti=6, frame=None):
     P = PROFILES[prof]
-    if 'max_mb' in P: return encode_small(src, out, P['max_mb']*1_000_000, [min(max(frame), long) for long in SMALL_SIDES])
+    if 'max_mb' in P: return encode_small(src, out, P['max_mb']*1_000_000, min(max(frame), SMALL_SIDE))
     w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, P['long'])
     audio = ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000'] if has_audio(src) else ['-an']
     if P.get('codec') == 'prores':

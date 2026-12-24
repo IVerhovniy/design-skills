@@ -7,7 +7,7 @@ import os, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deliver as D  # noqa: E402
 
-SIDES = (640, 320)
+SIDE = 640
 
 
 def clip(folder, noise, fps=30, sound=False, size='640x480', seconds=2):
@@ -21,7 +21,7 @@ def clip(folder, noise, fps=30, sound=False, size='640x480', seconds=2):
 def shrink(limit, **kw):
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, 'out.mp4')
-        _, size = D.encode_small(clip(tmp, **kw), out, limit, SIDES)
+        _, size = D.encode_small(clip(tmp, **kw), out, limit, SIDE)
         frames = int(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries',
                                               'stream=nb_read_packets', '-of', 'csv=p=0', out]))
         return dict(bytes=os.path.getsize(out), size=size, frames=frames, fps=D.probe(out)[2], sound=D.has_audio(out))
@@ -40,9 +40,10 @@ def test_light_clip_is_not_inflated():
     assert r['bytes'] < 2_500_000 and r['size'] == (640, 480), r
 
 
-def test_too_heavy_clip_gets_smaller_frame():
-    r = shrink(150_000, noise=60)
-    assert r['bytes'] <= 150_000 and r['size'] == (320, 240) and r['frames'] == 60, r
+def test_too_heavy_clip_keeps_its_frame():
+    limit = shrink(10**9, noise=60)['bytes']//6
+    r = shrink(limit, noise=60)
+    assert r['bytes'] <= limit and r['size'] == (640, 480) and r['frames'] == 60, r
 
 
 def test_sound_stays_and_counts_in_the_limit():
@@ -58,7 +59,7 @@ def test_rate_is_capped_at_60():
 def test_starts_at_zero_even_if_player_ignores_edit_list():
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, 'out.mp4')
-        D.encode_small(clip(tmp, noise=20), out, 5_000_000, SIDES)
+        D.encode_small(clip(tmp, noise=20), out, 5_000_000, SIDE)
         first = subprocess.check_output(['ffprobe', '-v', 'error', '-ignore_editlist', '1', '-select_streams', 'v', '-read_intervals', '%+#1',
                                          '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', out], text=True).strip().strip(',')
         assert float(first) == 0, f'первый кадр в {first} с: на повторе ролик зависнет'
