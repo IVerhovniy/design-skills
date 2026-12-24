@@ -1,0 +1,100 @@
+/* Motion kit v2 — base styles. Stage size: <body data-format="16x9|4x3|1x1|9x16|4x5">. */
+:root{
+  /* Brand tokens have NO defaults: every scene overrides them in its own :root from the brand brief (§1.1).
+     The grey placeholders below only make a forgotten token obvious on the preview. */
+  --bg:#F5F5F7; --bg-white:#FFFFFF; --bg-dark:#111113; --bg-dark2:#1C1C1F;
+  --accent:#8A8A8E; --accent-rgb:138,138,142; --accent-soft:#E6E6EA; --accent-2:#B0B0B5;
+  --brand-grad:linear-gradient(180deg,#9A9AA0 0%,#6E6E74 100%);
+  --success:#8A8A8E; --ink:#111111; --ink-2:#8A8A8E; --line:#ECECEF;
+  --card-shadow:0 24px 60px rgba(17,17,30,.10), 0 4px 14px rgba(17,17,30,.05);
+  --lift-shadow:0 40px 90px rgba(17,17,30,.22), 0 8px 20px rgba(17,17,30,.08);
+  --font-ui:'SF Pro Text','SF Pro Display','SF Pro',-apple-system,'Inter',system-ui,sans-serif;
+  --font-display:'SF Pro Display','SF Pro',-apple-system,'Inter Display','Inter',system-ui,sans-serif;
+  --font-accent:'Accent','SF Pro Display','Inter Display',sans-serif;
+}
+@font-face{font-family:'Accent';src:url('fonts/accent.woff2') format('woff2'),url('fonts/accent.ttf') format('truetype');font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+body{font-family:var(--font-ui);font-synthesis:none;-webkit-font-smoothing:antialiased;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body[data-format="1x1"] #stage{width:1080px;height:1080px}
+body[data-format="9x16"] #stage{width:1080px;height:1920px}
+body[data-format="4x5"] #stage{width:1080px;height:1350px}
+body[data-format="4x3"] #stage{width:1440px;height:1080px}
+.scene{position:absolute;inset:0;visibility:hidden}
+.layer{position:absolute;inset:0}
+.cam{position:absolute;inset:0;transform-origin:0 0}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.abs{position:absolute}
+#fly{position:absolute;inset:0;pointer-events:none;z-index:50}
+.flying{position:absolute!important;left:0!important;top:0!important;margin:0!important}
+.bgstack{position:absolute;inset:0;z-index:0;pointer-events:none}
+.bgfill{position:absolute;inset:0}
+.bgstack ~ *{z-index:1}
+
+/* Isolated component look */
+.card{background:#fff;border-radius:28px;box-shadow:var(--card-shadow)}
+.pill{border-radius:999px}
+.accent{font-family:var(--font-accent);font-weight:400;letter-spacing:-.01em;line-height:.95}
+.headline{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.caption{font-family:var(--font-ui);font-weight:500;color:var(--ink-2)}
+.btn{background:var(--accent);color:#fff;font-weight:600;border-radius:999px;display:flex;align-items:center;justify-content:center}
+
+/* iPhone 17 из Figma-мокапа (экран 393×852 pt): алюминиевая рамка, чёрное стекло, кнопки, Dynamic Island с камерой.
+   Корпус — отдельный слой .bezel ПОЗАДИ экрана, поэтому может появиться вокруг уже показанного интерфейса (frameIn).
+   Цвет корпуса — класс c-black (по умолчанию), c-silver, c-orange, c-deepblue, c-white; передаётся в M.phone({color}). */
+.phone{position:absolute;width:421px;height:874px;transform-origin:50% 50%;
+  --ph-metal:linear-gradient(150deg,#7a7a82 0%,#3c3c42 12%,#2a2a2f 42%,#323238 72%,#6c6c74 100%);
+  --ph-btn:linear-gradient(90deg,#1c1c1f 0%,#3b3b40 55%,#1f1f22 100%)}
+.phone.c-silver{--ph-metal:linear-gradient(150deg,#f4f4f6 0%,#c9c9ce 12%,#b4b4ba 42%,#c2c2c8 72%,#eeeef1 100%);--ph-btn:linear-gradient(90deg,#a9a9ae,#e2e2e6 55%,#acacb1)}
+.phone.c-orange{--ph-metal:linear-gradient(150deg,#f0a36e 0%,#c9662a 12%,#a8501c 42%,#b85d24 72%,#e8955c 100%);--ph-btn:linear-gradient(90deg,#9a4a1a,#d8834a 55%,#9e4c1b)}
+.phone.c-deepblue{--ph-metal:linear-gradient(150deg,#6e7f9c 0%,#34435d 12%,#26324a 42%,#2e3c55 72%,#64759a 100%);--ph-btn:linear-gradient(90deg,#1f2a3f,#4a5b7a 55%,#222d43)}
+.phone.c-white{--ph-metal:linear-gradient(150deg,#ffffff 0%,#e4e4e7 12%,#d6d6da 42%,#e0e0e4 72%,#fbfbfc 100%);--ph-btn:linear-gradient(90deg,#c8c8cc,#f2f2f4 55%,#cbcbcf)}
+.phone .bezel{position:absolute;inset:0;pointer-events:none}
+.phone .ph-btn{position:absolute;width:2.9px;border:.35px solid rgba(0,0,0,.35);background:var(--ph-btn)}
+.phone .ph-btn.l{left:0;border-radius:1px 0 0 1px} .phone .ph-btn.r{left:418.4px;border-radius:0 1px 1px 0}
+.phone .ph-frame{position:absolute;left:2.6px;top:0;width:416px;height:874px;border-radius:68px;background:var(--ph-metal);
+  box-shadow:inset 0 0 0 .7px rgba(255,255,255,.22),inset 0 0 0 1.6px rgba(0,0,0,.35),0 40px 90px rgba(0,0,0,.16)}
+.phone .ph-black{position:absolute;left:7.9px;top:5.2px;width:405.6px;height:863.6px;border-radius:63px;background:#040405;
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.9)}
+.phone .screen{position:absolute;left:14px;top:11px;width:393px;height:852px;border-radius:56px;overflow:hidden;background:#fff}
+.phone .island{position:absolute;left:50%;top:19px;width:108px;height:31px;margin-left:-54px;background:#000;border-radius:16px;z-index:20}
+.phone .island .dot{position:absolute;left:7px;top:6.75px;width:56px;height:17.5px;background:#040404;border-radius:9px}
+.phone .island .cam{position:absolute;left:84px;top:7px;width:17px;height:17px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#2b3a66 0%,#101830 45%,#05070d 75%)}
+.phone .status{position:absolute;left:0;right:0;top:0;height:66px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 50px;font:600 17px/1 var(--font-ui);z-index:19}
+.phone.dark .status{color:#fff}
+.phone .homebar{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#111;z-index:19}
+.phone.dark .homebar{background:#fff}
+.phone .content{position:absolute;inset:0}
+
+/* Toggle */
+.toggle{position:relative;border-radius:999px;background:#E3E3E8}
+.toggle .knob{position:absolute;left:8%;top:8%;height:84%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.14);transform-origin:50% 50%}
+
+/* Micro bits */
+.seed{position:absolute;border-radius:50%;pointer-events:none}
+.hand{position:absolute;pointer-events:none;z-index:40;transform-origin:30% 10%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.hand svg{width:100%;height:100%;display:block}
+.ripple{position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(17,17,17,.14);pointer-events:none;z-index:39}
+.ch{display:inline-block;white-space:pre}
+.cursor{display:inline-block;width:.09em;min-width:3px;height:1.05em;vertical-align:-.15em;margin-left:.06em;border-radius:2px;background:linear-gradient(180deg,var(--accent-soft),var(--accent))}
+.roll{display:inline-flex;align-items:baseline;font-variant-numeric:tabular-nums}
+.rcol{display:inline-block;height:1em;line-height:1;overflow:hidden;vertical-align:baseline}
+.rstrip{display:flex;flex-direction:column}
+.rstrip span,.rch{display:block;height:1em;line-height:1}
+.rch{display:inline-block}
+.ringsvg{display:block;overflow:visible}
+
+/* Particles & light */
+.particle{position:absolute;left:0;top:0;will-change:transform,opacity}
+.coin{border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 35%,#fff) 0,color-mix(in srgb,var(--accent) 70%,#fff) 30%,var(--accent) 62%,color-mix(in srgb,var(--accent) 80%,#000) 100%);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.2), inset 0 4px 0 rgba(255,255,255,.45)}
+.coin::after{content:'';position:absolute;inset:24%;border-radius:50%;border:5px solid rgba(255,255,255,.75)}
+.confetti{border-radius:3px}
+.flash,.rays,.glow{position:absolute;pointer-events:none}
+.flash{inset:0}
+.rays,.glow{border-radius:50%}
+.smear{position:absolute;left:0;width:100%;pointer-events:none;z-index:30;filter:blur(28px);
+  background:linear-gradient(90deg,transparent 0,var(--c) 35%,var(--c) 55%,transparent 100%);opacity:.9;transform-origin:50% 50%}
+.bg-brand{background:var(--brand-grad)}
