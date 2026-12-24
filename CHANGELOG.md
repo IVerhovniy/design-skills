@@ -2,6 +2,14 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 24.12.2026 — короткий skill-router с автозапуском, код кита отдельными файлами
+
+- skill-router: вместо подробного описания каждого скилла — таблица «задача → скиллы», как в личных настройках владельца; скилл загружается один раз за разговор; вопросы о Claude, git и короткие уточнения — без скиллов
+- `hooks/hooks.json`: в Claude Code таблица видна с начала разговора, роутер загружать не нужно; в claude.ai он остаётся скиллом
+- skill-router `references/video.md`: какой видеоскилл брать, если источник неясен или их несколько; происхождение скиллов — только в NOTICE.md
+- feature-motion: код кита перенесён из SKILL.md §12 в `kit/` без изменений и копируется в проект командой из §7.1. Раньше его читали целиком и переписывали: больше трети SKILL.md
+- тест `skill-router/tests/test_router.py`: каждый скилл плагина есть в таблице, вывод автозапуска не длиннее предела Claude Code
+
 ## 24.12.2026 — feature-motion: в main перенесены доработки из двух веток
 
 - из ветки sky-unlock (08.12) — целиком; из PR #8 (25.11) — скрины по правкам, мягкий звук, углы и свет 3D-телефона, свой GLB, сцена 4:3

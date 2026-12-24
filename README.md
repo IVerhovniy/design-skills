@@ -1,6 +1,6 @@
 # design-skills
 
-Плагин Claude с восемнадцатью скиллами. Писать «используй такой-то скилл» не нужно: на любой запрос про дизайн, текст, код или моушен первым грузится **skill-router**. Он выбирает все подходящие скиллы и собирает их по очереди: решить → текст → собрать → проверить.
+Плагин Claude с восемнадцатью скиллами. Писать «используй такой-то скилл» не нужно: **skill-router** выбирает подходящие под задачу и собирает их по очереди: решить → текст → собрать → проверить. Остальные скиллы не загружаются. В Claude Code его таблица видна с начала разговора, в чате claude.ai он загружается первым.
 
 Свои скиллы:
 
@@ -57,15 +57,16 @@ UI Skills из ibelick/ui-skills, MIT:
 .claude-plugin/marketplace.json
 plugins/design-skills/
   .claude-plugin/plugin.json
+  hooks/hooks.json    в Claude Code показывает таблицу skill-router в начале разговора
   skills/
     brain/            SKILL.md, references/cases.md — разобранные случаи и тесты
     clean-code/       SKILL.md, references/review.md, audit.md, debt.md
     verstak/          SKILL.md, references/
     knowledge-base/   SKILL.md — оглавление и правила, references/ — разделы
     god-writer/       SKILL.md, references/ — правила и примеры, scripts/ — сбор строк и линтер, tests/
-    feature-motion/   SKILL.md — правила, процесс и код кита; GUIDE.md — что умеет и как решает, для пользователя; kit/ — 3D-телефон iPhone 17 Pro Max, финальный MOV 120 к/с и выдача под площадки; sound/ — звуковой кит на Python, библиотека SFX во FLAC, рецепты, тесты
+    feature-motion/   SKILL.md — правила и процесс; GUIDE.md — что умеет и как решает, для пользователя; kit/ — код кита: движение, рендер, 3D-телефон iPhone 17 Pro Max, выдача под площадки; sound/ — звуковой кит на Python, библиотека SFX во FLAC, рецепты, тесты
     fx/               SKILL.md — каталог эффектов и правила; lib/ — эффекты, демо и проверка в браузере, lib/vendor/ — Distortion Waves (MIT); tests/ — тесты логики
-    skill-router/     SKILL.md — какие скиллы брать и в каком порядке
+    skill-router/     SKILL.md — таблица «задача → скиллы» и правила; references/video.md — какой видеоскилл брать; tests/
     showtime/         SKILL.md, docs/, scripts/, assets/ — рамки iPhone, фоны, кольцо тапа; из mishanaer/showtime
     telegram-style-video/ SKILL.md, scripts/ — рендер и поиск тапов, example/; из moondiel/telegram-style-video
     baseline-ui/, fixing-accessibility/, fixing-metadata/, fixing-motion-performance/,

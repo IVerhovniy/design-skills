@@ -1,0 +1,16 @@
+{
+  "description": "Shows the skill-router table at the start of a conversation, so skills are picked without loading the router",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sed '1,/^---/d' \"${CLAUDE_PLUGIN_ROOT}/skills/skill-router/SKILL.md\"; echo \"Folder of skill-router: ${CLAUDE_PLUGIN_ROOT}/skills/skill-router\""
+          }
+        ]
+      }
+    ]
+  }
+}
