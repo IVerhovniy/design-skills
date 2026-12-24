@@ -16,6 +16,7 @@ AKMN: CAMBI 9,75 в худшем кадре против 3,83 у обычног�
 Замер на AKMN (8 с, 1080p): CAMBI 2,13 → 0,00 в файле; после имитации пережатия площадкой (3 Мбит/с)
 2,51 → 0,15 в среднем и 3,83 → 1,62 в худшем кадре.
 
+    python3 deliver.py out/final_4K.mp4 --frame 2048x1536 --check 0    # по умолчанию профиль small: до 5 МБ; --frame — кадр из брифа
     python3 deliver.py out/final_4K.mp4 --for telegram,instagram,youtube [--anti normal] [--out out/deliver] [--check 10]
     python3 deliver.py out/final_4K.mp4 --for master,prores
 
@@ -25,6 +26,7 @@ AKMN: CAMBI 9,75 в худшем кадре против 3,83 у обычног�
 import json, os, subprocess, sys, tempfile
 
 PROFILES = {  # long — длинная сторона кадра (без увеличения), crf, maxrate; note — куда и как отдавать
+    'small':     dict(max_mb=5),              # по умолчанию: до 5 МБ, H.264, до 60 к/с; кадр — из брифа (--frame)
     'master':    dict(long=None, crf=14, maxrate=None, note='заказчику и в архив: исходное разрешение, максимум качества'),
     'telegram':  dict(long=1920, crf=16, maxrate='12M', note='отправлять без сжатия: если клиент предлагает сжать видео — отключить'),
     'instagram': dict(long=1920, crf=16, maxrate='20M', note='в приложении включить «Загружать в высоком качестве»'),
@@ -35,6 +37,12 @@ PROFILES = {  # long — длинная сторона кадра (без уве
     'hevc10':    dict(long=None, codec='hevc10', note='устройства Apple и архив; не для Telegram и соцсетей — они обрежут до 8 бит с полосами'),
 }
 ANTI = {'off': 0, 'light': 3, 'normal': 6, 'strong': 10}
+# ref: phones and messengers decode in hardware up to level 5.1; more reference frames stutter there.
+# 2048 px at 60 fps is the largest frame of any shape that fits level 5.1
+SMALL_SIDE, MAX_LEVEL = 2048, 51
+# bframes=0: B-frames shift the first frame by 2 frames and hide it with an edit list; players that ignore the list freeze on every loop
+X264 = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+        '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15:ref=3:bframes=0:keyint=120']
 C709 = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
 
 
@@ -62,8 +70,48 @@ def vf_chain(w, h, anti, ten_bit=False):
     return f
 
 
-def encode(src, out, prof, anti=6):
-    P = PROFILES[prof]; w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, P['long'])
+def encode_small(src, out, limit, long):
+    """Файл не тяжелее limit байт. Первый проход — с постоянным качеством: если он уже влез, файл готов. Иначе второй
+    проход — с битрейтом под порог. Кадр под вес не уменьшается."""
+    w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, long); sound = 96_000 if has_audio(src) else 0
+    audio = ['-c:a', 'aac', '-b:a', str(sound), '-ar', '48000'] if sound else ['-an']
+    with tempfile.TemporaryDirectory() as tmp:
+        def x264(*rate):
+            vf = vf_chain(w, h, 0) + (',fps=60' if fps > 60 else '')        # без шума против полос: в малом весе он отнимает данные у картинки
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', vf, *X264, *rate, '-passlogfile', os.path.join(tmp, 'x264'),
+                            *audio, '-movflags', '+faststart', '-fps_mode', 'passthrough', *C709, out], check=True)
+            return os.path.getsize(out)
+        size = x264('-pass', '1', '-fastfirstpass', '0', '-crf', '16')
+        rate = (limit*8/dur - sound)*.97
+        for _ in range(3):
+            if size <= limit: return out, (w, h)
+            if rate <= 0: break
+            size = x264('-pass', '2', '-b:v', str(int(rate))); rate *= limit/size*.97
+        if size <= limit: return out, (w, h)
+    raise SystemExit(f'{out}: {size/1e6:.1f} МБ, в {limit/1e6:g} МБ не укладывается — ролик слишком длинный')
+
+
+def check_frame(src, frame):
+    """Кадр брифа — закон: мастер той же формы и не мельче, иначе стоп до сжатия."""
+    if not frame: raise SystemExit('Укажи кадр из брифа: --frame 2048x1536')
+    w, h, *_ = probe(src); fw, fh = frame
+    if w*fh != h*fw or w < fw: raise SystemExit(f'Мастер {w}×{h}, в брифе {fw}×{fh} — отрендерь в кадре брифа, сжимать нельзя')
+
+
+def summary(src, out, frame):
+    """Что получилось на самом деле; потерянная длина или звук — ошибка, а не строка в отчёте."""
+    w, h, fps, dur = probe(out); sound = has_audio(out)
+    level = int(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=level', '-of', 'csv=p=0', out]))
+    if level > MAX_LEVEL: raise SystemExit(f'{out}: уровень H.264 {level/10}, телефоны и Telegram тянут до {MAX_LEVEL/10} — не отдавать')
+    if abs(dur - probe(src)[3]) > .1 or sound != has_audio(src): raise SystemExit(f'{out}: длина или звук не совпали с мастером')
+    less = '' if (w, h) == frame else f'; КАДР УМЕНЬШЕН с {frame[0]}×{frame[1]} — сказать пользователю'
+    return f"{fps:g} к/с, {dur:g} с, {os.path.getsize(out)*8/dur/1e6:.1f} Мбит/с, {'со звуком' if sound else 'без звука: в Telegram как GIF'}{less}"
+
+
+def encode(src, out, prof, anti=6, frame=None):
+    P = PROFILES[prof]
+    if 'max_mb' in P: return encode_small(src, out, P['max_mb']*1_000_000, min(max(frame), SMALL_SIDE))
+    w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, P['long'])
     audio = ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000'] if has_audio(src) else ['-an']
     if P.get('codec') == 'prores':
         cmd = ['-vf', f'zscale=w={w}:h={h}:f=lanczos:min=709:m=709,format=yuv422p10le', '-c:v', 'prores_ks', '-profile:v', '3',
@@ -75,9 +123,7 @@ def encode(src, out, prof, anti=6):
     else:
         rate = ['-maxrate', P['maxrate'], '-bufsize', str(int(P['maxrate'][:-1])*2) + 'M'] if P['maxrate'] else []
         level = '5.2' if fps > 60 else '5.1' if max(w, h) > 1920 else '4.2'       # 120 к/с — уровень 5.2, иначе часть плееров не откроет файл
-        cmd = ['-vf', vf_chain(w, h, anti), '-c:v', 'libx264', '-preset', 'slow', '-crf', str(P['crf']), *rate,
-               '-profile:v', 'high', '-level', level, '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15',
-               '-pix_fmt', 'yuv420p', *audio, '-movflags', '+faststart']
+        cmd = ['-vf', vf_chain(w, h, anti), *X264, '-crf', str(P['crf']), *rate, '-level', level, *audio, '-movflags', '+faststart']
     # время кадров не трогать: ролик с разной скоростью участков сохраняет все кадры, а не приводится к одной частоте
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, *cmd, '-fps_mode', 'passthrough', *C709, out], check=True)
     return out, (w, h)
@@ -112,12 +158,13 @@ def check(out, master, seconds=10.0):
                 platform_cambi_max=round(cp['max'], 2), vmaf=None if v is None else round(v['mean'], 1))
 
 
-def deliver(src, profiles, out_dir=None, anti='normal', seconds=10.0):
+def deliver(src, profiles, out_dir=None, anti='normal', seconds=10.0, frame=None):
+    if 'small' in profiles: check_frame(src, frame)
     out_dir = out_dir or os.path.join(os.path.dirname(os.path.abspath(src)), 'deliver'); os.makedirs(out_dir, exist_ok=True)
     base = os.path.splitext(os.path.basename(src))[0]; rows = []
     for p in profiles:
-        out, (w, h) = encode(src, os.path.join(out_dir, f'{base}_{p}.mp4'), p, ANTI[anti])
-        r = dict(profile=p, file=out, size_mb=round(os.path.getsize(out)/1e6, 1), res=f'{w}×{h}', note=PROFILES[p]['note'])
+        out, (w, h) = encode(src, os.path.join(out_dir, f'{base}_{p}.mp4'), p, ANTI[anti], frame)
+        r = dict(profile=p, file=out, size_mb=round(os.path.getsize(out)/1e6, 1), res=f'{w}×{h}', note=summary(src, out, frame) if p == 'small' else PROFILES[p]['note'])
         if seconds and p != 'prores': r.update(check(out, src, seconds))
         rows.append(r)
     return rows
@@ -136,7 +183,8 @@ def table(rows):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0].startswith('-'): print(__doc__); sys.exit()
-    prof = (a[a.index('--for') + 1] if '--for' in a else 'master').split(',')
+    prof = (a[a.index('--for') + 1] if '--for' in a else 'small').split(',')
+    frame = tuple(map(int, a[a.index('--frame') + 1].lower().split('x'))) if '--frame' in a else None
     rows = deliver(a[0], prof, a[a.index('--out') + 1] if '--out' in a else None, a[a.index('--anti') + 1] if '--anti' in a else 'normal',
-                   float(a[a.index('--check') + 1]) if '--check' in a else 10.0)
+                   float(a[a.index('--check') + 1]) if '--check' in a else 10.0, frame)
     print(table(rows))
