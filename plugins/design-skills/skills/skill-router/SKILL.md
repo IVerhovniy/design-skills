@@ -57,6 +57,10 @@ No skill matches (small talk, a question outside the plugin): answer without ski
   - Real behavior inside a promo: showtime records the clip, feature-motion places it on the phone screen as footage in its original resolution.
   - The request does not say which and nothing is attached: ask one question, «Есть запись экрана, рабочая сборка в симуляторе или только макеты?», and stop.
 
+## Last step of every video
+
+Whichever skill made the video, the file for the user goes through one script, `feature-motion/kit/deliver.py`: up to 5 MB, up to 2048 px, 60 fps, H.264 level 5.1 at most, no B-frames. The rule and its reasons live in feature-motion §7.6. Skip it only when the user asks for another format or for the original file.
+
 ## Priority when skills conflict
 
 1. The user's data and instructions: their mockup, brand, design system, stack.
@@ -66,9 +70,9 @@ No skill matches (small talk, a question outside the plugin): answer without ski
 
 ## Origin
 
-telegram-style-video is copied from moondiel/telegram-style-video, commit c466ac8, 15.10.2026; its description is rewritten with triggers and boundaries, the body is unchanged.
+telegram-style-video is copied from moondiel/telegram-style-video, commit c466ac8, 15.10.2026; its description is rewritten with triggers and boundaries; the body is unchanged except the shared compression in step 5.
 
-showtime is copied from mishanaer/showtime, commit 0fde55c, 14.11.2026, without the example videos; its description is rewritten with triggers and the boundary with feature-motion, the body is unchanged.
+showtime is copied from mishanaer/showtime, commit 0fde55c, 14.11.2026, without the example videos; its description is rewritten with triggers and the boundary with feature-motion; the body is unchanged except the shared compression before delivery.
 
 
 baseline-ui, component-canvas, create-canvas, create-design-md, fixing-accessibility, fixing-metadata, fixing-motion-performance and improve-ui are copied from ibelick/ui-skills (MIT, commit 65cc0ed, 14.11.2026) with descriptions extended by triggers. The original ui-skills-root router is not copied: it loads skills through `npx ui-skills`, which needs the network. This file replaces it.

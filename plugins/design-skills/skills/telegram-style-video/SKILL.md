@@ -84,6 +84,12 @@ Output time ≠ source time: a 0.6 s intro comes first and sped-up stretches shr
 
 ### 5. Output
 
+Compress with the script shared by all video skills (path from this skill's folder) and deliver that file:
+
+```bash
+python3 ../feature-motion/kit/deliver.py $W/promo.mp4 --frame 1080x1080 --check 0   # → $W/deliver/promo_small.mp4, up to 5 MB
+```
+
 Deliver the MP4 and say in one or two lines how the camera behaves (where it pushes in, where it shows the top / bottom edge). Mention anything you could not place confidently (e.g. a tap with no visible highlight).
 
 ---

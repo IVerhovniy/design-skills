@@ -2,6 +2,12 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
 
+## 24.12.2026 — одно сжатие для всех роликов
+
+- skill-router: последний шаг любого видео — `feature-motion/kit/deliver.py`; правило и причины — в одном месте, feature-motion §7.6
+- showtime, telegram-style-video: готовый ролик проходит через ту же команду, раньше каждый сжимал по-своему, без предела веса и проверки уровня
+- проверено на отрезках по 6 с с кадром и настройками обоих скиллов: 1920×1920 — 4,8 МБ, уровень 5.1, VMAF 98,5; 1080×1080 — 3,8 МБ, уровень 4.2, VMAF 99,1
+
 ## 24.12.2026 — feature-motion: выдача 2048 px, уровень H.264 не выше 5.1
 
 - правило: файл для Telegram и телефонов — 2048 px по длинной стороне, 60 к/с, H.264 до уровня 5.1, до 4 опорных кадров, без B-кадров; уровень 6.0 запрещён. Почему: 20-секундный ролик с 16 опорными кадрами застревал в Telegram, а 10-секундные с 5 кадрами шли нормально

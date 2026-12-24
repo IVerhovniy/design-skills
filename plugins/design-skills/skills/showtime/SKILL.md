@@ -46,4 +46,10 @@ Before production, run `scripts/showtime_doctor.py`; add `--record --axe <driver
 | Review prepared frames or a finished video | [Visual acceptance](docs/visual-acceptance.md) |
 | Adjust tap color, timing or size | [Tap asset](assets/tap/README.md) |
 
+After the export passes its checks, compress it with the script shared by all video skills and send that file; keep the export as the master. The script stops if the length changes or phones cannot play the result. Watch the compressed file, including the loop, before sending.
+
+```bash
+python3 "$SHOWTIME/../feature-motion/kit/deliver.py" "$RUN_DIR/showtime.mp4" --frame 1920x1920 --check 0   # → $RUN_DIR/deliver/showtime_small.mp4, up to 5 MB
+```
+
 A finished delivery includes the MP4, source capture, action journal, observations and verification findings. Technical checks do not establish visual acceptance.
