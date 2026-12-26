@@ -1,6 +1,6 @@
 # design-skills
 
-Плагин Claude с восемнадцатью скиллами. Писать «используй такой-то скилл» не нужно: **skill-router** выбирает подходящие под задачу и собирает их по очереди: решить → текст → собрать → проверить. Остальные скиллы не загружаются. В Claude Code его таблица видна с начала разговора, в чате claude.ai он загружается первым.
+Плагин Claude с девятнадцатью скиллами. Писать «используй такой-то скилл» не нужно: **skill-router** выбирает подходящие под задачу и собирает их по очереди: решить → текст → собрать → проверить. Остальные скиллы не загружаются. В Claude Code его таблица видна с начала разговора, в чате claude.ai он загружается первым.
 
 Свои скиллы:
 
@@ -14,6 +14,7 @@
 - **fx** — библиотека готовых эффектов для моушена: реакция-волна Distortion Waves, жидкость в форме, текст волной снизу, перенос элемента со смазом, волна записи голоса. Эффекты идут от времени сцены и сочетаются между собой; удачный эффект из нового ролика добавляется сюда
 - **showtime** — демо живого iOS-приложения: запись в симуляторе, рамка iPhone, тапы, MP4 1920×1920. Нужен Mac с Xcode. Из mishanaer/showtime
 - **telegram-style-video** — промо из готовой записи экрана iPhone: макет телефона, плавные зумы камеры, круги тапов, квадрат 1080. Работает прямо в чате. Из moondiel/telegram-style-video
+- **design-references** — референсы, раскадровки, промпты и решения из прошлых роликов. Перед новой визуальной работой спрашивает, нужны ли они, и только тогда скачивает [архив](https://github.com/IVerhovniy/design-skills/releases/tag/references), около 40 МБ
 
 Любой ролик, каким бы скиллом он ни был сделан, в конце проходит одно сжатие: до 5 МБ, до 2048 px, 60 к/с, с проверкой, что файл потянет телефон.
 
@@ -69,6 +70,7 @@ plugins/design-skills/
     skill-router/     SKILL.md — таблица «задача → скиллы» и правила; references/video.md — какой видеоскилл брать; tests/
     showtime/         SKILL.md, docs/, scripts/, assets/ — рамки iPhone, фоны, кольцо тапа; из mishanaer/showtime
     telegram-style-video/ SKILL.md, scripts/ — рендер и поиск тапов, example/; из moondiel/telegram-style-video
+    design-references/ SKILL.md — когда спросить, как скачать архив и что в нём; сам архив — в релизе references
     baseline-ui/, fixing-accessibility/, fixing-metadata/, fixing-motion-performance/,
     improve-ui/, create-design-md/, create-canvas/, component-canvas/ — из ibelick/ui-skills
   LICENSE-ui-skills

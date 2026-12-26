@@ -28,6 +28,7 @@ Pick the design-skills plugin's skills before any work, on every new message: th
 | Video about a feature from mockups; sound for any video | feature-motion; + fx for a ready effect (wave, liquid, text by letter, glide, voice), god-writer for Russian on-screen text |
 | Demo video of a working iOS app in Simulator | showtime |
 | Promo from a ready iPhone screen recording | telegram-style-video |
+| New clip, storyboard, visual concept or image prompts; the user asks for references or past decisions | + design-references: asks before downloading |
 
 Video: the source decides, not the word «видео». Source unclear or several at once: read `references/video.md`. Any finished video goes through the shared compression, feature-motion §7.6.
 

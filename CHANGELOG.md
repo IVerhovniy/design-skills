@@ -1,6 +1,12 @@
 # Журнал изменений
 
-Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas. Новые записи сверху.
+Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas, design-references. Новые записи сверху.
+
+## 26.12.2026 — design-references: референсы по запросу
+
+- новый скилл: перед новой визуальной работой спрашивает, поднять ли референсы и решения из прошлых роликов; после согласия скачивает архив
+- архив, около 40 МБ, лежит в релизе `references`, а не в самом плагине, чтобы плагин не тяжелел
+- skill-router: строка в таблице
 
 ## 24.12.2026 — короткий skill-router с автозапуском, код кита отдельными файлами
 
