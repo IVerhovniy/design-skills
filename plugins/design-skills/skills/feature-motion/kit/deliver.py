@@ -40,9 +40,12 @@ ANTI = {'off': 0, 'light': 3, 'normal': 6, 'strong': 10}
 # ref: phones and messengers decode in hardware up to level 5.1; more reference frames stutter there.
 # 2048 px at 60 fps is the largest frame of any shape that fits level 5.1
 SMALL_SIDE, MAX_LEVEL = 2048, 51
-# bframes=0: B-frames shift the first frame by 2 frames and hide it with an edit list; players that ignore the list freeze on every loop
+# bframes=3: a player that falls behind may skip B-frames; without them it has to decode every frame and the lag piles up
 X264 = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
-        '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15:ref=3:bframes=0:keyint=120']
+        '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15:ref=3:bframes=3:keyint=120']
+# B-frames shift the first frame by 2 frames and hide it with an edit list; players that ignore the list freeze on every loop.
+# Negative offsets put the first frame at zero without the list
+MOVFLAGS = ['-movflags', '+faststart+negative_cts_offsets']
 C709 = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
 
 
@@ -79,7 +82,7 @@ def encode_small(src, out, limit, long):
         def x264(*rate):
             vf = vf_chain(w, h, 0) + (',fps=60' if fps > 60 else '')        # без шума против полос: в малом весе он отнимает данные у картинки
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', vf, *X264, *rate, '-passlogfile', os.path.join(tmp, 'x264'),
-                            *audio, '-movflags', '+faststart', '-fps_mode', 'passthrough', *C709, out], check=True)
+                            *audio, *MOVFLAGS, '-fps_mode', 'passthrough', *C709, out], check=True)
             return os.path.getsize(out)
         size = x264('-pass', '1', '-fastfirstpass', '0', '-crf', '16')
         rate = (limit*8/dur - sound)*.97
@@ -123,7 +126,7 @@ def encode(src, out, prof, anti=6, frame=None):
     else:
         rate = ['-maxrate', P['maxrate'], '-bufsize', str(int(P['maxrate'][:-1])*2) + 'M'] if P['maxrate'] else []
         level = '5.2' if fps_out > 60 else '5.1' if max(w, h) > 1920 else '4.2'       # 120 к/с — уровень 5.2, иначе часть плееров не откроет файл
-        cmd = ['-vf', vf_chain(w, h, anti) + (f',fps={fps_out}' if fps_out < fps else ''), *X264, '-crf', str(P['crf']), *rate, '-level', level, *audio, '-movflags', '+faststart']
+        cmd = ['-vf', vf_chain(w, h, anti) + (f',fps={fps_out}' if fps_out < fps else ''), *X264, '-crf', str(P['crf']), *rate, '-level', level, *audio, *MOVFLAGS]
     # время кадров не трогать: ролик с разной скоростью участков сохраняет все кадры, а не приводится к одной частоте
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, *cmd, '-fps_mode', 'passthrough', *C709, out], check=True)
     return out, (w, h)

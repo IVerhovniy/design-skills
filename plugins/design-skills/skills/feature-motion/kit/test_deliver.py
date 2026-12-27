@@ -65,6 +65,17 @@ def test_starts_at_zero_even_if_player_ignores_edit_list():
         assert float(first) == 0, f'первый кадр в {first} с: на повторе ролик зависнет'
 
 
+def test_late_player_can_skip_frames():
+    """Без пропускаемых кадров отставший плеер разбирает всё подряд, и лаг копится."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, 'out.mp4')
+        D.encode_small(clip(tmp, noise=0), out, 5_000_000, SIDE)
+        kept = subprocess.run(['ffmpeg', '-v', 'error', '-skip_frame', 'noref', '-i', out, '-fps_mode', 'passthrough', '-f', 'framemd5', '-'],
+                              capture_output=True, text=True, check=True).stdout
+        kept = sum(not line.startswith('#') for line in kept.splitlines())
+        assert 0 < kept <= 60*.7, f'без пропускаемых остаётся {kept} кадров из 60'
+
+
 def test_heavy_master_becomes_a_file_phones_can_play():
     with tempfile.TemporaryDirectory() as tmp:
         src = clip(tmp, noise=0, fps=120, size='2880x2160', seconds=.2)
