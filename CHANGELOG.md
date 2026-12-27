@@ -2,6 +2,13 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas, design-references. Новые записи сверху.
 
+## 27.12.2026 — feature-motion: длинные ролики в 5 МБ без рваных краёв
+
+- `deliver.py`: когда ролик не влезает в лимит, включаются настройки `TIGHT`, а вес добирается почти до порога. «Новогодняя вечеринка», 34 с: сходство танца с мастером (VMAF) 80 → 91. Лёгкие ролики сжимаются как раньше
+- SKILL.md §7.6в: рецепт для роликов от 20 с — черновик, рендер, проверка на 5 с, сжатие, что пробовали и не взяли
+- SKILL.md §7.2а: дрожание букв при наезде телефона, причина, решение и как мерить
+- тест: тесный лимит соблюдён и использован; старый код его не проходил
+
 ## 27.12.2026 — feature-motion: почему один ролик лагает, а другой такой же — нет
 
 - SKILL.md §7.6б: сравнение secret-santa и parcel-tracker, порядок проверки и команды. Одинаковых кадра, веса и кодека мало: различались B-кадры, доля пропускаемых кадров и время, когда движется картинка

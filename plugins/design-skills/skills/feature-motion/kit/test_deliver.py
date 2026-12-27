@@ -35,6 +35,13 @@ def test_over_limit_is_squeezed_at_full_size():
     assert r['size'] == (640, 480) and r['frames'] == 60 and not r['sound'], r
 
 
+def test_tight_limit_is_met_and_used():
+    """Недобранный вес — потерянная чёткость, а отказ там, где ролик влезает, — лишний."""
+    limit = shrink(10**9, noise=20)['bytes']//5
+    r = shrink(limit, noise=20)
+    assert limit >= r['bytes'] > limit*.9, (limit, r)
+
+
 def test_light_clip_is_not_inflated():
     r = shrink(5_000_000, noise=0)
     assert r['bytes'] < 2_500_000 and r['size'] == (640, 480), r

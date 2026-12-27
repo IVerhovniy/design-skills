@@ -23,7 +23,7 @@ AKMN: CAMBI 9,75 в худшем кадре против 3,83 у обычног�
 --anti: off | light (шум 3) | normal (6, по умолчанию) | strong (10, очень тёмные градиенты)
 --check N: проверить N секунд из середины (0 — не проверять): CAMBI файла, прогноз CAMBI после площадки, VMAF к мастеру.
 """
-import json, os, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile
 
 PROFILES = {  # long — длинная сторона кадра (без увеличения), crf, maxrate; fps — предел частоты; note — куда и как отдавать
     'small':     dict(max_mb=5),              # по умолчанию: до 5 МБ, H.264, до 60 к/с; кадр — из брифа (--frame)
@@ -43,6 +43,9 @@ SMALL_SIDE, MAX_LEVEL = 2048, 51
 # bframes=3: a player that falls behind may skip B-frames; without them it has to decode every frame and the lag piles up
 X264 = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15:ref=3:bframes=3:keyint=120']
+# When the limit is tight, sharpness settings tear the edges of moving things. Softer ones, a whole frame once in 10 s, not in 2 s, and a
+# deeper search gave VMAF 86 → 91 in the same weight (34 s, 2048×1536, 60 fps, 5 MB)
+TIGHT = [*X264[:-1], 'aq-mode=3:aq-strength=0.4:deblock=1,1:psy-rd=0.4,0:ref=4:bframes=3:b-adapt=2:me=umh:subme=9:trellis=2:rc-lookahead=100:keyint=600']
 # B-frames shift the first frame by 2 frames and hide it with an edit list; players that ignore the list freeze on every loop.
 # Negative offsets put the first frame at zero without the list
 MOVFLAGS = ['-movflags', '+faststart+negative_cts_offsets']
@@ -74,23 +77,27 @@ def vf_chain(w, h, anti, ten_bit=False):
 
 
 def encode_small(src, out, limit, long):
-    """Файл не тяжелее limit байт. Первый проход — с постоянным качеством: если он уже влез, файл готов. Иначе второй
-    проход — с битрейтом под порог. Кадр под вес не уменьшается."""
+    """Файл не тяжелее limit байт. Сначала — с постоянным качеством: если уже влез, файл готов. Иначе два прохода
+    с битрейтом под порог, вес добирается почти до порога. Кадр под вес не уменьшается."""
     w0, h0, fps, dur = probe(src); w, h = size_for(w0, h0, long); sound = 96_000 if has_audio(src) else 0
     audio = ['-c:a', 'aac', '-b:a', str(sound), '-ar', '48000'] if sound else ['-an']
     with tempfile.TemporaryDirectory() as tmp:
-        def x264(*rate):
+        def x264(settings, *rate):
             vf = vf_chain(w, h, 0) + (',fps=60' if fps > 60 else '')        # без шума против полос: в малом весе он отнимает данные у картинки
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', vf, *X264, *rate, '-passlogfile', os.path.join(tmp, 'x264'),
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', vf, *settings, *rate, '-passlogfile', os.path.join(tmp, 'x264'),
                             *audio, *MOVFLAGS, '-fps_mode', 'passthrough', *C709, out], check=True)
             return os.path.getsize(out)
-        size = x264('-pass', '1', '-fastfirstpass', '0', '-crf', '16')
-        rate = (limit*8/dur - sound)*.97
-        for _ in range(3):
-            if size <= limit: return out, (w, h)
-            if rate <= 0: break
-            size = x264('-pass', '2', '-b:v', str(int(rate))); rate *= limit/size*.97
+        size = x264(X264, '-crf', '16')
         if size <= limit: return out, (w, h)
+        rate, fits = limit*8/dur*.985 - sound, 0
+        if rate > 0: x264(TIGHT, '-pass', '1', '-b:v', str(int(rate)))
+        for _ in range(4):
+            if rate <= 0: break
+            size = x264(TIGHT, '-pass', '2', '-b:v', str(int(rate)))
+            if fits < size <= limit: fits = size; os.replace(out, os.path.join(tmp, 'best.mp4'))
+            if limit*.97 < size <= limit: break
+            heard = sound*dur/8; rate *= (limit*.985 - heard)/(size - heard)
+        if fits: shutil.move(os.path.join(tmp, 'best.mp4'), out); return out, (w, h)
     raise SystemExit(f'{out}: {size/1e6:.1f} МБ, в {limit/1e6:g} МБ не укладывается — ролик слишком длинный')
 
 
