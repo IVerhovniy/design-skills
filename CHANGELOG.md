@@ -2,6 +2,11 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas, design-references. Новые записи сверху.
 
+## 27.12.2026 — feature-motion: почему один ролик лагает, а другой такой же — нет
+
+- SKILL.md §7.6б: сравнение secret-santa и parcel-tracker, порядок проверки и команды. Одинаковых кадра, веса и кодека мало: различались B-кадры, доля пропускаемых кадров и время, когда движется картинка
+- причина не подтверждена: в Chrome и системном плеере macOS лага нет. Настройки `deliver.py` не менялись
+
 ## 26.12.2026 — design-references: референсы по запросу
 
 - новый скилл: перед новой визуальной работой спрашивает, поднять ли референсы и решения из прошлых роликов; после согласия скачивает архив
