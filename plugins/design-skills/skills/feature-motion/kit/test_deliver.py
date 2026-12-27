@@ -73,7 +73,7 @@ def test_starts_at_zero_even_if_player_ignores_edit_list():
 
 
 def test_late_player_can_skip_frames():
-    """Без пропускаемых кадров отставший плеер разбирает всё подряд, и лаг копится."""
+    """B-кадры на месте: с ними картинка чище при том же весе. От лагов в Telegram они не спасают (§7.6б)."""
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, 'out.mp4')
         D.encode_small(clip(tmp, noise=0), out, 5_000_000, SIDE)

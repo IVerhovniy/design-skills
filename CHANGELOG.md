@@ -2,6 +2,12 @@
 
 Все скиллы плагина design-skills: skill-router, brain, clean-code, verstak, knowledge-base, god-writer, feature-motion, fx, showtime, telegram-style-video, baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui, create-design-md, create-canvas, component-canvas, design-references. Новые записи сверху.
 
+## 27.12.2026 — feature-motion: B-кадры не лечат лаг в Telegram
+
+- SKILL.md §7.6б: прежнее объяснение снято. Ролик с B-кадрами у пользователя тоже шёл медленнее, а открытый код плеера Telegram пропускает такие кадры только при перемотке. Причина не найдена; записано, что исключено замерами и что ждёт проверки
+- порядок проверки: в том же плеере сравнивать с роликом, который шёл плавно, и менять по одному отличию. Предположение в правила не записывать
+- `deliver.py` и тест: исправлены только пояснения, сжатие то же
+
 ## 27.12.2026 — feature-motion: длинные ролики в 5 МБ без рваных краёв
 
 - `deliver.py`: когда ролик не влезает в лимит, включаются настройки `TIGHT`, а вес добирается почти до порога. «Новогодняя вечеринка», 34 с: сходство танца с мастером (VMAF) 80 → 91. Лёгкие ролики сжимаются как раньше

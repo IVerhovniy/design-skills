@@ -40,7 +40,7 @@ ANTI = {'off': 0, 'light': 3, 'normal': 6, 'strong': 10}
 # ref: phones and messengers decode in hardware up to level 5.1; more reference frames stutter there.
 # 2048 px at 60 fps is the largest frame of any shape that fits level 5.1
 SMALL_SIDE, MAX_LEVEL = 2048, 51
-# bframes=3: a player that falls behind may skip B-frames; without them it has to decode every frame and the lag piles up
+# bframes=3: a cleaner picture at the same weight; it does not cure lag in Telegram (SKILL.md 7.6б)
 X264 = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
         '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.15:ref=3:bframes=3:keyint=120']
 # When the limit is tight, sharpness settings tear the edges of moving things. Softer ones, a whole frame once in 10 s, not in 2 s, and a
